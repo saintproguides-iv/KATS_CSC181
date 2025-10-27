@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>{% block title %}KATS{% endblock %}</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='styles/style.css') }}">
+
+
+</head>
+<body>
+
+<div class="page-wrapper d-flex vh-100">
+    
+    <nav class="sidebar d-flex flex-column p-4 offcanvas-lg offcanvas-start" tabindex="-1" id="sidebarNav">
+        
+        <!-- Offcanvas header (visible on mobile only) -->
+        <div class="offcanvas-header d-lg-none position-relative">
+            <a class="sidebar-logo text-decoration-none w-100" href="{{ url_for('feed.feed_page') }}">
+                <img src="{{ url_for('static', filename='images/KATS_Logo.png') }}" 
+                     alt="KATS Logo" 
+                     class="sidebar-logo-img">
+            </a>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#sidebarNav" aria-label="Close"></button>
+        </div>
+
+        <!-- This div wraps logo, nav, and logout -->
+        <div class="offcanvas-body d-flex flex-column p-0">
+            <div>
+                <a class="sidebar-logo text-decoration-none mb-4 d-none d-lg-block" href="{{ url_for('feed.feed_page') }}">
+                    <img src="{{ url_for('static', filename='images/KATS_Logo.png') }}" 
+                         alt="KATS Logo" 
+                         class="sidebar-logo-img">
+                </a>
+                
+                <!-- Navigation Links -->
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link {% if active_page == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard.dashboard_page') }}">
+                            <i class="bi bi-grid-fill me-2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if active_page == 'feed' %}active{% endif %}" href="{{ url_for('feed.feed_page') }}">
+                            <i class="bi bi-newspaper me-2"></i> Feed
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if active_page == 'myswap' %}active{% endif %}" href="{{ url_for('myswap.myswap_page') }}">
+                            <i class="bi bi-arrow-left-right me-2"></i> My Swap
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if active_page == 'messages' %}active{% endif %}" href="{{ url_for('messages.messages_page') }}">
+                            <i class="bi bi-chat-dots me-2"></i> Messages
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if active_page == 'profile' %}active{% endif %}" href="{{ url_for('profile.profile_page') }}">
+                            <i class="bi bi-person me-2"></i> Profile
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if active_page == 'settings' %}active{% endif %}" href="{{ url_for('settings.settings_page') }}">
+                            <i class="bi bi-gear me-2"></i> Settings
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="mt-auto">
+                <a class="nav-link logout-link" href="#">
+                    <i class="bi bi-box-arrow-left me-2"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Wrapper -->
+<div class="main-content-wrapper flex-grow-1">
+    <main class="main-content flex-grow-1 p-4 p-md-5">
+        
+        <header class="d-flex justify-content-between align-items-center mb-4">
+            
+            <!-- Hamburger Toggler (visible on mobile only) -->
+            <button class="btn sidebar-toggler d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarNav" aria-controls="sidebarNav">
+                <i class="bi bi-list"></i>
+            </button>
+
+            <!-- This is a spacer to keep the title centered on mobile -->
+            <div class="d-lg-none" style="width: 40px;"></div>
+
+            <h1 class="main-title mb-0 text-center text-lg-start">
+                {% block page_header_title %}{% endblock %}
+            </h1>
+            
+            <div class="d-flex align-items-center">
+                
+                <!-- Notification Bell Dropdown for demo purposes for now -->
+                <div class="dropdown me-3">
+                    <i class="bi bi-bell notification-icon" id="notificationDropdown" data-bs-toggle="dropdown" aria-expanded="false"></i>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="notificationDropdown">
+                        <li><a class="dropdown-item" href="#">Notification 1</a></li>
+                        <li><a class="dropdown-item" href="#">Notification 2</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#">View all</a></li>
+                    </ul>
+                </div>
+                
+                <!-- 
+                  Mobile Search Icon (visible only on mobile) 
+                  This button toggles the '#mobileSearchCollapse' div
+                -->
+                <button class="btn sidebar-toggler d-md-none" type="button" data-bs-toggle="collapse" data-bs-target="#mobileSearchCollapse" aria-expanded="false" aria-controls="mobileSearchCollapse">
+                    <i class="bi bi-search"></i>
+                </button>
+
+                <!-- Desktop Search Bar Form (hidden on mobile) -->
+                <form class="d-none d-md-flex" action="{{ url_for('main.search') }}" method="GET" role="search">
+                    <div class="input-group search-bar">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input class="form-control" type="search" name="query" placeholder="Search" aria-label="Search">
+                    </div>
+                </form>
+            </div>
+        </header>
+
+        <!-- 
+          Collapsible Mobile Search Bar 
+          This div is opened by the mobile search icon
+        -->
+        <div class="collapse d-md-none" id="mobileSearchCollapse">
+            <form class="mb-3" action="{{ url_for('main.search') }}" method="GET" role="search">
+                <div class="input-group search-bar">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input class="form-control" type="search" name="query" placeholder="Search" aria-label="Search">
+                </div>
+            </form>
+        </div>
+
+        {% block page_content %}{% endblock %}
+
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+</body>
+</html>
