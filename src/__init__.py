@@ -1,4 +1,5 @@
 from flask import Flask
+from .auth.routes import auth_bp
 
 def create_app():
     """Application factory function."""
@@ -6,20 +7,23 @@ def create_app():
     app = Flask(__name__, 
                 template_folder='templates',  # Find templates in 'src/templates'
                 static_folder='../assets')   # Find static files in 'assets'
-                                          
+    app.secret_key = "AlGregandFriends"  # kinda like the password for google auth                                      
 
     # --- Import Blueprints ---
     from .routes import main_bp
+    from .auth.routes import auth_bp
     from .components.dashboard.route import dashboard_bp
     from .components.feed.route import feed_bp
     from .components.myswap.route import myswap_bp
     from .components.messages.route import messages_bp  
     from .components.profile.route import profile_bp
     from .components.settings.route import settings_bp
+    
 
 
     # --- Register Blueprints ---
     app.register_blueprint(main_bp)
+    app.register_blueprint(auth_bp, url_prefix="/auth")
     app.register_blueprint(dashboard_bp, url_prefix='/dashboard')
     app.register_blueprint(feed_bp, url_prefix='/feed')
     app.register_blueprint(myswap_bp, url_prefix='/myswap')
