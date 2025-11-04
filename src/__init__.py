@@ -13,7 +13,7 @@ def create_app():
     from .components.dashboard.route import dashboard_bp
     from .components.feed.route import feed_bp
     from .components.myswap.route import myswap_bp
-    from .components.messages.route import messages_bp
+    from .components.messages.route import messages_bp  
     from .components.profile.route import profile_bp
     from .components.settings.route import settings_bp
 
