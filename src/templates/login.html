@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KATS Login</title>
+    <link rel="stylesheet" href="assets/styles/login.css" />
+  </head>
+
+  <body>
+    <main class="login-container">
+      <!-- Left Section: Logo and Tagline -->
+      <section class="left-section">
+        <div class="logo-area">
+          <img src="assets/images/KATS_LOGO.png" alt="KATS Logo" class="cat-face" />
+          <p class="tagline">Building Your Skills,<br>One Swap at a Time!</p>
+        </div>
+      </section>
+
+      <!-- Right Section: Paw Prints and Login Form -->
+      <section class="right-section">
+        <!-- Top Paw Print (outline) -->
+        <img src="assets/images/paw-top.svg" alt="" class="paw paw-top" />
+        <img src="assets/images/paw-top.svg" alt="" class="paw paw-top-right" />
+        
+        <!-- Login Form -->
+        <form class="login-form" aria-label="Login form">
+          <input
+            type="email"
+            name="email"
+            placeholder="Email Address"
+            required
+            aria-label="Email Address"
+          />
+          <input
+            type="password"
+            name="password"
+            placeholder="Password"
+            required
+            aria-label="Password"
+          />
+          <button type="submit" class="login-btn">Log In</button>
+          <a href="#" class="forgot-password">Forgot Password?</a>
+        </form>
+
+        <!-- Bottom Paw Print (filled) -->
+        <img src="assets/images/paw-bottom.svg" alt="" class="paw paw-bottom" />
+        <img src="assets/images/paw-bottom.svg" alt="" class="paw paw-bottom-left" />
+      </section>
+    </main>
+  </body>
+</html>
