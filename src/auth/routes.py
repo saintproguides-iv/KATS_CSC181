@@ -77,11 +77,11 @@ def callback():
         "picture": id_info.get("picture"),
         "sub": id_info.get("sub"),
     }
-
+    print("✅ User logged in:", session["user"])  # Debug
     # Redirect to the main index (use correct blueprint.endpoint)
-    return redirect(url_for("main.index"))
+    return redirect(url_for("dashboard.dashboard_page"))
 
 @auth_bp.route("/logout")
 def logout():
     session.clear()
-    return redirect(url_for("main.index"))
+    return redirect(url_for("dashboard.dashboard_page"))

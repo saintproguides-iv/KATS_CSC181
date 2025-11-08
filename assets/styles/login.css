@@ -46,8 +46,8 @@ body {
 }
 
 .logo-area img.cat-face {
-  width: 589px;
-  height: 236px;
+  width: 590px;
+  height: 210px;
   flex-shrink: 0;
   aspect-ratio: 589/236;
 }
@@ -117,17 +117,7 @@ body {
   opacity: 0.95;
 }
 
-/* ===== Login Form ===== */
-.login-form {
-  position: relative;
-  width: 100%;
-  max-width: 418px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 20px;
-  z-index: 2;
-}
+
 
 /* Input Fields */
 .login-form input {
@@ -156,8 +146,8 @@ body {
 
 /* Button */
 .login-btn {
-  width: 208px;
-  height: 67px;
+  width: 250px;
+  height: 100px;
   background-color: #602625;
   color: #fff;
   border: none;
@@ -174,22 +164,7 @@ body {
   background-color: #7d2f2f;
 }
 
-/* Forgot Password */
-.forgot-password {
-  color: #000;
-  text-align: center;
-  font-family: inherit;
-  font-size: 20px;
-  font-weight: 600;
-  text-decoration: underline;
-  margin-top: 10px;
-  cursor: pointer;
-  transition: color 0.3s ease;
-}
 
-.forgot-password:hover {
-  color: #602625;
-}
 
 /* ===== Responsive Adjustments ===== */
 @media (max-width: 1200px) {
@@ -272,10 +247,7 @@ body {
     font-size: 28px;
   }
 
-  .login-form input {
-    height: 65px;
-    font-size: 16px;
-  }
+
 
   .login-btn {
     width: 180px;
@@ -283,7 +255,5 @@ body {
     font-size: 18px;
   }
 
-  .forgot-password {
-    font-size: 18px;
-  }
+
 }

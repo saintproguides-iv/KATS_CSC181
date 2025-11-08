@@ -23,25 +23,12 @@
         <img src="assets/images/paw-top.svg" alt="" class="paw paw-top" />
         <img src="assets/images/paw-top.svg" alt="" class="paw paw-top-right" />
         
-        <!-- Login Form -->
-        <form class="login-form" aria-label="Login form">
-          <input
-            type="email"
-            name="email"
-            placeholder="Email Address"
-            required
-            aria-label="Email Address"
-          />
-          <input
-            type="password"
-            name="password"
-            placeholder="Password"
-            required
-            aria-label="Password"
-          />
-          <button type="submit" class="login-btn">Log In</button>
-          <a href="#" class="forgot-password">Forgot Password?</a>
+      <!-- Login Form -->
+      <div class="login-form">
+        <form method="GET" action="{{ url_for('auth.login') }}">
+          <button type="submit" class="login-btn">Log In with Google</button>
         </form>
+      </div>
 
         <!-- Bottom Paw Print (filled) -->
         <img src="assets/images/paw-bottom.svg" alt="" class="paw paw-bottom" />

@@ -1,5 +1,4 @@
 from flask import Flask
-from .auth.routes import auth_bp
 
 def create_app():
     """Application factory function."""
