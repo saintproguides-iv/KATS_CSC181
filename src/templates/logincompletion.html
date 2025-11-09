@@ -11,7 +11,7 @@
   <main class="profile-setup-container">
     <h1>Complete your profile to start swapping skills with the community.</h1>
 
-    <form method="POST" action="{{ url_for('auth.save_profile') }}" enctype="multipart/form-data">
+    <form method="POST" action="{{ url_for('auth.complete_profile') }}" enctype="multipart/form-data">
       <section class="steps">
         <!-- Step 1: Profile Picture -->
         <div class="step-box profile-step">
@@ -42,12 +42,13 @@
 
         <!-- Step 3: Choose Your Interests -->
         <div class="step-box interests-section">
-          <h2>Step 3: Choose Your Interests</h2>
+          <h2>Step 3: Write a You Bio</h2>
         </div>
-          <h3>Select your top interests to help others discover what you can share or learn.</h3>
-          <h4> Click here for more customized interest: </h4>
+
 
         <div class="tag-list">
+          <h3>Tell us about your interests, skills, and what you're looking to swap. Make it inspiring!</h3>
+          <h4> Click here for more customized interest: </h4>
           <label><input type="checkbox" name="interests" value="Programming"> Programming</label>
           <label><input type="checkbox" name="interests" value="Arts"> Arts</label>
           <label><input type="checkbox" name="interests" value="Music"> Music</label>
@@ -58,14 +59,24 @@
           <label><input type="checkbox" name="interests" value="Business"> Business</label>
           <label><input type="checkbox" name="interests" value="Languages"> Languages</label>
           <label><input type="checkbox" name="interests" value="Instruments"> Instruments</label>
+          <label><input type="checkbox" name="interests" value="Creatives"> Creatives</label>
+          <label><input type="checkbox" name="interests" value="Tutor"> Tutor</label>
         </div>
 
-
-
+      
       <!-- Save Button -->
       <div class="save-btn">
         <button type="submit" id="saveProfile">Save</button>
       </div>
+
+      <img src="{{ url_for('static', filename= 'images/paw-bottom.svg') }}" alt="" class="paw-1" />
+<img src="{{ url_for('static', filename=  'images/paw-top.svg') }}" alt="" class="paw-2" />
+<img src="{{ url_for('static', filename= 'images/paw-bottom.svg') }}" alt="" class="paw-3" />
+<img src="{{ url_for('static', filename=  'images/paw-top.svg') }}" alt="" class="paw-4" />
+<img src="{{ url_for('static', filename= 'images/paw-bottom.svg') }}" alt="" class="paw-5" />
+<img src="{{ url_for('static', filename=  'images/paw-top.svg') }}" alt="" class="paw-6" />
+<img src="{{ url_for('static', filename= 'images/paw-bottom.svg') }}" alt="" class="paw-7" />
+<img src="{{ url_for('static', filename=  'images/paw-top.svg') }}" alt="" class="paw-8" />
     </form>
   </main>
 </body>
