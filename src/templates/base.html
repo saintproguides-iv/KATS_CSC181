@@ -91,7 +91,7 @@
 
     <!-- Main Content Wrapper -->
 <div class="main-content-wrapper flex-grow-1">
-    <main class="main-content flex-grow-1 p-4 p-md-5">
+    <main class="main-content flex-grow-1 p-0">
         
         <header class="d-flex justify-content-between align-items-center mb-4">
             
@@ -112,7 +112,7 @@
                 <!-- Desktop Search Bar Form (hidden on mobile) -->
                 <form class="d-none d-md-flex me-3" action="{{ url_for('main.search') }}" method="GET" role="search">
                     <div class="input-group search-bar">
-                        <input class="form-control" type="search" name="query" placeholder="Search" aria-label="Search">
+                        <input class="form-control" type="search" name="query" placeholder="Search..." aria-label="Search">
                         <span class="input-group-text"><i class="bi bi-search"></i></span>
                     </div>
                 </form>    
@@ -145,7 +145,7 @@
         <div class="collapse d-md-none" id="mobileSearchCollapse">
             <form class="mb-3" action="{{ url_for('main.search') }}" method="GET" role="search">
                 <div class="input-group search-bar">
-                    <input class="form-control" type="search" name="query" placeholder="Search" aria-label="Search">
+                    <input class="form-control" type="search" name="query" placeholder="Search..." aria-label="Search">
                     <span class="input-group-text"><i class="bi bi-search"></i></span>
                 </div>
             </form>

@@ -3,6 +3,11 @@
 /* ================================================================
    Base
    ================================================================ */
+header {
+  background-color: #F3EBDF !important;
+  border-bottom: 2px solid #3E0703 !important;
+  padding: 10px 20px;
+}
 
 body {
     font-family: 'Montserrat', sans-serif;
@@ -92,7 +97,7 @@ body {
 
 .notification-icon {
     font-size: 1.5rem;
-    color: #a04040;
+    color: #3E0703;
     cursor: pointer;
 }
 
@@ -103,21 +108,27 @@ body {
 /* --- Search Bar --- */
 .search-bar .form-control,
 .search-bar .input-group-text {
-    background-color: #f0ebe4;
-    border: none;
+    background-color: #F3F1ED;
+    border: 1.5px solid #3E0703;
     box-shadow: none;
+    color: #3E0703;
 }
+
 .search-bar .form-control {
+    border-right: none;
     border-top-right-radius: 0.5rem;
     border-bottom-right-radius: 0.5rem;
 }
 .search-bar .input-group-text {
+    background-color: #F3F1ED;
+    border-left: none; /* GOAL: remove line */
+    color: #3E0703;
     border-top-left-radius: 0.5rem;
     border-bottom-left-radius: 0.5rem;
-    color: #6c757d;
 }
 .search-bar .form-control::placeholder {
-    color: #9a9a0a;
+    color: #3E0703;
+    opacity: 0.7;
 }
 
 /* --- Welcome Message --- */
