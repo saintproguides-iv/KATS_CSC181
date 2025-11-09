@@ -4,8 +4,58 @@
 
 {% block page_header_title %}
     Feed  <!-- This just fills in the title block -->
-{% endblock %}
 
+
+{% endblock %}
+ 
 {% block page_content %}
-    <p>This is the feed page.</p>
+<style>
+.cars{
+    display: flex;
+width: 226px;
+height: 37px;
+justify-content: center;
+align-items: center;
+flex-shrink: 0;
+border-radius: 25px;
+background: #602625;
+color: #FFF;
+ margin-right: 0px;
+  margin-left: 10px;
+font-family: Montserrat;
+font-size: 20px;
+font-style: normal;
+font-weight: 700;
+line-height: normal;
+}
+
+.cars2{
+ margin-left: 70px;
+ display: flex;
+
+}
+
+
+
+</style>
+
+   <div> {% include "post.html" %} </div>
+<label for="cars"></label>
+<div class="cars2">
+<select name="cars" id="cars" class="cars">
+  <option >All Categories</option>
+  <option value="saab">Saab</option>
+  <option value="mercedes">Mercedes</option>
+  <option value="audi">Audi</option>
+</select>
+<select name="cars" id="cars" class="cars">
+  <option >All Categories</option>
+  <option value="saab">Saab</option>
+  <option value="mercedes">Mercedes</option>
+  <option value="audi">Audi</option>
+</select>
+</div>
+<div>{% include "feedrows.html" %}</div>
+
+
 {% endblock %}

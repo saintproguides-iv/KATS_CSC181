@@ -1,0 +1,126 @@
+
+<style>
+.container {
+  display: flex;
+  justify-content: center; 
+  align-items: center;    
+  flex-wrap: wrap;
+  column-gap: 100px;
+  
+}
+
+.container .div1 {
+  background-color: #f1f1f1;
+  position: relative;
+  border-radius: 25px;
+  border-width: 2px; 
+    border-width: thin; 
+    border-style: solid;
+  margin: 10px;
+  padding-top: 197px;
+  padding-right: 250px;
+  padding-bottom: 197px;
+  padding-left: 250px;
+  
+ 
+ font-size: 12px;
+}
+.container .div2 {
+  background-color: #602625;
+  border-top-left-radius: 25px;
+  border-top-right-radius: 25px;
+
+
+
+  position: absolute;
+    top: 0;
+    left: 0;
+  
+  padding-top: 43px;
+  padding-right: 250px;
+  padding-bottom: 43px;
+  padding-left: 250px;
+ 
+ font-size: 12px;
+}
+.container .div3 {
+  background-color: #F3EBDF;
+  border-radius: 25px;
+    border-width: 2px; 
+    border-width: thin; 
+    border-style: solid;
+    
+   position: absolute;
+top: 50%;
+  left: 50%;
+  transform: translate(-50%, -42%);
+  padding-top: 43px;
+  padding-right: 250px;
+  padding-bottom: 190px;
+  padding-left: 210px;
+ 
+ font-size: 12px;
+}
+.container .div4 {
+
+   position: absolute;
+top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  
+ font-size: 12px;
+}
+.div5 {
+    background-color: #B78263;
+    
+border-bottom-right-radius: 25px;
+   position: absolute;
+bottom: 0;
+width: 250px; 
+height: 50px;
+right: 0px;
+
+ font-size: 24px;
+}
+.div6 {
+    
+background-color: #BCD0B5;
+border-bottom-left-radius: 25px;
+
+ width: 250px; 
+height: 50px;
+   position: absolute;
+bottom: 0;
+left: 0px;
+
+
+ font-size: 24px;
+
+ 
+}
+
+</style>
+
+
+
+<div class="container">
+    
+    {% for row in items%}
+  <div class="div1">
+    <div class="div2"></div>
+    <div class="div3">
+        <div class="div4">{{ row }}</div>
+    </div>
+   <div>
+    <div class = "div5"><button type="button"  class = "div5" >Message</button>
+</div>
+<div ><button type="button" onclick="openFrm()" class = "div6">
+    Get</button>
+</div></div>
+    
+</div>
+
+
+
+  {% endfor %}
+</div>

@@ -8,4 +8,5 @@ feed_bp = Blueprint(
 
 @feed_bp.route('/')
 def feed_page():
-    return render_template('feed.html', active_page='feed')
+    items = ["1st", "2nd", "3rd","4th","5th" ]
+    return render_template('feed.html', active_page='feed', items=items)
