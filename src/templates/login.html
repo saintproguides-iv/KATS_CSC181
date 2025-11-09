@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>KATS Login</title>
-    <link rel="stylesheet" href="assets/styles/login.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/login.css') }}" />
   </head>
 
   <body>
@@ -12,7 +12,7 @@
       <!-- Left Section: Logo and Tagline -->
       <section class="left-section">
         <div class="logo-area">
-          <img src="assets/images/KATS_LOGO.png" alt="KATS Logo" class="cat-face" />
+          <img src="{{ url_for('static', filename='images/KATS_LOGO.png') }}" alt="KATS Logo" class="cat-face" />
           <p class="tagline">Building Your Skills,<br>One Swap at a Time!</p>
         </div>
       </section>
@@ -20,8 +20,8 @@
       <!-- Right Section: Paw Prints and Login Form -->
       <section class="right-section">
         <!-- Top Paw Print (outline) -->
-        <img src="assets/images/paw-top.svg" alt="" class="paw paw-top" />
-        <img src="assets/images/paw-top.svg" alt="" class="paw paw-top-right" />
+        <img src="{{ url_for('static', filename=  'images/paw-top.svg') }}" alt="" class="paw paw-top" />
+        <img src="{{ url_for('static', filename=  'images/paw-top.svg') }}" alt="" class="paw paw-top-right" />
         
       <!-- Login Form -->
       <div class="login-form">
@@ -31,8 +31,8 @@
       </div>
 
         <!-- Bottom Paw Print (filled) -->
-        <img src="assets/images/paw-bottom.svg" alt="" class="paw paw-bottom" />
-        <img src="assets/images/paw-bottom.svg" alt="" class="paw paw-bottom-left" />
+        <img src="{{ url_for('static', filename= 'images/paw-bottom.svg') }}" alt="" class="paw paw-bottom" />
+        <img src="{{ url_for('static', filename= 'images/paw-bottom.svg') }}" alt="" class="paw paw-bottom-left" />
       </section>
     </main>
   </body>

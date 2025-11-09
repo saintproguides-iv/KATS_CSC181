@@ -4,10 +4,14 @@ import google.auth.transport.requests
 import google.oauth2.id_token
 import requests
 from cachecontrol import CacheControl 
+from werkzeug.utils import secure_filename
 import os
 
 main_bp = Blueprint('main', __name__)
 auth_bp = Blueprint("auth", __name__)
+
+UPLOAD_FOLDER = os.path.join(os.path.dirname(__file__), '..', 'static', 'uploads')
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 # Allow insecure transport for local dev only:
 os.environ["OAUTHLIB_INSECURE_TRANSPORT"] = "1"
@@ -20,6 +24,13 @@ SCOPES = [
 ]
 
 # Auth routes (Google OAuth)
+@auth_bp.route("/login_page")
+def login_page():
+    # If user already logged in, go straight to dashboard
+    if "user" in session:
+        return redirect(url_for("dashboard.dashboard_page"))
+    return render_template("login.html")
+
 @auth_bp.route("/login")
 def login():
     flow = Flow.from_client_secrets_file(
@@ -78,10 +89,91 @@ def callback():
         "sub": id_info.get("sub"),
     }
     print("✅ User logged in:", session["user"])  # Debug
-    # Redirect to the main index (use correct blueprint.endpoint)
+    # Check if this user has a completed profile (for now, mock check)
+    if not session.get("profile_complete"):
+        return redirect(url_for("auth.complete_profile"))
+
     return redirect(url_for("dashboard.dashboard_page"))
+
+
+# Prereqs for User Profile
+@auth_bp.route("/complete_profile", methods=["GET"])
+def complete_profile():
+    """Show the Complete Profile page after Google login."""
+    # If user not logged in via Google, redirect back to login
+    if "user" not in session:
+        flash("Please log in first.")
+        return redirect(url_for("auth.login_page"))
+
+    # If already has profile completed, skip to dashboard
+    if session.get("profile_complete"):
+        return redirect(url_for("dashboard.dashboard_page"))
+
+    return render_template("logincompletion.html", user=session.get("user"))
+
+@auth_bp.route("/save_profile", methods=["POST"])
+@auth_bp.route("/save_profile", methods=["POST"])
+def save_profile():
+    """Handles profile completion form submission."""
+    if "user" not in session:
+        abort(403)
+
+    user_info = session["user"]
+    google_sub = user_info["sub"]
+    name = user_info["name"]
+    email = user_info["email"]
+
+    # Get form data
+    interests = request.form.getlist("interests")
+
+    # Handle file uploads
+    upload_folder = os.path.join(current_app.root_path, "static", "uploads")
+    os.makedirs(upload_folder, exist_ok=True)
+
+    profile_pic_file = request.files.get("profile_picture")
+    cover_photo_file = request.files.get("cover_photo")
+
+    profile_pic_path = None
+    cover_photo_path = None
+
+    if profile_pic_file and profile_pic_file.filename:
+        filename = secure_filename(profile_pic_file.filename)
+        profile_pic_path = os.path.join(upload_folder, filename)
+        profile_pic_file.save(profile_pic_path)
+        # store relative path
+        profile_pic_path = f"uploads/{filename}"
+
+    if cover_photo_file and cover_photo_file.filename:
+        filename = secure_filename(cover_photo_file.filename)
+        cover_photo_path = os.path.join(upload_folder, filename)
+        cover_photo_file.save(cover_photo_path)
+        cover_photo_path = f"uploads/{filename}"
+
+    # Save to database
+    existing_user = UserProfile.query.filter_by(google_sub=google_sub).first()
+    if existing_user:
+        existing_user.profile_pic = profile_pic_path
+        existing_user.cover_photo = cover_photo_path
+        existing_user.interests = interests
+    else:
+        new_user = UserProfile(
+            google_sub=google_sub,
+            name=name,
+            email=email,
+            profile_pic=profile_pic_path,
+            cover_photo=cover_photo_path,
+            interests=interests
+        )
+        db.session.add(new_user)
+
+    db.session.commit()
+
+    session["profile_complete"] = True
+    flash("Profile setup complete!")
+    return redirect(url_for("dashboard.dashboard_page"))
+
 
 @auth_bp.route("/logout")
 def logout():
     session.clear()
-    return redirect(url_for("dashboard.dashboard_page"))
+    return redirect(url_for("auth.login_page"))
