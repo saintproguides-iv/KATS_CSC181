@@ -549,7 +549,8 @@ section {
         min-height: auto;
         flex-direction: column;
         align-items: center;
-        gap: 20px;
+        gap: 80px;
+        padding: 0;
     }
     
     .dev-item,
@@ -573,6 +574,7 @@ section {
     .dev-info-card {
         width: 100%;
         max-width: 400px;
+        min-height: 0;
         transform: none;
         opacity: 1;
         visibility: visible;
@@ -580,14 +582,28 @@ section {
         margin: 0 auto;
         top: auto;
         left: auto;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
     }
     
     .dev-card-img {
-        margin-top: 25px;
+        width: 150px;
+        height: 150px;
+        margin-top: -75px; /* Pulls image half way up */
+        margin-bottom: 15px; /* Space below image */
+        position: relative;
+        z-index: 2;
     }
 
     .dev-card-body {
         padding-top: 15px;
+    }
+
+    .dev-card-body h5{
+        font-size: 1.8rem;
+    }
+
+    dev-card-body .bio {
+        font-size: 16px;
     }
 }
 

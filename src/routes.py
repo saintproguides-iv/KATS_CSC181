@@ -4,8 +4,8 @@ main_bp = Blueprint('main', __name__)
 
 @main_bp.route('/')
 def index():
-    # Redirect '/' to dashboard page
-    return redirect(url_for('dashboard.dashboard_page'))
+    # Redirect to landing page
+    return render_template('landingpage.html')
 
 @main_bp.route('/search')
 def search():
