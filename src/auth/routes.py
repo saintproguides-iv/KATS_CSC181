@@ -7,7 +7,9 @@ from cachecontrol import CacheControl
 from werkzeug.utils import secure_filename
 import os
 from src.models import db, UserProfile
-
+from src import supabase
+from supabase import create_client
+from dotenv import load_dotenv
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -142,6 +144,9 @@ def callback():
 @auth_bp.route("/complete_profile", methods=["GET", "POST"])
 def complete_profile():
     """Page for completing user profile after Google login."""
+    from src import supabase  # ✅ make sure this import is here
+    SUPABASE_BUCKET = os.getenv("SUPABASE_BUCKET", "user_uploads")
+
     if "user_id" not in session:
         flash("Please log in first.")
         return redirect(url_for("auth.login_page"))
@@ -156,30 +161,52 @@ def complete_profile():
     if request.method == "GET":
         return render_template("logincompletion.html", user=user)
 
+  
     # ----- POST: Handle form submission -----
-    upload_folder = os.path.join(current_app.root_path, "static", "uploads")
-    os.makedirs(upload_folder, exist_ok=True)
-
+  
     profile_pic_file = request.files.get("profile_picture")
     cover_photo_file = request.files.get("cover_photo")
     interests = request.form.getlist("interests")
 
+    # Upload Profile Picture
     if profile_pic_file and profile_pic_file.filename:
         filename = secure_filename(profile_pic_file.filename)
-        path = os.path.join(upload_folder, filename)
-        profile_pic_file.save(path)
-        user.profile_pic = f"uploads/{filename}"
+        file_data = profile_pic_file.read()
+        try:
+            print(f"📤 Uploading profile picture '{filename}' to Supabase bucket '{SUPABASE_BUCKET}'...")
+            response = supabase.storage.from_(SUPABASE_BUCKET).upload(filename, file_data)
+            print(f"✅ Supabase upload response: {response}")
+            public_url = supabase.storage.from_(SUPABASE_BUCKET).get_public_url(filename)
+            print(f"🌐 Public URL for profile picture: {public_url}")
+            user.profile_pic = public_url
+        except Exception as e:
+            current_app.logger.error(f"❌ Supabase profile pic upload failed: {e}")
+            print(f"❌ Error uploading profile picture: {e}")
+            flash("Failed to upload profile picture.")
 
+    # Upload Cover Photo
     if cover_photo_file and cover_photo_file.filename:
         filename = secure_filename(cover_photo_file.filename)
-        path = os.path.join(upload_folder, filename)
-        cover_photo_file.save(path)
-        user.cover_photo = f"uploads/{filename}"
+        file_data = cover_photo_file.read()
+        try:
+            print(f"📤 Uploading cover photo '{filename}' to Supabase bucket '{SUPABASE_BUCKET}'...")
+            response = supabase.storage.from_(SUPABASE_BUCKET).upload(filename, file_data)
+            print(f"✅ Supabase upload response: {response}")
+            public_url = supabase.storage.from_(SUPABASE_BUCKET).get_public_url(filename)
+            print(f"🌐 Public URL for cover photo: {public_url}")
+            user.cover_photo = public_url
+        except Exception as e:
+            current_app.logger.error(f"❌ Supabase cover upload failed: {e}")
+            print(f"❌ Error uploading cover photo: {e}")
+            flash("Failed to upload cover photo.")
 
+    # Save Interests
     if interests:
         user.interests = ",".join(interests)
+        print(f"🎯 Saved interests: {user.interests}")
 
     db.session.commit()
+    print("✅ Profile data committed to database.")
 
     session["profile_complete"] = True
 

@@ -1,23 +1,39 @@
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from src.models import db
+from dotenv import load_dotenv
+from supabase import create_client
+import os
 
- 
+supabase = None #making it a global variable
 
 def create_app():
     """Application factory function."""
+    global supabase
+    load_dotenv()
+    
     
     app = Flask(__name__, 
                 template_folder='templates',  # Find templates in 'src/templates'
                 static_folder='../assets')   # Find static files in 'assets'
-    app.secret_key = "AlGregandFriends"  # kinda like the password for google auth   
+    app.secret_key = os.getenv("SECRET_KEY", "dev_secret_key")  # kinda like the password  
 
     # Configure PostgreSQL
-    app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql://KATS:hello123@localhost:5432/KATS"
+    app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("Database_URL","postgresql://KATS:hello123@localhost:5432/KATS")
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False     
 
     db.init_app(app)
                                   
+
+    # ✅ Initialize Supabase only once
+    SUPABASE_URL = os.getenv("SUPABASE_URL")
+    SUPABASE_KEY = os.getenv("SUPABASE_KEY")
+
+    if not SUPABASE_URL or not SUPABASE_KEY:
+        raise ValueError("Missing Supabase credentials in .env file!")
+
+    supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
+    print("✅ Supabase connected successfully!")
 
     # --- Import Blueprints ---
     from .routes import main_bp
