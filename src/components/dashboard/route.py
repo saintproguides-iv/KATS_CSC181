@@ -1,4 +1,5 @@
 from flask import Blueprint, render_template, session, redirect, url_for, render_template 
+from src.models import db, UserProfile
 
 dashboard_bp = Blueprint(
     'dashboard', 
@@ -10,23 +11,25 @@ dashboard_bp = Blueprint(
 def dashboard_page():
     """Main dashboard view — only accessible after login and profile completion."""
     
-    # 1️⃣ Check if the user is logged in
+    # if user not logged in
     if "user" not in session:
         return redirect(url_for("auth.login_page"))
     
-    # 2️⃣ Check if profile is complete
-    if not session.get("profile_complete"):
+    google_sub = session["user"]["sub"]
+
+    # Retrieve the user profile from the database with the prereq data and all
+    user = UserProfile.query.filter_by(google_sub=google_sub).first()
+
+    if not user:
+        # If the user somehow skipped profile completion
         return redirect(url_for("auth.complete_profile"))
 
-    # 3️⃣ Get current user info from session
-    user = session["user"]
-    current_user_name = user.get("name", "User")
-    user_picture = user.get("picture", None)
+    # Split interests (stored as CSV in DB)
+    interests = user.interests.split(",") if user.interests else []
 
-    # 4️⃣ Render dashboard with dynamic data
     return render_template(
         'dashboard.html',
-        username=current_user_name,
-        picture=user_picture,
+        user=user,
+        interests=interests,
         active_page='dashboard'
     )

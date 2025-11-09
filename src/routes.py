@@ -1,10 +1,4 @@
-from flask import Blueprint, redirect, url_for, render_template, request, session, current_app, abort, flash
-from google_auth_oauthlib.flow import Flow
-import google.auth.transport.requests
-import google.oauth2.id_token
-import requests
-from cachecontrol import CacheControl 
-import os
+from flask import Blueprint, redirect, url_for, render_template, request, session
 
 main_bp = Blueprint('main', __name__)
 

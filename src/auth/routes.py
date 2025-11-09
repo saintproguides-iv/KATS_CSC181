@@ -6,6 +6,7 @@ import requests
 from cachecontrol import CacheControl 
 from werkzeug.utils import secure_filename
 import os
+from src.models import db, UserProfile
 
 main_bp = Blueprint('main', __name__)
 auth_bp = Blueprint("auth", __name__)
@@ -112,7 +113,7 @@ def complete_profile():
     return render_template("logincompletion.html", user=session.get("user"))
 
 @auth_bp.route("/save_profile", methods=["POST"])
-@auth_bp.route("/save_profile", methods=["POST"])
+
 def save_profile():
     """Handles profile completion form submission."""
     if "user" not in session:
@@ -154,7 +155,7 @@ def save_profile():
     if existing_user:
         existing_user.profile_pic = profile_pic_path
         existing_user.cover_photo = cover_photo_path
-        existing_user.interests = interests
+        existing_user.interests = ",".join(interests)
     else:
         new_user = UserProfile(
             google_sub=google_sub,
@@ -162,7 +163,7 @@ def save_profile():
             email=email,
             profile_pic=profile_pic_path,
             cover_photo=cover_photo_path,
-            interests=interests
+            interests = ",".join(interests)
         )
         db.session.add(new_user)
 
