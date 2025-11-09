@@ -203,7 +203,7 @@ def complete_profile():
     # Save Interests
     if interests:
         user.interests = ",".join(interests)
-        print(f"🎯 Saved interests: {user.interests}")
+        print(f"Saved interests: {user.interests}")
 
     db.session.commit()
     print("✅ Profile data committed to database.")
