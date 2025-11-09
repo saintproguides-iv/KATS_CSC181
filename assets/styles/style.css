@@ -1,5 +1,8 @@
-/* Import Google Font */
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+
+/* ================================================================
+   Base
+   ================================================================ */
 
 body {
     font-family: 'Montserrat', sans-serif;
@@ -189,7 +192,7 @@ body {
     color: #f5e5e5;
 }
 
-/* NEW RULE: This moves the padding to the *inside*
+/* This moves the padding to the *inside*
    and fixes the logout button position.
 */
 .sidebar .offcanvas-body {
