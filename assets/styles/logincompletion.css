@@ -1,0 +1,401 @@
+/* ========== BASE ========== */
+body {
+  background: #FFF9E8;
+  font-family: 'Montserrat', sans-serif;
+  margin: 0;
+  padding: 0;
+  color: #602625;
+}
+
+main.profile-setup-container {
+  text-align: center;
+  padding: 40px 0 60px;
+  position: relative;
+  min-height: 100vh;
+}
+
+h1 {
+  color: #602625;
+  font-size: 50px;
+  font-weight: 1000;
+  margin-bottom: 40px;
+  -webkit-text-stroke-width: 2px;
+  -webkit-text-stroke-color: #000;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: normal;
+  width: 1078px;
+  height: 126px;
+}
+
+/* ========== STEPS CONTAINER ========== */
+.steps {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 140px;
+  flex-wrap: wrap;
+  margin-bottom: 80px;
+  position: relative;
+}
+
+/* ========== STEP TITLES ========== */
+.step-box {
+  background: #F5ECD3;
+  border: 4px solid #4D2B1C;
+  border-radius: 12px;
+  padding: 10px 25px;
+  font-weight: 800;
+  font-size: 1rem;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  display: inline-block;
+  z-index: 2;
+}
+
+.profile-step {
+  position: relative;
+  right: -420px;
+
+}
+h2 {
+  color: #000;
+  text-align: center;
+  -webkit-text-stroke-width: 1px;
+  -webkit-text-stroke-color: #000;
+  font-size: 32px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+}
+
+.cover-step {
+  position: flex;
+  right: -123px;
+}
+
+.upload-box-cover{
+  background: #F5ECD3;
+  border: 4px solid #4D2B1C;
+  border-radius: 12px;
+  padding: 10px 80px;
+  font-weight: 800;
+  font-size: 1rem;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  display: inline-block;
+  z-index: 2;
+  position: relative;
+  right: 299px;
+}
+
+/* ========== UPLOAD BOXES ========== */
+.upload-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #F5ECD3;
+  border: 4px solid #4D2B1C;
+  border-radius: 20px;
+  padding: 25px;
+  width: 250px;
+  height: 200px;
+  margin: 20px auto;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.upload-box:hover {
+  background: #f9e9d5;
+  transform: scale(1.02);
+}
+
+/* ====== PROFILE PICTURE (Circular Upload) ====== */
+.upload-box.profile-picture {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  border: 4px solid #4D2B1C;
+  position: relative;
+  top: 130px;
+  right: 300px;
+}
+
+
+.upload-box.profile-picture .icon-placeholder img {
+  width: 70px;
+  height: 70px;
+  opacity: 0.85;
+}
+
+/* ====== ACTUAL RECTANGULAR UPLOAD AREA ====== */
+.upload-box.cover-upload {
+  justify-content: center;
+  background: #F5ECD3;
+  border: 4px solid #4D2B1C;
+  border-radius: 15px;
+  width: 350px;
+  height: 220px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  left: 380px;
+  top: -299px;
+}
+
+.upload-box.cover-upload:hover {
+  background: #f9e9d5;
+  transform: scale(1.02);
+}
+
+.upload-box.cover-upload .icon-placeholder img {
+  width: 80px;
+  height: 80px;
+  opacity: 0.85;
+}
+
+.upload-box.cover-upload p {
+  margin-top: 10px;
+  font-weight: 600;
+  color: #602625;
+}
+
+/* ====== Upload text ====== */
+.upload-box p {
+  margin-top: 10px;
+  font-weight: 600;
+  color: #602625;
+}
+
+/* ========== INTERESTS SECTION ========== */
+.interests-section {
+  position: relative;
+  top: -313px;
+  background: #F5ECD3;
+  border: 4px solid #4D2B1C;
+  border-radius: 12px;
+  padding: 10px 80px;
+  font-weight: 800;
+  font-size: 1rem;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+
+
+}
+
+
+.interests-section p {
+  font-style: italic;
+  font-size: 0.95rem;
+  margin-bottom: 20px;
+}
+
+/* ========== TAGS ========== */
+.tag-list {
+  position: relative;
+  top: -300px;
+  left: 420px;
+  background: #F5ECD3;
+  border: 4px solid #4D2B1C;
+  border-radius: 12px;
+  padding: 50px 30px;
+  font-weight: 800;
+  font-size: 1rem;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  max-width: 1100px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;     /* centers the tags */
+  gap: 12px; 
+}
+h3 {
+  position: relative;
+  bottom:50px;
+  left: 90px;
+  color: #000;
+  text-align: center;
+  font-family: Montserrat;
+  font-size: 20px;
+  font-style: italic;
+  font-weight: 400;
+  line-height: normal;
+}
+h4{
+  position: relative;
+  right: 700px;
+  top: 30px;
+  color: #000;
+  text-align: center;
+  font-family: Montserrat;
+  font-style: italic;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: normal;
+}
+.tag-list label {
+  background-color: #6B342A;
+  color: #FFF;
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+ 
+  
+  
+  
+}
+
+.tag-list label:hover {
+  background-color: #9B4F3B;
+  transform: scale(1.05);
+  
+}
+
+/* Hide default checkboxes */
+.tag-list input[type="checkbox"] {
+  display: none;
+}
+
+/* Checked (active) tag */
+.tag-list label:has(input:checked) {
+  background-color: #9B4F3B;
+}
+
+/* ========== SAVE BUTTON ========== */
+.save-btn {
+  margin-top: 50px;
+  position: relative;
+  bottom:300px;
+
+  
+}
+
+#saveProfile {
+  background-color: #6B342A;
+  color: #FFF;
+  font-weight: 700;
+  font-size: 1.4rem;
+  border: none;
+  border-radius: 12px;
+  padding: 14px 60px;
+  cursor: pointer;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  transition: background 0.3s ease, transform 0.2s ease;
+  padding: 14px 40px;         
+  font-size: 1.1rem;         
+  border-radius: 10px;       
+  min-width: 300px;          
+  min-height: 80px;           
+
+}
+
+#saveProfile:hover {
+  background-color: #9B4F3B;
+  transform: scale(1.05);
+}
+
+/*PAWS PAWS PAWS */
+
+.paw-1 {
+  position: absolute;   /* take it out of the normal flow */
+  top: 0;               /* adjust these for placement */
+  left: 0;
+  width: 180px;
+  height: 170px;
+  transform: rotate(130.036deg);
+  z-index: -1;          /* places it behind text and boxes */
+  pointer-events: none; /* prevents interference with clicks */
+}
+
+.paw-2 {
+  position: absolute;   /* take it out of the normal flow */
+  bottom: 1500px;               /* adjust these for placement */
+  left: 200px;
+  top: 200px;
+  width: 180px;
+  height: 170px;
+  transform: rotate(130.0deg);
+  z-index: -1;          /* places it behind text and boxes */
+  pointer-events: none; /* prevents interference with clicks */
+}
+
+.paw-3 {
+  position: absolute;   /* take it out of the normal flow */
+  bottom: 1500px;               /* adjust these for placement */
+  left: 900px;
+  top: 300px;
+  width: 180px;
+  height: 170px;
+  transform: rotate(130.036deg);
+  z-index: -1;          /* places it behind text and boxes */
+  pointer-events: none; /* prevents interference with clicks */
+}
+
+.paw-4 {
+  position: absolute;   /* take it out of the normal flow */
+  bottom: 940px;               /* adjust these for placement */
+  left: 1000px;
+  width: 180px;
+  height: 200px;
+  transform: rotate(190.036deg);
+  z-index: -1;          /* places it behind text and boxes */
+  pointer-events: none; /* prevents interference with clicks */
+}
+
+.paw-5 {
+  position: absolute;   /* take it out of the normal flow */
+  bottom: 920px;               /* adjust these for placement */
+  left: 1500px;
+  width: 180px;
+  height: 170px;
+  transform: rotate(190.036deg);
+  z-index: -1;          /* places it behind text and boxes */
+  pointer-events: none; /* prevents interference with clicks */
+}
+
+.paw-6 {
+  position: absolute;   /* take it out of the normal flow */
+  bottom: 780px;               /* adjust these for placement */
+  left: 600px;
+  width: 180px;
+  height: 170px;
+  transform: rotate(270.036deg);
+  z-index: -1;          /* places it behind text and boxes */
+  pointer-events: none; /* prevents interference with clicks */
+}
+
+.paw-7 {
+  position: absolute;   /* take it out of the normal flow */
+  bottom: 350px;               /* adjust these for placement */
+  left: 600px;
+  width: 180px;
+  height: 170px;
+  transform: rotate(240.036deg);
+  z-index: -1;          /* places it behind text and boxes */
+  pointer-events: none; /* prevents interference with clicks */
+}
+
+.paw-8 {
+  position: absolute;   /* take it out of the normal flow */
+  bottom: 150px;               /* adjust these for placement */
+  left: 0;
+  width: 180px;
+  height: 170px;
+  transform: rotate(280.036deg);
+  z-index: -1;          /* places it behind text and boxes */
+  pointer-events: none; /* prevents interference with clicks */
+}
+
+
+
+/* ========== RESPONSIVE DESIGN ========== */
+@media (max-width: 1000px) {
+  .steps {
+    flex-direction: column;
+    align-items: center;
+    gap: 60px;
+  }
+
+  .interests-section {
+    width: 90%;
+  }
+}
