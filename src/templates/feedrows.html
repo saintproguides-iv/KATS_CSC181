@@ -7,10 +7,12 @@
   flex-wrap: wrap;
   column-gap: 100px;
   
+  
 }
 
 .container .div1 {
   background-color: #f1f1f1;
+ 
   position: relative;
   border-radius: 25px;
   border-width: 2px; 
@@ -21,27 +23,30 @@
   padding-right: 250px;
   padding-bottom: 197px;
   padding-left: 250px;
-  
+  height: 425px;
+
  
  font-size: 12px;
 }
 .container .div2 {
+  
+   color: #ffffffff;
+
   background-color: #602625;
   border-top-left-radius: 25px;
   border-top-right-radius: 25px;
-
-
+  width: 500px;
+   height: 90px;
 
   position: absolute;
     top: 0;
     left: 0;
   
-  padding-top: 43px;
-  padding-right: 250px;
-  padding-bottom: 43px;
-  padding-left: 250px;
+
+
  
- font-size: 12px;
+ font-size: 18px;
+
 }
 .container .div3 {
   background-color: #F3EBDF;
@@ -49,7 +54,7 @@
     border-width: 2px; 
     border-width: thin; 
     border-style: solid;
-    
+  
    position: absolute;
 top: 50%;
   left: 50%;
@@ -62,13 +67,20 @@ top: 50%;
  font-size: 12px;
 }
 .container .div4 {
-
-   position: absolute;
-top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+word-break: break-all;
+white-space: pre-wrap; 
+position: absolute;
   
- font-size: 12px;
+left: 0px;
+ font-size: 20px;
+}
+.container .div8 {
+word-break: break-all;
+white-space: pre-wrap; 
+   position: absolute;
+left: 0px;
+bottom: 30px;
+ font-size: 20px;
 }
 .div5 {
     background-color: #B78263;
@@ -89,7 +101,7 @@ border-bottom-left-radius: 25px;
 
  width: 250px; 
 height: 50px;
-   position: absolute;
+ position: absolute;
 bottom: 0;
 left: 0px;
 
@@ -98,7 +110,58 @@ left: 0px;
 
  
 }
+.divy {
+ 
+   position:absolute;
+  top:0;
+  left:0;
+margin-top: 10px;
+margin-left: 90px; 
 
+}
+.divy2 {  
+
+  position:absolute;
+  top:0;
+  left:0;
+margin-top: 40px;
+margin-left: 90px;
+
+
+
+}
+.divy3 {
+
+  position:absolute;
+  top:0;
+  right:0;
+margin-top: 10px;
+margin-right: 10px;
+
+}
+.circol{
+  position:absolute;
+  top:0;
+  left:0;
+  border-radius: 50%
+
+}
+.cc{
+  display: flex;
+width: 200px;
+height: 33px;
+flex-shrink: 0;
+position:absolute;
+    top:0;
+    right:0;
+border-radius: 25px;
+background: #602625;
+color: white;
+justify-content: center;
+align-items: center;
+margin-top: 10px;
+margin-right: 10px;
+}
 </style>
 
 
@@ -106,15 +169,35 @@ left: 0px;
 <div class="container">
     
     {% for row in items%}
-  <div class="div1">
-    <div class="div2"></div>
+<div class="div1">
+    
+    <div class="div2">
+      
+      
+   
+<div>
+  
+  <div><img class = "circol" src= {{ row[0] }} style="width:64px;height:64px;"></div>
+  <div class="divy"> {{row[3]}}</div>
+  <div class="divy2"> {{row[5]}}</div>
+  <div class="divy3"> {{row[4]}}/5</div>
+      
+      
+      
+</div>
+   
+    </div>
+    
     <div class="div3">
-        <div class="div4">{{ row }}</div>
+        <div class = "cc" >{{ row [9] }}</div>
+        <div class="div4">Offer: {{ row [7] }}</div>
+        <div ></div>
+        <div class="div8">Swap: {{ row [8] }}</div>
     </div>
    <div>
     <div class = "div5"><button type="button"  class = "div5" >Message</button>
 </div>
-<div ><button type="button" onclick="openFrm()" class = "div6">
+<div ><button type="button" class = "div6">
     Get</button>
 </div></div>
     
