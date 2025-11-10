@@ -37,7 +37,7 @@ def create_app():
 
     # --- Import Blueprints ---
     from .routes import main_bp
-    from .auth.routes import auth_bp
+    from .components.auth.routes import auth_bp
     from .components.dashboard.route import dashboard_bp
     from .components.feed.route import feed_bp
     from .components.myswap.route import myswap_bp
