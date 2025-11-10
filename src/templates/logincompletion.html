@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Complete Your Profile | KATS</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles/logincompletion.css') }}">
+</head>
+
+<body>
+  <main class="profile-setup-container">
+    <h1>Complete your profile to start swapping skills with the community.</h1>
+
+    <form method="POST" action="{{ url_for('auth.complete_profile') }}" enctype="multipart/form-data">
+      <section class="steps">
+        <!-- Step 1: Profile Picture -->
+        <div class="step-box profile-step">
+          <h2>Step 1: Upload your Profile Picture</h2>
+        </div>
+          <label class="upload-box profile-picture">
+            <input type="file" name="profile_picture" accept="image/*" hidden />
+            <div class="icon-placeholder">
+              <img src="{{ url_for('static', filename='images/uploadpic.svg') }}" alt="Upload Icon" />
+            </div>
+            <p>Choose file</p>
+          </label>
+        </div>
+
+        <!-- Step 2: Cover Photo -->
+        <div class="upload-box-cover">
+          <h2>Step 2: Add a Cover Photo</h2>
+         </div> 
+          <label class="upload-box cover-upload">
+            <input type="file" name="cover_photo" accept="image/*" hidden />
+            <div class="icon-placeholder">
+              <img src="{{ url_for('static', filename='images/uploadbg.svg') }}" alt="Add Cover" />
+            </div>
+            <p>Choose file</p>
+          </label>
+        </div>
+    </section>
+
+        <!-- Step 3: Choose Your Interests -->
+        <div class="step-box interests-section">
+          <h2>Step 3: Write a You Bio</h2>
+        </div>
+
+
+        <div class="tag-list">
+          <h3>Tell us about your interests, skills, and what you're looking to swap. Make it inspiring!</h3>
+          <h4> Click here for more customized interest: </h4>
+          <label><input type="checkbox" name="interests" value="Programming"> Programming</label>
+          <label><input type="checkbox" name="interests" value="Arts"> Arts</label>
+          <label><input type="checkbox" name="interests" value="Music"> Music</label>
+          <label><input type="checkbox" name="interests" value="Fitness"> Fitness</label>
+          <label><input type="checkbox" name="interests" value="Cooking"> Cooking</label>
+          <label><input type="checkbox" name="interests" value="Photography"> Photography</label>
+          <label><input type="checkbox" name="interests" value="Public Speaking"> Public Speaking</label>
+          <label><input type="checkbox" name="interests" value="Business"> Business</label>
+          <label><input type="checkbox" name="interests" value="Languages"> Languages</label>
+          <label><input type="checkbox" name="interests" value="Instruments"> Instruments</label>
+          <label><input type="checkbox" name="interests" value="Creatives"> Creatives</label>
+          <label><input type="checkbox" name="interests" value="Tutor"> Tutor</label>
+        </div>
+
+      
+      <!-- Save Button -->
+      <div class="save-btn">
+        <button type="submit" id="saveProfile">Save</button>
+      </div>
+
+      <img src="{{ url_for('static', filename= 'images/paw-bottom.svg') }}" alt="" class="paw-1" />
+<img src="{{ url_for('static', filename=  'images/paw-top.svg') }}" alt="" class="paw-2" />
+<img src="{{ url_for('static', filename= 'images/paw-bottom.svg') }}" alt="" class="paw-3" />
+<img src="{{ url_for('static', filename=  'images/paw-top.svg') }}" alt="" class="paw-4" />
+<img src="{{ url_for('static', filename= 'images/paw-bottom.svg') }}" alt="" class="paw-5" />
+<img src="{{ url_for('static', filename=  'images/paw-top.svg') }}" alt="" class="paw-6" />
+<img src="{{ url_for('static', filename= 'images/paw-bottom.svg') }}" alt="" class="paw-7" />
+<img src="{{ url_for('static', filename=  'images/paw-top.svg') }}" alt="" class="paw-8" />
+    </form>
+  </main>
+</body>
+</html>
