@@ -5,10 +5,6 @@ main_bp = Blueprint('main', __name__)
 @main_bp.route('/')
 def index():
     #If user is not logged in, show log-in page 
-    if 'user' not in session:
-        return render_template('login.html')
-    
-    # Redirect '/' to dashboard page if logged in
     return redirect(url_for('dashboard.dashboard_page'))
 
 @main_bp.route('/search')

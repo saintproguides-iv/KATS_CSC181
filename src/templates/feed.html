@@ -67,8 +67,8 @@ line-height: normal;
   <!-- Sort dropdown -->
   <select name="Sort" id="Sort" class="cars" onchange="this.form.submit()">
     <option value="">Sort By</option>
-    <option value="ASC" {% if request.method == 'POST' and request.form.get('Sort') == "ASC" %}selected{% endif %}>Latest</option>
-    <option value="DESC" {% if request.method == 'POST' and request.form.get('Sort') == "DESC" %}selected{% endif %}>Oldest</option>
+    <option value="DESC" {% if request.method == 'POST' and request.form.get('Sort') == "DESC" %}selected{% endif %}>Latest</option>
+    <option value="ASC" {% if request.method == 'POST' and request.form.get('Sort') == "ASC" %}selected{% endif %}>Oldest</option>
   </select>
 </form>
 </div>

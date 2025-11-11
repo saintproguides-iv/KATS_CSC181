@@ -1,6 +1,5 @@
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
-from src.models import db
 from dotenv import load_dotenv
 from supabase import create_client
 import os
@@ -22,7 +21,7 @@ def create_app():
     app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("Database_URL","postgresql://KATS:hello123@localhost:5432/KATS")
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False     
 
-    db.init_app(app)
+
                                   
 
     # ✅ Initialize Supabase only once
@@ -37,7 +36,6 @@ def create_app():
 
     # --- Import Blueprints ---
     from .routes import main_bp
-    from .auth.routes import auth_bp
     from .components.dashboard.route import dashboard_bp
     from .components.feed.route import feed_bp
     from .components.myswap.route import myswap_bp
@@ -49,7 +47,6 @@ def create_app():
 
     # --- Register Blueprints ---
     app.register_blueprint(main_bp)
-    app.register_blueprint(auth_bp, url_prefix="/auth")
     app.register_blueprint(dashboard_bp, url_prefix='/dashboard')
     app.register_blueprint(feed_bp, url_prefix='/feed')
     app.register_blueprint(myswap_bp, url_prefix='/myswap')
@@ -58,7 +55,7 @@ def create_app():
     app.register_blueprint(settings_bp, url_prefix='/settings')
 
     with app.app_context():
-        db.create_all() #create tables automatically
+
         print("Database connected and tables created successfully!")
 
     return app
