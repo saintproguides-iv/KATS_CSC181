@@ -1,5 +1,4 @@
 from flask import Flask
-from flask_sqlalchemy import SQLAlchemy
 from dotenv import load_dotenv
 from supabase import create_client
 import os
@@ -17,22 +16,7 @@ def create_app():
                 static_folder='../assets')   # Find static files in 'assets'
     app.secret_key = os.getenv("SECRET_KEY", "dev_secret_key")  # kinda like the password  
 
-    # Configure PostgreSQL
-    app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("Database_URL","postgresql://KATS:hello123@localhost:5432/KATS")
-    app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False     
-
-
-                                  
-
-    # ✅ Initialize Supabase only once
-    SUPABASE_URL = os.getenv("SUPABASE_URL")
-    SUPABASE_KEY = os.getenv("SUPABASE_KEY")
-
-    if not SUPABASE_URL or not SUPABASE_KEY:
-        raise ValueError("Missing Supabase credentials in .env file!")
-
-    supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
-    print("✅ Supabase connected successfully!")
+  
 
     # --- Import Blueprints ---
     from .routes import main_bp
@@ -54,8 +38,5 @@ def create_app():
     app.register_blueprint(profile_bp, url_prefix='/profile')
     app.register_blueprint(settings_bp, url_prefix='/settings')
 
-    with app.app_context():
-
-        print("Database connected and tables created successfully!")
-
+   
     return app
