@@ -1,14 +1,15 @@
 from flask import Flask
-from flask_sqlalchemy import SQLAlchemy
-from src.models import db
-from dotenv import load_dotenv
+from dotenv import load_dotenv 
 from supabase import create_client
+
 import os
+
 
 supabase = None #making it a global variable
 
 def create_app():
     """Application factory function."""
+
     global supabase
     load_dotenv()
     
@@ -18,12 +19,6 @@ def create_app():
                 static_folder='../assets')   # Find static files in 'assets'
     app.secret_key = os.getenv("SECRET_KEY", "dev_secret_key")  # kinda like the password  
 
-    # Configure PostgreSQL
-    app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("Database_URL","postgresql://KATS:hello123@localhost:5432/KATS")
-    app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False     
-
-    db.init_app(app)
-                                  
 
     # ✅ Initialize Supabase only once
     SUPABASE_URL = os.getenv("SUPABASE_URL")
@@ -45,8 +40,6 @@ def create_app():
     from .components.profile.route import profile_bp
     from .components.settings.route import settings_bp
     
-
-
     # --- Register Blueprints ---
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp, url_prefix="/auth")
@@ -57,8 +50,6 @@ def create_app():
     app.register_blueprint(profile_bp, url_prefix='/profile')
     app.register_blueprint(settings_bp, url_prefix='/settings')
 
-    with app.app_context():
-        db.create_all() #create tables automatically
-        print("Database connected and tables created successfully!")
+
 
     return app

@@ -12,8 +12,9 @@ from src import supabase
 from supabase import create_client
 from dotenv import load_dotenv
 
+
 #load .env variables
-load_dotenv
+load_dotenv()
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -40,12 +41,13 @@ SCOPES = [
 #POSTGRESQL CONNECTION
 def get_db_connection():
     conn = psycopg2.connect(
-        dbname="KATS",
-        user="postgres",
-        password="hello123",
-        host="localhost",
-        port="5432"
-    )
+        dbname=os.getenv("DB_NAME"),
+        user=os.getenv("DB_USER"),
+        password=os.getenv("DB_PASSWORD"),
+        host=os.getenv("DB_HOST"),
+        port=os.getenv("DB_PORT")
+)
+    
     return conn
 
 # ========== LOGIN PAGE ==========
@@ -121,16 +123,21 @@ def callback():
         abort(400, "Failed to fetch token")
 
     credentials = flow.credentials
-    token_request = google.auth.transport.requests.Request(session=CacheControl(requests.Session()))
+    token_request = token_request = google.auth.transport.requests.Request()
 
     try:
         id_info = google.oauth2.id_token.verify_oauth2_token(
-            id_token=credentials.id_token,
-            request=token_request,
-            audience=flow.client_config["client_id"]
-        )
-    except Exception:
+        id_token=credentials.id_token,
+        request=token_request,
+        audience=flow.client_config["client_id"]
+    )
+    except ValueError as e:
+        print("❌ Token verification error:", str(e))
+        print("🪪 ID Token:", credentials.id_token)
+        print("🎯 Audience:", flow.client_config["client_id"])
+        print("📡 Redirect URI:", url_for("auth.callback", _external=True))
         abort(400, "Failed to verify token")
+
 
     # Restrict login to IIT domain
     domain = id_info.get("hd")
