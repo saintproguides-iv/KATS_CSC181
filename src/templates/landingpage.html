@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KATS - MSU-IIT Skill Swapping</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300,400,500,600,700,800,900&family=League+Spartan:wght@400,700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/style.css') }}">
+
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg sticky-top py-3">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <img src="../../assets/images/KATS_Logo.png" alt="KATS Logo" class="nav-logo">
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <i class="bi bi-list"></i>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav mx-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" href="#how-it-works">How It Works</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#about">About</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#contact">Contact</a>
+                        </li>
+                    </ul>
+                    
+                    <div class="navbar-nav">
+                        <a href="#" class="btn btn-login">Log-in</a> <!-- this gets redirected to the login page, link will be added/updated -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+
+        <section id="hero">
+            <div class="container">
+                <div class="row align-items-center g-5">
+                    
+                    <div class="col-lg-6 hero-logo-container">
+                        <img src="../../assets/images/KATS_Logo.png" alt="KATS Logo" class="hero-logo img-fluid">
+                        <p class="slogan">Building Your Skills, One Swap at a Time!</p>
+                    </div>
+                    
+                    <div class="col-lg-6 hero-text-container">
+                        <div class="hero-text-content">
+                            <h3 class_ ="hero-heading">What is KATS?</h3> 
+                            
+                            <p class="lead">
+                                <strong>KATS</strong>, which stands for <br>
+                                <strong>K</strong>nowledge, <strong>A</strong>bilities, and <strong>T</strong>rade of <strong>S</strong>ervices.<br><br>
+                                A platform built exclusively for the students of MSU-IIT. It’s a dynamic, internal economy for skills, talent, and mutual support.
+                            </p>
+                            <a href="#" class="btn btn-maroon btn-lg mt-3">Log-in</a> <!-- this gets redirected to the login page, link will be added/updated -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+<section id="how-it-works" class="text-center section-dark">
+    <div class="container">
+        <h2>How it works?</h2>
+        <div class="how-it-works-steps">
+
+            <div class="step">
+                <div class="step-graphic">
+                    <img src="../../assets/images/Log-in.png" alt="Log-in" class="step-circle-img">
+                </div>
+                <h4>Log-in using <br> myiit.edu</h4>
+            </div>
+
+            <div class="step-arrow">
+                <i class="bi bi-arrow-right"></i>
+            </div>
+
+            <div class="step">
+                <div class="step-graphic">
+                    <img src="../../assets/images/Establish_profile.png" alt="Establish Profile" class="step-circle-img">
+                </div>
+                <h4>Establish Profile</h4>
+            </div>
+
+            <div class="step-arrow">
+                <i class="bi bi-arrow-right"></i>
+            </div>
+
+            <div class="step">
+                <div class="step-graphic">
+                    <img src="../../assets/images/Find_match.png" alt="Find Match" class="step-circle-img">
+                </div>
+                <h4>Find Match</h4>
+            </div>
+
+            <div class="step-arrow">
+                <i class="bi bi-arrow-right"></i>
+            </div>
+
+            <div class="step">
+                <div class="step-graphic">
+                     <img src="../../assets/images/Handshake.png" alt="Connect and Swap" class="step-circle-img">
+                </div>
+                <h4>Connect and Swap</h4>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+        <section id="about" class="text-center section-light">
+            <div class="container">
+                <h2>Why we started this</h2>
+                <p class="lead-why">
+                    We've all been there: <br/>stuck on a tough project, needing a specific skill, and knowing the expert you need is probably just a few buildings away. <br/>
+                    <strong>KATS</strong> was created to break down those barriers and unlock the vast, untapped talent pool that exists right here on our campus.
+                </p>
+                <div class="row g-4 justify-content-center">
+                    <div class="col-lg-5">
+                        <div class="about-card">
+                            <h3>Our Mission</h3>
+                            <p>
+                                Our mission is to foster a vibrant culture of collaboration. By providing a secure and easy-to-use platform, <strong>KATS</strong> empowers students to barter their abilities. <br/>Need help debugging your code? Offer your writing skills in exchange. Struggling with a math problem? Trade for your talent in public speaking.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="about-card">
+                            <h3>Our Vision</h3>
+                            <p>
+                                We envision a more connected MSU-IIT, where no student is held back by a skill gap they can't fill. <strong>KATS</strong> is more than just a tool; it's a commitment to community, peer-to-peer learning, and the collective success of every IITian.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact" class="text-center section-dark">
+            <div class="container">
+                <h2>Developers</h2>
+                
+                <div class="developer-grid">
+                    
+                    <div class="dev-item dev-item-1">
+                        <div class="dev-image-wrapper">
+                            <img src="../../assets/images/Kristelle.jpg" alt="Kristelle Marie M. Ybañez">
+                        </div>
+                        <div class="dev-info-card">
+                            <img class="dev-card-img" src="../../assets/images/Kristelle.jpg" alt="Kristelle Marie M. Ybañez">
+                            <div class="dev-card-body">
+                                <h5>Kristelle Marie M. Ybañez</h5>
+                                <p class="role">4th-Year BS Computer Science</p>
+                                <p class="bio">
+                                    Hi everyone! I'm Kristelle Marie M. Ybañez, a 4th-year Computer Science student at Mindanao State University - Iligan Institute of Technology.<br>
+                                    <br>As one of the main contributors to KATS, I'm passionate about our goal: to connect the incredible talents within our campus community. We built this platform to make it easier for students to share their skills and help each other succeed.<br>
+                                    <br>I'm dedicated to making KATS as helpful as possible for all of us. If you have any questions, feedback, or just want to connect, please feel free to reach out!
+                                </p>
+                                <div class="dev-socials">
+                                    <a href="mailto:kristellemarie.ybanez@g.msuiit.edu.ph" target="_blank" title="Email"><i class="bi bi-envelope-fill"></i></a>
+                                    <a href="https://www.facebook.com/kristelle.ybanz/" target="_blank" title="Facebook"><i class="bi bi-facebook"></i></a>
+                                    <a href="https://www.linkedin.com/in/kristelle-ybanez-3029a0338" target="_blank" title="LinkedIn"><i class="bi bi-linkedin"></i></a> 
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dev-item dev-item-2">
+                        <div class="dev-image-wrapper">
+                            <img src="../../assets/images/Marcus.jpg" alt="Marcus Miguel L. Cuaton">
+                        </div>
+                        <div class="dev-info-card">
+                            <img class="dev-card-img" src="../../assets/images/Marcus.jpg" alt="Marcus Miguel L. Cuaton">
+                            <div class="dev-card-body">
+                                <h5>Marcus Miguel L. Cuaton</h5>
+                                <p class="role">3rd-Year BS Computer Science</p>
+                                <p class="bio bio-black">
+                                    Greetings to all, I am Marcus Miguel L. Cuaton, current 3rd-year Computer Science student at Mindanao State University - Iligan Institute of Technology.<br>
+                                    <br>As one of the main developers of KATS, I am eager to help my group fully realize our idea of creating a platform in which we can share our skills to every individual in our University. I am quite hopeful that this idea of ours could be a stepping stone of the many paths that we may take in the future.<br>
+                                </p>
+                                <div class="dev-socials">
+                                    <a href="mailto:marcusmiguel.cuaton@g.msuiit.edu.ph" target="_blank" title="Email"><i class="bi bi-envelope-fill"></i></a>
+                                    <a href="https://www.facebook.com/marcusmiguel.cuaton/" target="_blank" title="Facebook"><i class="bi bi-facebook"></i></a>
+                                    <a href="https://www.linkedin.com/in/marcus-cuaton-807650391" target="_blank" title="LinkedIn"><i class="bi bi-linkedin"></i></a> 
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    
+                    <div class="dev-item dev-item-3">
+                        <div class="dev-image-wrapper">
+                            <img src="../../assets/images/Al_Greg.jpg" alt="Allan Gregory Pareja">
+                        </div>
+                        <div class="dev-info-card">
+                            <img class="dev-card-img" src="../../assets/images/Al_Greg.jpg" alt="Allan Gregory Pareja">
+                            <div class="dev-card-body">
+                                <h5>Allan Gregory Pareja</h5>
+                                <p class="role">3rd-Year BS Computer Science</p>
+                                <p class="bio bio-black">
+                                    Greetings to all, I am Allan Gregory Pareja, current 3rd-year Computer Science student at Mindanao State University - Iligan Institute of Technology.<br>
+                                    <br>As a one of the main developer to KATS, I share a vision with my colleagues to extend the hands of the wonderful and colorful talent within the university’s walls and interconnect one another in a harmonious sequence, to develop and assist one another in our own daily endeavors. I am fully committed to this vision and hope to see it prosper amongst my peers and future users.<br>
+                                <div class="dev-socials">
+                                    <a href="mailto:allangregory.pareja@g.msuiit.edu.ph" target="_blank" title="Email"><i class="bi bi-envelope-fill"></i></a>
+                                    <a href="https://www.facebook.com/mumbler.flat/" target="_blank" title="Facebook"><i class="bi bi-facebook"></i></a>
+                                    <a href="https://www.linkedin.com/in/algreg-pareja-786b96366" target="_blank" title="LinkedIn"><i class="bi bi-linkedin"></i></a> 
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer id="footer">
+        <div class="container">
+            <img src="../../assets/images/KATS_Logo.png" alt="KATS Logo" class="footer-logo">
+            <p class="footer-kats-text">
+                <strong>K</strong>nowledge, <strong>A</strong>bilities, and <strong>T</strong>rade of <strong>S</strong>ervices.
+            </p>
+            <p class="footer-copyright">
+                © 2025 KATS - MSU-Iligan Institute of Technology. All rights reserved.
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

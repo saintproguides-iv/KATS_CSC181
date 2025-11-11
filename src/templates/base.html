@@ -70,24 +70,28 @@
                             <i class="bi bi-person me-2"></i> Profile
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if active_page == 'settings' %}active{% endif %}" href="{{ url_for('settings.settings_page') }}">
-                            <i class="bi bi-gear me-2"></i> Settings
-                        </a>
-                    </li>
                 </ul>
             </div>
             <div class="mt-auto">
-                <a class="nav-link logout-link" href="#">
-                    <i class="bi bi-box-arrow-left me-2"></i> Logout
-                </a>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link {% if active_page == 'settings' %}active{% endif %}" href="{{ url_for('settings.settings_page') }}">
+                        <i class="bi bi-gear me-2"></i> Settings
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link logout-link" href="#">
+                            <i class="bi bi-box-arrow-left me-2"></i> Logout
+                        </a>
+                    </li>
+                </ul>
             </div>
         </div>
     </nav>
 
     <!-- Main Content Wrapper -->
 <div class="main-content-wrapper flex-grow-1">
-    <main class="main-content flex-grow-1 p-4 p-md-5">
+    <main class="main-content flex-grow-1 p-0">
         
         <header class="d-flex justify-content-between align-items-center mb-4">
             
@@ -105,6 +109,22 @@
             
             <div class="d-flex align-items-center">
                 
+                <!-- Desktop Search Bar Form (hidden on mobile) -->
+                <form class="d-none d-md-flex me-3" action="{{ url_for('main.search') }}" method="GET" role="search">
+                    <div class="input-group search-bar">
+                        <input class="form-control" type="search" name="query" placeholder="Search..." aria-label="Search">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    </div>
+                </form>    
+
+                <!-- 
+                  Mobile Search Icon (visible only on mobile) 
+                  This button toggles the '#mobileSearchCollapse' div
+                -->
+                <button class="btn sidebar-toggler d-md-none" type="button" data-bs-toggle="collapse" data-bs-target="#mobileSearchCollapse" aria-expanded="false" aria-controls="mobileSearchCollapse">
+                    <i class="bi bi-search"></i>
+                </button>
+
                 <!-- Notification Bell Dropdown for demo purposes for now -->
                 <div class="dropdown me-3">
                     <i class="bi bi-bell notification-icon" id="notificationDropdown" data-bs-toggle="dropdown" aria-expanded="false"></i>
@@ -115,22 +135,6 @@
                         <li><a class="dropdown-item" href="#">View all</a></li>
                     </ul>
                 </div>
-                
-                <!-- 
-                  Mobile Search Icon (visible only on mobile) 
-                  This button toggles the '#mobileSearchCollapse' div
-                -->
-                <button class="btn sidebar-toggler d-md-none" type="button" data-bs-toggle="collapse" data-bs-target="#mobileSearchCollapse" aria-expanded="false" aria-controls="mobileSearchCollapse">
-                    <i class="bi bi-search"></i>
-                </button>
-
-                <!-- Desktop Search Bar Form (hidden on mobile) -->
-                <form class="d-none d-md-flex" action="{{ url_for('main.search') }}" method="GET" role="search">
-                    <div class="input-group search-bar">
-                        <span class="input-group-text"><i class="bi bi-search"></i></span>
-                        <input class="form-control" type="search" name="query" placeholder="Search" aria-label="Search">
-                    </div>
-                </form>
             </div>
         </header>
 
@@ -141,8 +145,8 @@
         <div class="collapse d-md-none" id="mobileSearchCollapse">
             <form class="mb-3" action="{{ url_for('main.search') }}" method="GET" role="search">
                 <div class="input-group search-bar">
+                    <input class="form-control" type="search" name="query" placeholder="Search..." aria-label="Search">
                     <span class="input-group-text"><i class="bi bi-search"></i></span>
-                    <input class="form-control" type="search" name="query" placeholder="Search" aria-label="Search">
                 </div>
             </form>
         </div>
