@@ -20,7 +20,7 @@ def create_app():
     app.secret_key = os.getenv("SECRET_KEY", "dev_secret_key")  # kinda like the password  
 
 
-    # ✅ Initialize Supabase only once
+    # Initialize Supabase only once
     SUPABASE_URL = os.getenv("SUPABASE_URL")
     SUPABASE_KEY = os.getenv("SUPABASE_KEY")
 

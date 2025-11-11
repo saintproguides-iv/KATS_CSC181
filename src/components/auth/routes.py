@@ -8,7 +8,6 @@ from werkzeug.utils import secure_filename
 import os
 import psycopg2
 from psycopg2.extras import RealDictCursor
-from src import supabase
 from supabase import create_client
 from dotenv import load_dotenv
 
@@ -75,7 +74,7 @@ def login_page():
         return redirect(url_for("auth.complete_profile"))
 
 
-# ========== GOOGLE LOGIN FLOW ==========
+#  GOOGLE LOGIN FLOW 
 @auth_bp.route("/login")
 def login():
     flow = Flow.from_client_secrets_file(
@@ -98,7 +97,7 @@ def login():
     return redirect(authorization_url)
 
 
-# ========== GOOGLE CALLBACK ==========
+# GOOGLE CALLBACK
 @auth_bp.route("/callback")
 def callback():
     saved_state = session.get("oauth_state")
@@ -181,7 +180,7 @@ def callback():
     else:
         return redirect(url_for("auth.complete_profile"))
 
-# ========== PROFILE SETUP PAGE ==========
+# PROFILE SETUP PAGE
 @auth_bp.route("/complete_profile", methods=["GET", "POST"])
 def complete_profile():
     if "user_id" not in session:
@@ -206,7 +205,7 @@ def complete_profile():
         conn.close()
         return render_template("logincompletion.html", user=user)
 
-    # POST: Handle form submission
+    # Handle form submission
     profile_pic_file = request.files.get("profile_picture")
     cover_photo_file = request.files.get("cover_photo")
     interests = request.form.getlist("interests")
@@ -256,7 +255,7 @@ def complete_profile():
     return redirect(url_for("dashboard.dashboard_page"))
 
 
-# ========== LOGOUT ==========
+# LOGOUT 
 @auth_bp.route("/logout")
 def logout():
     session.clear()
