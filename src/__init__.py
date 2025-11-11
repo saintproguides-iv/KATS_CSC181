@@ -28,7 +28,7 @@ def create_app():
         raise ValueError("Missing Supabase credentials in .env file!")
 
     supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
-    print("✅ Supabase connected successfully!")
+    print("Supabase connected successfully!")
 
     # --- Import Blueprints ---
     from .routes import main_bp

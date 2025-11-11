@@ -132,10 +132,10 @@ def callback():
         audience=flow.client_config["client_id"]
     )
     except ValueError as e:
-        print("❌ Token verification error:", str(e))
-        print("🪪 ID Token:", credentials.id_token)
-        print("🎯 Audience:", flow.client_config["client_id"])
-        print("📡 Redirect URI:", url_for("auth.callback", _external=True))
+        print("Token verification error:", str(e))
+        print("ID Token:", credentials.id_token)
+        print("Audience:", flow.client_config["client_id"])
+        print("Redirect URI:", url_for("auth.callback", _external=True))
         abort(400, "Failed to verify token")
 
 
@@ -219,12 +219,12 @@ def complete_profile():
         filename = secure_filename(profile_pic_file.filename)
         file_data = profile_pic_file.read()
         try:
-            print(f"📤 Uploading profile picture '{filename}' to Supabase...")
+            print(f"Uploading profile picture '{filename}' to Supabase...")
             supabase.storage.from_(SUPABASE_BUCKET).upload(filename, file_data)
             profile_pic_url = supabase.storage.from_(SUPABASE_BUCKET).get_public_url(filename)
-            print(f"🌐 Uploaded profile pic URL: {profile_pic_url}")
+            print(f"Uploaded profile pic URL: {profile_pic_url}")
         except Exception as e:
-            print(f"❌ Error uploading profile picture: {e}")
+            print(f"Error uploading profile picture: {e}")
             flash("Failed to upload profile picture.")
 
     # Upload Cover Photo to Supabase
@@ -232,12 +232,12 @@ def complete_profile():
         filename = secure_filename(cover_photo_file.filename)
         file_data = cover_photo_file.read()
         try:
-            print(f"📤 Uploading cover photo '{filename}' to Supabase...")
+            print(f"Uploading cover photo '{filename}' to Supabase...")
             supabase.storage.from_(SUPABASE_BUCKET).upload(filename, file_data)
             cover_photo_url = supabase.storage.from_(SUPABASE_BUCKET).get_public_url(filename)
-            print(f"🌐 Uploaded cover photo URL: {cover_photo_url}")
+            print(f"Uploaded cover photo URL: {cover_photo_url}")
         except Exception as e:
-            print(f"❌ Error uploading cover photo: {e}")
+            print(f"Error uploading cover photo: {e}")
             flash("Failed to upload cover photo.")
 
     # Update user profile
