@@ -9,7 +9,7 @@ Profile
 {% block page_content %}
 <div class="profile-section">
     <div class="cover-photo-container">
-        <img src="{{ url_for('static', filename=user.cover_photo_filename) }}" alt="Cover Photo" id="coverPhotoPreview">
+        <img src={{cover_pic}}  alt="Cover Photo" id="coverPhotoPreview">
         <label for="coverPhotoUpload" class="profile-edit-btn cover-photo-edit">
             <i class="bi bi-camera-fill me-1"></i> Edit
             <input type="file" id="coverPhotoUpload" accept="image/*" class="d-none">
@@ -18,14 +18,14 @@ Profile
 
     <div class="profile-info px-4">
         <div class="profile-picture-container">
-        <img src="{{ url_for('static', filename=user.profile_pic_filename) }}" alt="Profile Picture" id="profilePicturePreview">
+        <img src={{prof_pic}}  alt="Profile Picture" id="profilePicturePreview">
             <label for="profilePictureUpload" class="profile-edit-btn profile-picture-edit">
                 <i class="bi bi-camera-fill"></i>
                 <input type="file" id="profilePictureUpload" accept="image/*" class="d-none">
             </label>
         </div>
         <div class="user-details py-3">
-            <h2 class="mb-0">{{ user.name | default('[User Name]') }}</h2>
+            <h2 class="mb-0">{{ name }}</h2>
             <div class="user-rating text-warning">
                 <i class="bi bi-star-fill"></i> Rating: {{ user.rating | default('N/A') }}/5
             </div>
@@ -61,10 +61,10 @@ Profile
 
             <div class="col-lg-8">
                 <div class="card shadow-sm mb-4">
-                    <div class="card-body d-flex align-items-center">
-                    <img src="{{ url_for('static', filename=user.profile_pic_filename) }}" 
-                        alt="Profile Thumbnail" class="profile-thumbnail rounded-circle me-3">
-                        <input type="text" class="form-control rounded-pill" placeholder="Share a Skill...">
+                    <div class="divc" >
+                    <img src={{prof_pic}}
+                        alt="Profile Thumbnail" class="profile-thumbnail rounded-circle me-3" style="width:64px;height:64px;margin-top:10px;margin-left:5px;">
+                        <button class ="buttonc" id ="buttoncd" onclick="openForm()"> Share a Skill....</button>
                     </div>
                 </div>
 
@@ -81,27 +81,41 @@ Profile
                     <!--"MY POSTS" TAB-->
                     <div class="tab-pane fade show active" id="posts-tab-pane" role="tabpanel" aria-labelledby="posts-tab" tabindex="0">
                         
-                        {% for post in posts %}
-                        <div class="custom-post-card mt-3">
-                            <div class="custom-post-header">
-                                <img src="{{ url_for('static', filename=post.author.profile_pic_filename) }}" 
-                                    alt="Profile Thumbnail" class="profile-thumbnail rounded-circle me-2">
+             
+                         <div class="container">  
+                        {% for row in data %}
+                        <div class="div1">
+                              <div class="div2">
+      
+      
+   
                                 <div>
-                                    <h6 class="mb-0">{{ post.author.name | default('[Author Name]') }}</h6>
-                                    <small class="text-muted">{{ post.date | default('[Post Date]') }}</small>
-                                </div>
-                                <span class="custom-post-status ms-auto">
-                                    {{ post.status | default('[Status]') }}
-                                </span>
-                            </div>
-
-                            <div class="custom-post-content-wrapper">
-                                <div class="custom-post-content">
-                                    <p class="mb-1"><strong>Offer:</strong> {{ post.offer | default('[Offer Text]') }}</p>
-                                    <p class="mb-0"><strong>Swap for:</strong> {{ post.swap_for | default('[Swap Text]') }}</p>
-                                </div>
-                            </div>
-                        </div>
+  
+                                       <div><img class = "circol" src= {{ row[0] }} style="width:64px;height:64px;"></div>
+                                      <div class="divy"> {{ row[4] }} </div>
+                                      <div class="divy2"> {{ row[5] }} </div>
+                                      <div class="divy3"> <button type = "button" class = "invisibutton"><div><i class="bi bi-three-dots"></i></div> </button></div>
+      
+      
+      
+                                      </div>
+   
+                                     </div>
+    
+                                     <div class="div3">
+                                       <div class = "cc" >{{ row[6] }} </div>
+                                          <div class="div4">Offer: {{ row[7] }} </div>
+                                     <div ></div>
+                                      <div class="div8">Swap: {{ row[8] }} </div>
+                                     </div>
+                                       <div>
+                                        <div class = "div5"><button type="button"  class = "div5" >Message</button>
+                                         </div>
+                                         <div ><button type="button" class = "div6">
+                                            Get</button>
+                                           </div></div>
+    
+                                            </div>
                         {% else %}
                         <div class="card shadow-sm mt-3">
                             <div class="card-body text-center">
@@ -109,7 +123,29 @@ Profile
                             </div>
                         </div>
                         {% endfor %}
+                        <div class="form-popup" id="myForm" >  
+                         <form  class="form-container" action="post_skill" method="post" >
+                         <img class = "circo2" src= {{profpic}} style="width:84px;height:84px;"></img>
+                         <h6 class = "tres">{{session["user_name"]}}</h6>
+                           <h1 class = "dos">Create a Post</h1>
+                               <select name="Categories" id="Categories" class="quatro">
 
+                                {% for row in categories%}
+                               <option value={{row[1]}}>{{row[0]}}</option>
+                             {% endfor %}
+                             </select>
+                               <input class = "uno" type="text" placeholder="Offer: " name="Offer" required>
+
+                                        <input class = "uno" type="text" placeholder="Swap for: " name="Swap" required>
+                                 <div class = "mrgn">
+                                    <button type="submit"  class= "buton">Post</button>
+                                </div><div class = "mrgn2">
+                                  <button type="button" class="btn cancel" onclick="closeForm()">Close</button>
+                                  </div>
+
+                                    </form>
+                                   </div>
+                    </div>
                     </div>
                     
                     <!--"REVIEWS" TAB-->
@@ -167,4 +203,13 @@ Profile
         </div>
     </div>
 </div>
+
+<script>
+function openForm() {
+  document.getElementById("myForm").style.display = "block";
+}
+function closeForm() {
+  document.getElementById("myForm").style.display = "none";
+}
+</script>
 {% endblock %}
