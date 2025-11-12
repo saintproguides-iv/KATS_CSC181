@@ -42,6 +42,7 @@ def create_app():
     
     # --- Register Blueprints ---
     app.register_blueprint(main_bp)
+    app.register_blueprint(auth_bp, url_prefix='/auth')
     app.register_blueprint(dashboard_bp, url_prefix='/dashboard')
     app.register_blueprint(feed_bp, url_prefix='/feed')
     app.register_blueprint(myswap_bp, url_prefix='/myswap')

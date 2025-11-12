@@ -6,8 +6,7 @@
 # Node artifact files
 node_modules/
 dist/
-.venv/
-.anima/
+
 # Compiled Java class files
 *.class
 
@@ -50,7 +49,3 @@ Thumbs.db
 *.wmv
 
 .env
-auth/
-src/__init__.py
-src/models.py
-src/routes.py
