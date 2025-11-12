@@ -14,9 +14,9 @@ Dashboard
 </section>
 
 <section class="stats-grid">
-    <div class="row g-4">
+    <div class="row g-4 mx-4">
         <div class="col-lg-4 col-md-6">
-            <div class="card stat-card">
+            <div class="card stat-card js-clickable-card" data-href="{{ url_for('myswap.myswap_page') }}">
                 <div class="card-body">
                     <p class="card-title-text">Active Swaps</p>
                     <h1 class="card-number">1</h1> <!-- Placeholder for demo purpose in sprint. Will add data after the MySwap implementation-->
@@ -24,14 +24,14 @@ Dashboard
             </div>
         </div>
         <div class="col-lg-4 col-md-6">
-            <div class="card stat-card">
+            <div class="card stat-card js-clickable-card" data-href="{{ url_for('myswap.myswap_page') }}">
                 <div class="card-body">
                     <p class="card-title-text">Pending Request</p>
                     <h1 class="card-number">2</h1> <!-- Placeholder for demo purpose in sprint. Will add data after the MySwap implementation-->
                 </div>
             </div>
         </div>
-        <div class="col-lg-4 col-md-6">
+        <div class="col-lg-4 col-md-6 js-clickable-card" data-href="{{ url_for('myswap.myswap_page') }}">
             <div class="card stat-card">
                 <div class="card-body">
                     <p class="card-title-text">Completed Task</p>
@@ -39,7 +39,7 @@ Dashboard
                 </div>
             </div>
         </div>
-        <div class="col-lg-4 col-md-6">
+        <div class="col-lg-4 col-md-6 js-clickable-card" data-href="{{ url_for('myswap.myswap_page') }}">
             <div class="card stat-card">
                 <div class="card-body">
                     <p class="card-title-text">Sent Request</p>
@@ -47,7 +47,7 @@ Dashboard
                 </div>
             </div>
         </div>
-        <div class="col-lg-4 col-md-6">
+        <div class="col-lg-4 col-md-6 js-clickable-card" data-href="{{ url_for('myswap.myswap_page') }}">
             <div class="card stat-card">
                 <div class="card-body">
                     <p class="card-title-text">Rating:</p>
@@ -55,7 +55,7 @@ Dashboard
                 </div>
             </div>
         </div>
-        <div class="col-lg-4 col-md-6">
+        <div class="col-lg-4 col-md-6 js-clickable-card" data-href="{{ url_for('myswap.myswap_page') }}">
             <div class="card stat-card">
                 <div class="card-body">
                     <p class="card-title-text">Cancelled Task</p>
@@ -69,5 +69,19 @@ Dashboard
 <footer class="text-center mt-5">
     <a href="{{ url_for('feed.feed_page') }}" class="btn btn-learn">Learn New Skills!</a>
 </footer>
+
+<script>
+    document.querySelectorAll('.js-clickable-card').forEach(card => {
+        // Set cursor to pointer to indicate clickability
+        card.style.cursor = 'pointer'; 
+        
+        card.addEventListener('click', function() {
+            const url = this.getAttribute('data-href');
+            if (url) {
+                window.location.href = url;
+            }
+        });
+    });
+</script>
 
 {% endblock %}
