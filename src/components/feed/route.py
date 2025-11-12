@@ -24,14 +24,14 @@ def feed_page():
     params = ()
     
     if request.method == 'POST':
-       Category = request.form.get('Categories', '')
-       Sort = request.form.get('Sort', '')
-       if Category and Category != 'All Categories':
-        category_id = int(Category)
+       category = request.form.get('categories', '')
+       sort = request.form.get('sort', '')
+       if category and category != 'All Categories':
+        category_id = int(category)
         query += ''' WHERE post_categ_id = %s'''
         params += (category_id,)
-       if Sort and Sort in ['ASC', 'DESC']:
-        query += ''' ORDER BY post_id ''' + Sort
+       if sort and sort in ['ASC', 'DESC']:
+        query += ''' ORDER BY post_id ''' + sort
     
 # Execute query regardless of request method
     if params:
@@ -68,16 +68,16 @@ def create():
      cur.execute('''select profile_pic from user_profile WHERE id = %s''', ([session["user_id"]]))
      prof_pic = cur.fetchone()
      msg2 = ''
-     Category = request.form['Categories']
-     Offer = request.form['Offer']
-     Swap = request.form['Swap']
-     if not Offer or not Swap or not Category:
+     category = request.form['categories']
+     offer = request.form['offer']
+     swap = request.form['swap']
+     if not offer or not swap or not category:
           msg2 = "Required fields missing"
      else:
             query = '''INSERT INTO feed_block (post_pic, poster_id, post_name, post_rating, post_categ_id, post_offer, post_swap) VALUES (%s, %s, %s,%s, %s,%s, %s)'''
             cur.execute(query
             ,
-            (prof_pic,session["user_id"], session["user_name"],3,Category, Offer, Swap))
+            (prof_pic,session["user_id"], session["user_name"],3,category, offer, swap))
      conn.commit()
      conn.close()
      print("Insert successful!")
