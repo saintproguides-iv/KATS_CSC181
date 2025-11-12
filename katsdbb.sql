@@ -32,4 +32,3 @@ categories VARCHAR(256),
 id SERIAL PRIMARY KEY )
 
 
-
