@@ -221,6 +221,7 @@ cursor: pointer;
 .divc {
     position: relative;
     left: 50%;
+    padding-top: 80px;
     transform: translate(-50%, 0%);
     width: 898px;
     height: 87px;
@@ -347,6 +348,7 @@ line-height: normal;
 
 .cars2{
  margin-left: 70px;
+ margin-top: 70px;
  display: flex;
 
 }
