@@ -200,7 +200,17 @@ cursor: pointer;
     transform: translate(-50%, 50%); /* Changed from -47% to -50% */
     text-align: left;
 }
-
+.buttont {
+    width: 790px;
+    height: 43px;
+    flex-shrink: 0;
+    border-radius: 49px;
+    background: #C3BFBE;
+    position: absolute;
+    left: 52%;
+    transform: translate(-50%, 50%); /* Changed from -47% to -50% */
+    text-align: left;
+}
 .form-popup {
     display: none; 
     position: fixed; /* Changed from absolute to fixed */
@@ -223,6 +233,18 @@ cursor: pointer;
     left: 50%;
    
     transform: translate(-50%, 100%);
+    width: 898px;
+    height: 87px;
+    flex-shrink: 0;
+    border-radius: 20px;
+    background: #D9D9D9;
+}
+
+.divt {
+    position: relative;
+    left: 50%;
+   
+    transform: translate(-50%, -30%);
     width: 898px;
     height: 87px;
     flex-shrink: 0;
