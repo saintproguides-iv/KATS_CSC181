@@ -18,7 +18,7 @@ def feed_page():
                            host=os.getenv("DB_HOST"), 
                            port=os.getenv("DB_PORT"))
     cur = conn.cursor()
-    cur.execute('''select profile_pic from user_profile WHERE id = %s''', ([4]))
+    cur.execute('''select profile_pic from user_profile WHERE id = %s''', ([session["user_id"]]))
     prof_pic = cur.fetchone()
     query = '''select feed_block.*, categories.categories from feed_block left join categories ON feed_block.post_categ_id = categories.id'''
     params = ()
@@ -65,7 +65,7 @@ def create():
                            port=os.getenv("DB_PORT"))
   
      cur = conn.cursor()
-     cur.execute('''select profile_pic from user_profile WHERE id = %s''', ([4]))
+     cur.execute('''select profile_pic from user_profile WHERE id = %s''', ([session["user_id"]]))
      prof_pic = cur.fetchone()
      msg2 = ''
      Category = request.form['Categories']
@@ -77,10 +77,9 @@ def create():
             query = '''INSERT INTO feed_block (post_pic, poster_id, post_name, post_rating, post_categ_id, post_offer, post_swap) VALUES (%s, %s, %s,%s, %s,%s, %s)'''
             cur.execute(query
             ,
-            (prof_pic,4, "name",3,Category, Offer, Swap))
+            (prof_pic,session["user_id"], session["user_name"],3,Category, Offer, Swap))
      conn.commit()
      conn.close()
      print("Insert successful!")
         
-     return redirect(url_for('feed.feed_page')) 
-     
+     return redirect(url_for('feed.feed_page'))
