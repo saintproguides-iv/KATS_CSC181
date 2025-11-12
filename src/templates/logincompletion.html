@@ -2,9 +2,22 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=0.8, maximum-scale=0.8, user-scalable=no" />
   <title>Complete Your Profile | KATS</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='styles/logincompletion.css') }}">
+
+  <script>
+    // Disable zoom shortcuts
+    window.addEventListener('wheel', function (e) {
+      if (e.ctrlKey) e.preventDefault();
+    }, { passive: false });
+
+    window.addEventListener('keydown', function (e) {
+      if (e.ctrlKey && (e.key === '+' || e.key === '-' || e.key === '=')) {
+        e.preventDefault();
+      }
+    });
+  </script>
 </head>
 
 <body>
@@ -13,42 +26,44 @@
 
     <form method="POST" action="{{ url_for('auth.complete_profile') }}" enctype="multipart/form-data">
       <section class="steps">
+
         <!-- Step 1: Profile Picture -->
         <div class="step-box profile-step">
           <h2>Step 1: Upload your Profile Picture</h2>
         </div>
-          <label class="upload-box profile-picture">
-            <input type="file" name="profile_picture" accept="image/*" hidden />
-            <div class="icon-placeholder">
-              <img src="{{ url_for('static', filename='images/uploadpic.svg') }}" alt="Upload Icon" />
-            </div>
-            <p>Choose file</p>
-          </label>
-        </div>
+        <label class="upload-box profile-picture">
+          <input type="file" name="profile_picture" accept="image/*" hidden required />
+          <div class="icon-placeholder">
+            <img src="{{ url_for('static', filename='images/uploadpic.svg') }}" alt="Upload Icon" />
+          </div>
+          <p>Choose file</p>
+        </label>
 
         <!-- Step 2: Cover Photo -->
         <div class="upload-box-cover">
           <h2>Step 2: Add a Cover Photo</h2>
-         </div> 
-          <label class="upload-box cover-upload">
-            <input type="file" name="cover_photo" accept="image/*" hidden />
-            <div class="icon-placeholder">
-              <img src="{{ url_for('static', filename='images/uploadbg.svg') }}" alt="Add Cover" />
-            </div>
-            <p>Choose file</p>
-          </label>
         </div>
-    </section>
+        <label class="upload-box cover-upload">
+          <input type="file" name="cover_photo" accept="image/*" hidden required />
+          <div class="icon-placeholder">
+            <img src="{{ url_for('static', filename='images/uploadbg.svg') }}" alt="Add Cover" />
+          </div>
+          <p>Choose file</p>
+        </label>
+      </section>
 
-        <!-- Step 3: Choose Your Interests -->
-        <div class="step-box interests-section">
-          <h2>Step 3: Write a You Bio</h2>
-        </div>
+      <!-- Step 3: Bio + Interests -->
+      <div class="step-box interests-section">
+        <h2>Step 3: Write Your Bio</h2>
+      </div>
 
+      <div class="tag-list">
+        <h3>Tell us about your interests, skills, and what you're looking to swap. Make it inspiring!</h3>
+        <textarea id="bio_description" name="bio_description" rows="5"
+          placeholder="Write a few sentences about yourself..." class="bio-textarea" required></textarea>
 
-        <div class="tag-list">
-          <h3>Tell us about your interests, skills, and what you're looking to swap. Make it inspiring!</h3>
-          <h4> Click here for more customized interest: </h4>
+        <h4>Click here for more customized interests:</h4>
+        <div id="interest-options">
           <label><input type="checkbox" name="interests" value="Programming"> Programming</label>
           <label><input type="checkbox" name="interests" value="Arts"> Arts</label>
           <label><input type="checkbox" name="interests" value="Music"> Music</label>
@@ -62,22 +77,52 @@
           <label><input type="checkbox" name="interests" value="Creatives"> Creatives</label>
           <label><input type="checkbox" name="interests" value="Tutor"> Tutor</label>
         </div>
-
-      
-      <!-- Save Button -->
-      <div class="save-btn">
-        <button type="submit" id="saveProfile">Save</button>
       </div>
 
-      <img src="{{ url_for('static', filename= 'images/paw-bottom.svg') }}" alt="" class="paw-1" />
-<img src="{{ url_for('static', filename=  'images/paw-top.svg') }}" alt="" class="paw-2" />
-<img src="{{ url_for('static', filename= 'images/paw-bottom.svg') }}" alt="" class="paw-3" />
-<img src="{{ url_for('static', filename=  'images/paw-top.svg') }}" alt="" class="paw-4" />
-<img src="{{ url_for('static', filename= 'images/paw-bottom.svg') }}" alt="" class="paw-5" />
-<img src="{{ url_for('static', filename=  'images/paw-top.svg') }}" alt="" class="paw-6" />
-<img src="{{ url_for('static', filename= 'images/paw-bottom.svg') }}" alt="" class="paw-7" />
-<img src="{{ url_for('static', filename=  'images/paw-top.svg') }}" alt="" class="paw-8" />
+      <!-- Save Button -->
+      <div class="save-btn">
+        <button type="submit" id="saveProfile" disabled>Save</button>
+      </div>
+
+      <!-- Decorative paws -->
+      <img src="{{ url_for('static', filename='images/paw-bottom.svg') }}" alt="" class="paw-1" />
+      <img src="{{ url_for('static', filename='images/paw-top.svg') }}" alt="" class="paw-2" />
+      <img src="{{ url_for('static', filename='images/paw-bottom.svg') }}" alt="" class="paw-3" />
+      <img src="{{ url_for('static', filename='images/paw-top.svg') }}" alt="" class="paw-4" />
+      <img src="{{ url_for('static', filename='images/paw-bottom.svg') }}" alt="" class="paw-5" />
+      <img src="{{ url_for('static', filename='images/paw-top.svg') }}" alt="" class="paw-6" />
+      <img src="{{ url_for('static', filename='images/paw-bottom.svg') }}" alt="" class="paw-7" />
+      <img src="{{ url_for('static', filename='images/paw-top.svg') }}" alt="" class="paw-8" />
     </form>
   </main>
+
+  <script>
+    // Restrict Save Button Until Prerequisites Are Met
+    const saveBtn = document.getElementById("saveProfile");
+    const inputs = document.querySelectorAll('input, textarea');
+    const interestCheckboxes = document.querySelectorAll('input[name="interests"]');
+
+    function checkFormComplete() {
+      const profilePic = document.querySelector('input[name="profile_picture"]').value;
+      const coverPhoto = document.querySelector('input[name="cover_photo"]').value;
+      const bio = document.querySelector('textarea[name="bio_description"]').value.trim();
+      const interests = document.querySelectorAll('input[name="interests"]:checked');
+
+      const isComplete = profilePic && coverPhoto && bio && interests.length > 0;
+      saveBtn.disabled = !isComplete;
+    }
+
+    // Listen for changes in form inputs
+    inputs.forEach(input => input.addEventListener("change", checkFormComplete));
+    interestCheckboxes.forEach(cb => cb.addEventListener("change", checkFormComplete));
+
+    // Final validation before submitting
+    document.querySelector("form").addEventListener("submit", function (e) {
+      if (saveBtn.disabled) {
+        e.preventDefault();
+        alert("Please complete all steps before saving your profile.");
+      }
+    });
+  </script>
 </body>
 </html>

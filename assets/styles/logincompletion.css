@@ -208,8 +208,8 @@ h2 {
 }
 h3 {
   position: relative;
-  bottom:50px;
-  left: 90px;
+  bottom:40px;
+  left: 5px;
   color: #000;
   text-align: center;
   font-family: Montserrat;
@@ -221,7 +221,7 @@ h3 {
 h4{
   position: relative;
   right: 700px;
-  top: 30px;
+  top: 120px;
   color: #000;
   text-align: center;
   font-family: Montserrat;
@@ -262,9 +262,10 @@ h4{
 
 /* ========== SAVE BUTTON ========== */
 .save-btn {
-  margin-top: 50px;
+  margin-top: 3px;
   position: relative;
-  bottom:300px;
+  z-index: 9999;
+  bottom:200px;
 
   
 }
@@ -399,4 +400,88 @@ h4{
     width: 90%;
   }
 }
+
+/* Keep tag-list layout untouched */
+.tag-list {
+  position: relative;
+  
+}
+
+/* Center just the bio textarea and label */
+.bio-container {
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 1.5rem 0;
+  text-align: center;
+}
+
+/* Bio textarea styling */
+.bio-textarea {
+  width: 80%;
+  max-width: 600px;
+  height: 150px;
+  padding: 1rem;
+  border: 2px solid #5a3825;
+  border-radius: 10px;
+  background-color: #fffaf0;
+  font-size: 1rem;
+  font-family: inherit;
+  resize: vertical;
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+  position:relative;
+  left: 160px;
+  bottom: 50px;
+}
+
+/* Focus state */
+.bio-textarea:focus {
+  outline: none;
+  border-color: #8b4513;
+  box-shadow: 0 0 10px rgba(139, 69, 19, 0.3);
+}
+
+/* === FIX TAG CLICK ISSUES === */
+.tag-list {
+  position: relative;
+  top: -300px;
+  left: 420px;
+  background: #F5ECD3;
+  border: 4px solid #4D2B1C;
+  border-radius: 12px;
+  padding: 50px 30px;
+  font-weight: 800;
+  font-size: 1rem;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  max-width: 1100px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+
+  /* 🩹 Fix */
+  z-index: 20;          /* Bring tag list on top */
+}
+
+/* 🩹 Ensure labels are above all paw images */
+.tag-list label {
+  position: relative;
+  z-index: 21;
+  background-color: #6B342A;
+  color: #FFF;
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+/* 🩹 Make sure all paws stay far behind */
+.paw-1, .paw-2, .paw-3, .paw-4, .paw-5, .paw-6, .paw-7, .paw-8 {
+  z-index: -10 !important;
+  pointer-events: none !important;
+}
+
+
 

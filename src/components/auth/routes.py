@@ -151,6 +151,43 @@ def callback():
 
     conn = get_db_connection()
     cur = conn.cursor(cursor_factory=RealDictCursor)
+    # Check if user already exists
+    cur.execute("SELECT * FROM user_profile WHERE google_sub = %s;", (google_sub,))
+    user = cur.fetchone()
+
+    # --- If new user, insert and upload Google profile pic ---
+    if not user:
+        profile_pic_url = picture  # fallback default
+
+        # Try to upload Google profile pic to Supabase
+        if picture:
+            try:
+                filename = f"profile_{google_sub}.png"
+                file_data = requests.get(picture).content
+                supabase.storage.from_(SUPABASE_BUCKET).upload(
+                    filename,
+                    file_data,
+                    file_options={"upsert": True, "content-type": "image/png"}
+                )
+                profile_pic_url = supabase.storage.from_(SUPABASE_BUCKET).get_public_url(filename)
+                print(f"Google profile uploaded for new user {email}")
+            except Exception as e:
+                print(f"Error uploading Google profile picture: {e}")
+
+        # Insert user record
+        cur.execute("""
+            INSERT INTO user_profile (google_sub, name, email, profile_pic)
+            VALUES (%s, %s, %s, %s)
+            RETURNING id;
+        """, (google_sub, name, email, profile_pic_url))
+        user = cur.fetchone()
+        conn.commit()
+
+    else:
+        # --- Existing user: use stored profile_pic, don't reupload ---
+        profile_pic_url = user.get("profile_pic") or picture
+        print(f"Existing user {email} logged in — using stored profile pic.")
+
 
     # Check if user exists
     cur.execute("SELECT * FROM user_profile WHERE google_sub = %s;", (google_sub,))
@@ -209,6 +246,7 @@ def complete_profile():
     profile_pic_file = request.files.get("profile_picture")
     cover_photo_file = request.files.get("cover_photo")
     interests = request.form.getlist("interests")
+    bio_description = request.form.get("bio_description")
 
     profile_pic_url = user["profile_pic"]
     cover_photo_url = user["cover_photo"]
@@ -225,16 +263,18 @@ def complete_profile():
         except Exception as e:
             print(f"Error uploading profile picture: {e}")
             flash("Failed to upload profile picture.")
-
-    # Upload Cover Photo to Supabase
+    
+# Upload Cover Photo to Supabase
     if cover_photo_file and cover_photo_file.filename:
         filename = secure_filename(cover_photo_file.filename)
+        unique_filename = f"cover_{session['user_id']}_{filename}"
         file_data = cover_photo_file.read()
+
         try:
-            print(f"Uploading cover photo '{filename}' to Supabase...")
-            supabase.storage.from_(SUPABASE_BUCKET).upload(filename, file_data)
-            cover_photo_url = supabase.storage.from_(SUPABASE_BUCKET).get_public_url(filename)
-            print(f"Uploaded cover photo URL: {cover_photo_url}")
+            print(f" Uploading cover photo '{unique_filename}' to Supabase...")
+            supabase.storage.from_(SUPABASE_BUCKET).upload(unique_filename, file_data)
+            cover_photo_url = supabase.storage.from_(SUPABASE_BUCKET).get_public_url(unique_filename)
+            print(f" Uploaded cover photo URL: {cover_photo_url}")
         except Exception as e:
             print(f"Error uploading cover photo: {e}")
             flash("Failed to upload cover photo.")
@@ -242,9 +282,9 @@ def complete_profile():
     # Update user profile
     cur.execute("""
         UPDATE user_profile
-        SET profile_pic = %s, cover_photo = %s, interests = %s
+        SET profile_pic = %s, cover_photo = %s, interests = %s, bio_description = %s
         WHERE id = %s;
-    """, (profile_pic_url, cover_photo_url, ",".join(interests), session["user_id"]))
+    """, (profile_pic_url, cover_photo_url, ",".join(interests), bio_description, session["user_id"]))
     conn.commit()
 
     cur.close()
@@ -254,9 +294,10 @@ def complete_profile():
     flash("Profile setup complete!")
     return redirect(url_for("dashboard.dashboard_page"))
 
-
-# LOGOUT 
 @auth_bp.route("/logout")
 def logout():
+    # Clear Flask session
     session.clear()
-    return redirect(url_for("auth.login_page"))
+
+    # Render a simple template that triggers Google logout via JS
+    return render_template("logout.html")
