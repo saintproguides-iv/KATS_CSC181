@@ -50,7 +50,4 @@ Thumbs.db
 *.wmv
 
 .env
-auth/
-src/__init__.py
-src/models.py
-src/routes.py
+

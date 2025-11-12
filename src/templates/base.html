@@ -80,22 +80,21 @@
                         <i class="bi bi-gear me-2"></i> Settings
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link logout-link" href="{{ url_for('auth.logout') }}">
+                            <i class="bi bi-box-arrow-left me-2"></i> Logout
+                        </a>
+                    </li>
                 </ul>
-            </div>
-            <div class="mt-auto">
-                <a class="nav-link logout-link" href="#"
-                    onclick="return confirm('Are you sure you want to log out?');">
-                    <i class="bi bi-box-arrow-left me-2"></i> Logout
-                </a>
             </div>
         </div>
     </nav>
 
     <!-- Main Content Wrapper -->
 <div class="main-content-wrapper flex-grow-1">
-    <main class="main-content flex-grow-1 p-0">
+    <main class="main-content flex-grow-1 p-0 header-clearance">
         
-        <header class="d-flex justify-content-between align-items-center mb-4">
+        <header class="d-flex justify-content-between align-items-center mb-4 fixed-top">
             
             <!-- Hamburger Toggler (visible on mobile only) -->
             <button class="btn sidebar-toggler d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarNav" aria-controls="sidebarNav">
@@ -109,7 +108,7 @@
                 {% block page_header_title %}{% endblock %}
             </h1>
             
-            <div class="d-flex align-items-center">
+            <div class="d-flex align-items-center flex-shrink-0">
                 
                 <!-- Desktop Search Bar Form (hidden on mobile) -->
                 <form class="d-none d-md-flex me-3" action="{{ url_for('main.search') }}" method="GET" role="search">
