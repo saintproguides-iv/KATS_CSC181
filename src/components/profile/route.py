@@ -68,16 +68,16 @@ def create():
      cur.execute('''select profile_pic from user_profile WHERE id = %s''', ([session["user_id"]]))
      prof_pic = cur.fetchone()
      msg2 = ''
-     Category = request.form['Categories']
-     Offer = request.form['Offer']
-     Swap = request.form['Swap']
-     if not Offer or not Swap or not Category:
+     category = request.form['categories']
+     offer = request.form['offer']
+     swap = request.form['swap']
+     if not offer or not swap or not category:
           msg2 = "Required fields missing"
      else:
             query = '''INSERT INTO feed_block (post_pic, poster_id, post_name, post_rating, post_categ_id, post_offer, post_swap) VALUES (%s, %s, %s,%s, %s,%s, %s)'''
             cur.execute(query
             ,
-            (prof_pic,session["user_id"], session["user_name"],3,Category, Offer, Swap))
+            (prof_pic,session["user_id"], session["user_name"],3,category, offer, swap))
      conn.commit()
      conn.close()
      print("Insert successful!")
