@@ -17,7 +17,7 @@
 <form method="POST" action="{{ url_for('feed.feed_page') }}" id="filterForm">
   <!-- Categories dropdown -->
   <select name="categories" id="categories" class="cars" onchange="this.form.submit()">
-    <option value="">All Categories</option>
+    <option value="" >All Categories</option>
     {% for row in categories %}
     <option value="{{ row[1] }}" 
             {% if request.method == 'POST' and request.form.get('categories') == row[1]|string %}selected{% endif %}>
@@ -28,6 +28,7 @@
 
   <!-- Sort dropdown -->
   <select name="sort" id="sort" class="cars" onchange="this.form.submit()">
+    <option value="" disabled selected>All</option>
     <option value="DESC" {% if request.method == 'POST' and request.form.get('sort') == "DESC" %}selected{% endif %}>Latest</option>
     <option value="ASC" {% if request.method == 'POST' and request.form.get('sort') == "ASC" %}selected{% endif %}>Oldest</option>
   </select>
