@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logging out...</title>
+  <script>
+    // Force Google logout globally
+    function forceGoogleLogout() {
+      const googleLogoutUrl = "https://accounts.google.com/Logout";
+      const iframe = document.createElement("iframe");
+      iframe.style.display = "none";
+      iframe.src = googleLogoutUrl;
+      document.body.appendChild(iframe);
+
+      // Wait 1 second for Google logout to process, then redirect
+      setTimeout(() => {
+        window.location.href = "{{ url_for('auth.login_page') }}";
+      }, 1000);
+    }
+
+    window.onload = forceGoogleLogout;
+  </script>
+</head>
+<body>
+  <p>Logging you out securely...</p>
+</body>
+</html>

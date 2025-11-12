@@ -1,0 +1,325 @@
+from flask import Blueprint, redirect, url_for, render_template, request, session, current_app, abort, flash
+from google_auth_oauthlib.flow import Flow
+import google.auth.transport.requests
+import google.oauth2.id_token
+import requests
+from cachecontrol import CacheControl
+from werkzeug.utils import secure_filename
+import os
+import psycopg2
+from psycopg2.extras import RealDictCursor
+from supabase import create_client
+from dotenv import load_dotenv
+
+
+#load .env variables
+load_dotenv()
+
+auth_bp = Blueprint("auth", __name__)
+
+    # Supabase
+SUPABASE_URL = os.getenv("SUPABASE_URL")
+SUPABASE_KEY = os.getenv("SUPABASE_KEY")
+SUPABASE_BUCKET = os.getenv("SUPABASE_BUCKET", "uploads")
+
+supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
+
+UPLOAD_FOLDER = os.path.join(os.path.dirname(__file__), "..", "static", "uploads")
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+
+os.environ["OAUTHLIB_INSECURE_TRANSPORT"] = "1"
+
+CLIENT_SECRETS_FILE = os.path.join(os.path.dirname(__file__), "client_secret.json")
+SCOPES = [
+    "openid",
+    "https://www.googleapis.com/auth/userinfo.email",
+    "https://www.googleapis.com/auth/userinfo.profile",
+]
+
+#POSTGRESQL CONNECTION
+def get_db_connection():
+    conn = psycopg2.connect(
+        dbname=os.getenv("DB_NAME"),
+        user=os.getenv("DB_USER"),
+        password=os.getenv("DB_PASSWORD"),
+        host=os.getenv("DB_HOST"),
+        port=os.getenv("DB_PORT")
+)
+    
+    return conn
+
+# ========== LOGIN PAGE ==========
+@auth_bp.route("/login_page")
+def login_page():
+    """Show login page unless user is already fully logged in."""
+    user_id = session.get("user_id")
+
+    conn = get_db_connection()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    cur.execute("SELECT * FROM user_profile WHERE id = %s;", (user_id,))
+    user = cur.fetchone()
+    cur.close()
+    conn.close()
+
+    #if not logged in -> landingpage directly for login
+    if not user:
+        session.clear()
+        return render_template("landingpage.html")
+
+    #if prereq done then dashboard or go to complete_profile
+    if user["profile_pic"] and user["cover_photo"] and user["interests"]:
+        return redirect(url_for("dashboard.dashboard_page"))
+    else:
+        return redirect(url_for("auth.complete_profile"))
+
+
+#  GOOGLE LOGIN FLOW 
+@auth_bp.route("/login")
+def login():
+    flow = Flow.from_client_secrets_file(
+        os.path.join(os.path.dirname(__file__), "client_secret.json"),
+        scopes=[
+            "openid",
+            "https://www.googleapis.com/auth/userinfo.email",
+            "https://www.googleapis.com/auth/userinfo.profile",
+        ],
+        redirect_uri=url_for("auth.callback", _external=True),
+    )
+
+    authorization_url, state = flow.authorization_url(
+        prompt="consent",
+        access_type="offline",
+        hd="g.msuiit.edu.ph",  # Restrict to IIT domain
+    )
+
+    session["oauth_state"] = state
+    return redirect(authorization_url)
+
+
+# GOOGLE CALLBACK
+@auth_bp.route("/callback")
+def callback():
+    saved_state = session.get("oauth_state")
+    req_state = request.args.get("state")
+    if not saved_state or saved_state != req_state:
+        abort(400, "OAuth state mismatch")
+
+    flow = Flow.from_client_secrets_file(
+        os.path.join(os.path.dirname(__file__), "client_secret.json"),
+        scopes=[
+            "openid",
+            "https://www.googleapis.com/auth/userinfo.email",
+            "https://www.googleapis.com/auth/userinfo.profile",
+        ],
+        state=saved_state,
+        redirect_uri=url_for("auth.callback", _external=True),
+    )
+
+    try:
+        flow.fetch_token(authorization_response=request.url)
+    except Exception:
+        abort(400, "Failed to fetch token")
+
+    credentials = flow.credentials
+    token_request = token_request = google.auth.transport.requests.Request()
+
+    try:
+        id_info = google.oauth2.id_token.verify_oauth2_token(
+        id_token=credentials.id_token,
+        request=token_request,
+        audience=flow.client_config["client_id"]
+    )
+    except ValueError as e:
+        print("Token verification error:", str(e))
+        print("ID Token:", credentials.id_token)
+        print("Audience:", flow.client_config["client_id"])
+        print("Redirect URI:", url_for("auth.callback", _external=True))
+        abort(400, "Failed to verify token")
+
+    # Restrict login to msuiit emails
+    domain = id_info.get("hd")
+    if domain != "g.msuiit.edu.ph":
+        flash("Only institutional accounts (g.msuiit.edu.ph) are allowed.")
+        return redirect(url_for("auth.login_page"))
+
+    google_sub = id_info.get("sub")
+    email = id_info.get("email")
+    name = id_info.get("name")
+    picture = id_info.get("picture")
+
+    conn = get_db_connection()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    # Check if user already exists
+    cur.execute("SELECT * FROM user_profile WHERE google_sub = %s;", (google_sub,))
+    user = cur.fetchone()
+
+    # If new user, insert and upload Google profile pic ---
+    if not user:
+        profile_pic_url = picture  # fallback default
+
+        # Try to upload Google profile pic to Supabase
+        if picture:
+            try:
+                filename = f"profile_{google_sub}.png"
+                file_data = requests.get(picture).content
+                supabase.storage.from_(SUPABASE_BUCKET).upload(
+                    filename,
+                    file_data,
+                    file_options={"upsert": True, "content-type": "image/png"}
+                )
+                profile_pic_url = supabase.storage.from_(SUPABASE_BUCKET).get_public_url(filename)
+                print(f"Google profile uploaded for new user {email}")
+            except Exception as e:
+                print(f"Error uploading Google profile picture: {e}")
+
+        # Insert user record
+        cur.execute("""
+            INSERT INTO user_profile (google_sub, name, email, profile_pic)
+            VALUES (%s, %s, %s, %s)
+            RETURNING id;
+        """, (google_sub, name, email, profile_pic_url))
+        user = cur.fetchone()
+        conn.commit()
+
+    else:
+        # --- Existing user: use stored profile_pic, don't reupload ---
+        profile_pic_url = user.get("profile_pic") or picture
+        print(f"Existing user {email} logged in — using stored profile pic.")
+
+
+    # Check if user exists
+    cur.execute("SELECT * FROM user_profile WHERE google_sub = %s;", (google_sub,))
+    user = cur.fetchone()
+
+    if not user:
+        cur.execute("""
+            INSERT INTO user_profile (google_sub, name, email, profile_pic)
+            VALUES (%s, %s, %s, %s)
+            RETURNING id;
+        """, (google_sub, name, email, picture))
+        user = cur.fetchone()
+        conn.commit()
+
+    session["user_id"] = user["id"]
+    session["user_name"] = user.get("name")
+    session["user_email"] = user.get("email")
+    session["profile_pic"] = user.get("profile_pic")
+    session["cover_photo"] = user.get("cover_photo")
+    session["interests"] = user.get("interests")
+    session["bio_description"] = user.get("bio_description")
+
+
+    # Check profile completion
+    cur.execute("SELECT * FROM user_profile WHERE id = %s;", (user["id"],))
+    user = cur.fetchone()
+    cur.close()
+    conn.close()
+
+    session["profile_complete"] = bool(user["interests"] and user["cover_photo"] and user["profile_pic"] and user["bio_description"])
+
+    if session["profile_complete"]:
+        return redirect(url_for("dashboard.dashboard_page"))
+    else:
+        return redirect(url_for("auth.complete_profile"))
+
+# PROFILE SETUP PAGE
+@auth_bp.route("/complete_profile", methods=["GET", "POST"])
+def complete_profile():
+    if "user_id" not in session:
+        flash("Please log in first.")
+        return redirect(url_for("auth.login_page"))
+
+    conn = get_db_connection()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+
+    cur.execute("SELECT * FROM user_profile WHERE id = %s;", (session["user_id"],))
+    user = cur.fetchone()
+
+    if not user:
+        session.clear()
+        flash("User not found.")
+        cur.close()
+        conn.close()
+        return redirect(url_for("auth.login_page"))
+
+    if request.method == "GET":
+        cur.close()
+        conn.close()
+        return render_template("logincompletion.html", user=user)
+
+    # Handle form submission
+    profile_pic_file = request.files.get("profile_picture")
+    cover_photo_file = request.files.get("cover_photo")
+    interests = request.form.getlist("interests")
+    bio_description = request.form.get("bio_description")
+
+    profile_pic_url = user["profile_pic"]
+    cover_photo_url = user["cover_photo"]
+
+    # Upload Profile Picture to Supabase
+    if profile_pic_file and profile_pic_file.filename:
+        filename = secure_filename(profile_pic_file.filename)
+        file_data = profile_pic_file.read()
+        try:
+            print(f"Uploading profile picture '{filename}' to Supabase...")
+            supabase.storage.from_(SUPABASE_BUCKET).upload(filename, file_data)
+            profile_pic_url = supabase.storage.from_(SUPABASE_BUCKET).get_public_url(filename)
+            print(f"Uploaded profile pic URL: {profile_pic_url}")
+        except Exception as e:
+            print(f"Error uploading profile picture: {e}")
+            flash("Failed to upload profile picture.")
+    
+# Upload Cover Photo to Supabase
+    if cover_photo_file and cover_photo_file.filename:
+        filename = secure_filename(cover_photo_file.filename)
+        unique_filename = f"cover_{session['user_id']}_{filename}"
+        file_data = cover_photo_file.read()
+
+        try:
+            print(f" Uploading cover photo '{unique_filename}' to Supabase...")
+            supabase.storage.from_(SUPABASE_BUCKET).upload(unique_filename, file_data)
+            cover_photo_url = supabase.storage.from_(SUPABASE_BUCKET).get_public_url(unique_filename)
+            print(f" Uploaded cover photo URL: {cover_photo_url}")
+        except Exception as e:
+            print(f"Error uploading cover photo: {e}")
+            flash("Failed to upload cover photo.")
+
+    # Update user profile
+    cur.execute("""
+        UPDATE user_profile
+        SET profile_pic = %s, cover_photo = %s, interests = %s, bio_description = %s
+        WHERE id = %s;
+    """, (profile_pic_url, cover_photo_url, ",".join(interests), bio_description, session["user_id"]))
+    conn.commit()
+
+    cur.close()
+    conn.close()
+
+    session["profile_complete"] = True
+    flash("Profile setup complete!")
+    return redirect(url_for("dashboard.dashboard_page"))
+
+@auth_bp.route("/whoami")
+def whoami():
+    if "user_id" not in session:
+        return "No user is logged in."
+
+    return {
+        "user_id": session["user_id"],
+        "user_name": session.get("user_name"),
+        "user_email": session.get("user_email"),
+        "profile_pic": session.get("profile_pic"),
+        "cover_photo": session.get("cover_photo"),
+        "interests": session.get("interests"),
+        "bio_description": session.get("bio_description"),
+    }
+
+
+@auth_bp.route("/logout")
+def logout():
+    # Clear Flask session
+    session.clear()
+
+    # Render a simple template that triggers Google logout via JS
+    return render_template("logout.html")
