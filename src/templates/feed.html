@@ -10,40 +10,4 @@
  
 {% block page_content %}
 
-
-   <div> {% include "post.html" %} </div>
-<label for="cars"></label>
-<div class="cars2">
-<form method="POST" action="{{ url_for('feed.feed_page') }}" id="filterForm">
-  <!-- Categories dropdown -->
-  <select name="Categories" id="Categories" class="cars" onchange="this.form.submit()">
-    <option value="">All Categories</option>
-    {% for row in categories %}
-    <option value="{{ row[1] }}" 
-            {% if request.method == 'POST' and request.form.get('Categories') == row[1]|string %}selected{% endif %}>
-      {{ row[0] }}
-    </option>
-    {% endfor %}
-  </select>
-
-  <!-- Sort dropdown -->
-  <select name="Sort" id="Sort" class="cars" onchange="this.form.submit()">
-    <option value="">Sort By</option>
-    <option value="DESC" {% if request.method == 'POST' and request.form.get('Sort') == "DESC" %}selected{% endif %}>Latest</option>
-    <option value="ASC" {% if request.method == 'POST' and request.form.get('Sort') == "ASC" %}selected{% endif %}>Oldest</option>
-  </select>
-</form>
-</div>
-<div>{% include "feedrows.html" %}</div>
-<div class="pagination">
-    {% if page > 1 %}
-    <a href="{{ url_for('feed.feed_page', page=page-1) }}">Previous</a>
-    {% endif %}
-    
-    <span class="page-info">Page {{ page }} of {{ total_pages }}</span>
-    
-    {% if page < total_pages %}
-    <a href="{{ url_for('feed.feed_page', page=page+1) }}">Next</a>
-    {% endif %}
-</div>
 {% endblock %}

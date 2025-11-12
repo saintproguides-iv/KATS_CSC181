@@ -27,7 +27,7 @@ Profile
         <div class="user-details py-3">
             <h2 class="mb-0">{{ name }}</h2>
             <div class="user-rating text-warning">
-                <i class="bi bi-star-fill"></i> Rating: {{ user.rating | default('N/A') }}/5
+                <i class="bi bi-star-fill"></i> Rating: 3/5
             </div>
         </div>
     </div>
@@ -45,9 +45,9 @@ Profile
                             </button>
                         </div>
                         <div class="bio-content" id="bioContent">
-                            {{ user.bio | default('This user has not set a bio yet.') }}
+                            {{ bio | default('This user has not set a bio yet.') }}
                         </div>
-                        <textarea class="form-control d-none" id="bioEditInput" rows="4">{{ user.bio }}</textarea>
+                        <textarea class="form-control d-none" id="bioEditInput" rows="4">{{ bio }}</textarea>
                         
                         <h6 class="mt-4 mb-2">Skills</h6>
                         {% for skill in user.skills %}
@@ -60,12 +60,12 @@ Profile
             </div>
 
             <div class="col-lg-8">
-                <div class="card shadow-sm mb-4">
-                    <div class="divc" >
+             
+                    <div class="divc">
                     <img src={{prof_pic}}
                         alt="Profile Thumbnail" class="profile-thumbnail rounded-circle me-3" style="width:64px;height:64px;margin-top:10px;margin-left:5px;">
                         <button class ="buttonc" id ="buttoncd" onclick="openForm()"> Share a Skill....</button>
-                    </div>
+                
                 </div>
 
                 <ul class="nav nav-tabs" id="profileTabs" role="tablist">
@@ -92,7 +92,7 @@ Profile
                                 <div>
   
                                        <div><img class = "circol" src= {{ row[0] }} style="width:64px;height:64px;"></div>
-                                      <div class="divy"> {{ row[4] }} </div>
+                                      <div class="divy"> {{ row[3] }} </div>
                                       <div class="divy2"> {{ row[5] }} </div>
                                       <div class="divy3"> <button type = "button" class = "invisibutton"><div><i class="bi bi-three-dots"></i></div> </button></div>
       
@@ -213,3 +213,4 @@ function closeForm() {
 }
 </script>
 {% endblock %}
+
