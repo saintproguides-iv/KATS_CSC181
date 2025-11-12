@@ -5,7 +5,12 @@ name = "pypi"
 
 [packages]
 flask = "*"
-
+dotenv = "*"
+python-dotenv = "*"
+supabase = "*"
+google-auth-oauthlib = "*"
+cachecontrol = "*"
+psycopg2 = "*"
 
 [dev-packages]
 
