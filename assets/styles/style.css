@@ -1085,7 +1085,7 @@ body {
 .cover-photo-container img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    
 }
 
 /* Button for editing profile/cover */
