@@ -1,15 +1,14 @@
 CREATE TABLE public.user_profile (
-    id integer NOT NULL,
-    google_sub character varying(255) NOT NULL,
-    name character varying(255),
-    email character varying(255) NOT NULL,
-    profile_pic text,
-    cover_photo text,
-    interests text,
-    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
-    updated_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
-    bio_description text
-    
+    id SERIAL PRIMARY KEY,
+    google_sub VARCHAR(255) NOT NULL,
+    name VARCHAR(255),
+    email VARCHAR(255) NOT NULL,
+    profile_pic TEXT,
+    cover_photo TEXT,
+    interests TEXT,
+    bio_description TEXT,
+    created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
 INSERT INTO public.user_profile
@@ -28,5 +27,4 @@ VALUES
   'adwasdaw'
 );
 
-ALTER TABLE public.user_profile
-ADD COLUMN bio_description text;
+
