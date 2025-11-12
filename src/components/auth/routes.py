@@ -137,8 +137,7 @@ def callback():
         print("Redirect URI:", url_for("auth.callback", _external=True))
         abort(400, "Failed to verify token")
 
-
-    # Restrict login to IIT domain
+    # Restrict login to msuiit emails
     domain = id_info.get("hd")
     if domain != "g.msuiit.edu.ph":
         flash("Only institutional accounts (g.msuiit.edu.ph) are allowed.")
@@ -155,7 +154,7 @@ def callback():
     cur.execute("SELECT * FROM user_profile WHERE google_sub = %s;", (google_sub,))
     user = cur.fetchone()
 
-    # --- If new user, insert and upload Google profile pic ---
+    # If new user, insert and upload Google profile pic ---
     if not user:
         profile_pic_url = picture  # fallback default
 
@@ -203,6 +202,13 @@ def callback():
         conn.commit()
 
     session["user_id"] = user["id"]
+    session["user_name"] = user.get("name")
+    session["user_email"] = user.get("email")
+    session["profile_pic"] = user.get("profile_pic")
+    session["cover_photo"] = user.get("cover_photo")
+    session["interests"] = user.get("interests")
+    session["bio_description"] = user.get("bio_description")
+
 
     # Check profile completion
     cur.execute("SELECT * FROM user_profile WHERE id = %s;", (user["id"],))
@@ -210,7 +216,7 @@ def callback():
     cur.close()
     conn.close()
 
-    session["profile_complete"] = bool(user["interests"] and user["cover_photo"] and user["profile_pic"])
+    session["profile_complete"] = bool(user["interests"] and user["cover_photo"] and user["profile_pic"] and user["bio_description"])
 
     if session["profile_complete"]:
         return redirect(url_for("dashboard.dashboard_page"))
@@ -293,6 +299,22 @@ def complete_profile():
     session["profile_complete"] = True
     flash("Profile setup complete!")
     return redirect(url_for("dashboard.dashboard_page"))
+
+@auth_bp.route("/whoami")
+def whoami():
+    if "user_id" not in session:
+        return "No user is logged in."
+
+    return {
+        "user_id": session["user_id"],
+        "user_name": session.get("user_name"),
+        "user_email": session.get("user_email"),
+        "profile_pic": session.get("profile_pic"),
+        "cover_photo": session.get("cover_photo"),
+        "interests": session.get("interests"),
+        "bio_description": session.get("bio_description"),
+    }
+
 
 @auth_bp.route("/logout")
 def logout():
