@@ -6,8 +6,6 @@
 # Node artifact files
 node_modules/
 dist/
-.venv/
-.anima/
 # Compiled Java class files
 *.class
 
