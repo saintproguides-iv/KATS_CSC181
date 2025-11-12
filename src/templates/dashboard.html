@@ -7,5 +7,81 @@ Dashboard
 {% endblock %}
 
 {% block page_content %}
-<p>Welcome to your dashboard!</p>
+<section class="welcome-message mb-4 mx-4">
+    <!-- This 'username' variable comes from dashboard_page() function in components/dashboard/route.py -->
+    <h2>Welcome to KATS, {{ username }}!</h2>
+    <p>your gateway to new skills and new friends.</p>
+</section>
+
+<section class="stats-grid">
+    <div class="row g-4 mx-4">
+        <div class="col-lg-4 col-md-6">
+            <div class="card stat-card js-clickable-card" data-href="{{ url_for('myswap.myswap_page') }}">
+                <div class="card-body">
+                    <p class="card-title-text">Active Swaps</p>
+                    <h1 class="card-number">1</h1> <!-- Placeholder for demo purpose in sprint. Will add data after the MySwap implementation-->
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6">
+            <div class="card stat-card js-clickable-card" data-href="{{ url_for('myswap.myswap_page') }}">
+                <div class="card-body">
+                    <p class="card-title-text">Pending Request</p>
+                    <h1 class="card-number">2</h1> <!-- Placeholder for demo purpose in sprint. Will add data after the MySwap implementation-->
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6 js-clickable-card" data-href="{{ url_for('myswap.myswap_page') }}">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <p class="card-title-text">Completed Task</p>
+                    <h1 class="card-number">3</h1> <!-- Placeholder for demo purpose in sprint. Will add data after the MySwap implementation-->
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6 js-clickable-card" data-href="{{ url_for('myswap.myswap_page') }}">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <p class="card-title-text">Sent Request</p>
+                    <h1 class="card-number">1</h1> <!-- Placeholder for demo purpose in sprint. Will add data after the MySwap implementation-->
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6 js-clickable-card" data-href="{{ url_for('myswap.myswap_page') }}">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <p class="card-title-text">Rating:</p>
+                    <h1 class="card-number">4 / 5</h1> <!-- Placeholder for demo purpose in sprint. Will add data after the MySwap implementation-->
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6 js-clickable-card" data-href="{{ url_for('myswap.myswap_page') }}">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <p class="card-title-text">Cancelled Task</p>
+                    <h1 class="card-number">1</h1> <!-- Placeholder for demo purpose in sprint. Will add data after the MySwap implementation-->
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer class="text-center mt-5">
+    <a href="{{ url_for('feed.feed_page') }}" class="btn btn-learn">Learn New Skills!</a>
+</footer>
+
+<script>
+    document.querySelectorAll('.js-clickable-card').forEach(card => {
+        // Set cursor to pointer to indicate clickability
+        card.style.cursor = 'pointer'; 
+        
+        card.addEventListener('click', function() {
+            const url = this.getAttribute('data-href');
+            if (url) {
+                window.location.href = url;
+            }
+        });
+    });
+</script>
+
 {% endblock %}

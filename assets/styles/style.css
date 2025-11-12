@@ -48,9 +48,9 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* --- Global Section Padding --- */
-section {
+/* section {
     padding: 80px 0;
-}
+} */
 
 /* --- Log-in Button --- */
 .btn-maroon {
@@ -880,11 +880,17 @@ body {
 /* --- Main Content --- */
 .main-content-wrapper {
     width: 100%;
-    overflow-y: auto;
-    height: 100vh;
-}
-.main-content {
     background-color: #fdfbf7;
+    /* overflow-y: auto;
+    height: 100vh; */
+}
+.main-content-wrapper header.fixed-top {
+    /* Pin to top and right for all screens */
+    position: fixed; 
+    top: 0;
+    right: 0;
+    z-index: 1030;
+    background-color: #fdfbf7; 
 }
 
 .main-title {
@@ -930,6 +936,7 @@ body {
 }
 
 /* --- Welcome Message --- */
+
 .welcome-message h2 {
     color: #000;
     font-family: 'Montserrat', sans-serif;
@@ -937,6 +944,7 @@ body {
     font-style: normal;
     font-weight: 400;
     line-height: normal;
+    padding-top: 80px;
 }
 .welcome-message p {
     color: #6c757d;
@@ -1022,12 +1030,23 @@ body {
 @media (min-width: 992px) {
     
     .sidebar.offcanvas-lg {
-        position: static;
+        position: fixed; /* <-- CHANGE FROM 'static' TO 'fixed' */
+        top: 0;
+        left: 0;
         transform: none;
         visibility: visible !important;
         height: 100vh;
         border-right: 1px solid #5c0a04;
         background-color: #3E0703;
+    }
+    .main-content-wrapper {
+        margin-left: 293px; /* Pushes content away from fixed sidebar */
+    }
+
+    /* 3. Position the fixed header exactly next to the fixed sidebar */
+    .main-content-wrapper header.fixed-top {
+        left: 293px; /* Header starts where the sidebar ends */
+        width: calc(100% - 293px); /* Header fills the remaining space */
     }
 
     /* Re-apply padding for desktop view */
