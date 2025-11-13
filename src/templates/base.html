@@ -15,6 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="{{ url_for('static', filename='styles/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='styles/feed.css') }}">
 
 
 </head>
@@ -91,9 +92,9 @@
 
     <!-- Main Content Wrapper -->
 <div class="main-content-wrapper flex-grow-1">
-    <main class="main-content flex-grow-1 p-0">
+    <main class="main-content flex-grow-1 p-0 header-clearance">
         
-        <header class="d-flex justify-content-between align-items-center mb-4">
+        <header class="d-flex justify-content-between align-items-center mb-4 fixed-top">
             
             <!-- Hamburger Toggler (visible on mobile only) -->
             <button class="btn sidebar-toggler d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarNav" aria-controls="sidebarNav">
@@ -107,7 +108,7 @@
                 {% block page_header_title %}{% endblock %}
             </h1>
             
-            <div class="d-flex align-items-center">
+            <div class="d-flex align-items-center flex-shrink-0">
                 
                 <!-- Desktop Search Bar Form (hidden on mobile) -->
                 <form class="d-none d-md-flex me-3" action="{{ url_for('main.search') }}" method="GET" role="search">
