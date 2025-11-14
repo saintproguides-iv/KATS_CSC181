@@ -1,480 +1,387 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+
 /* ========== BASE ========== */
 body {
   background: #FFF9E8;
-  font-family: 'Montserrat', sans-serif;
-  margin: 0;
-  padding: 0;
-  color: #602625;
+  
 }
 
-main.profile-setup-container {
-  text-align: center;
-  padding: 40px 0 60px;
-  position: relative;
-  min-height: 100vh;
+.top-steps {
+  display: grid;
+  grid-template-columns: repeat(2, auto); /* 2 equal columns */
+  justify-items: center;
+  align-items: start;
+  column-gap: 4vw;
+  width: 100%;
+  margin: 0 auto 4vh auto;
+  margin-bottom: 4vh;
+  white-space:no-wrap;
+
 }
+
+.step-group-1, .step-group-2 {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: center;
+  min-width:max-content;
+}
+
+@media (max-width: 1000px) {
+  .top-steps {
+    grid-template-columns: repeat(2,auto);/* stack vertically when too narrow */
+  
+  }
+} 
+
+
+.step-group-3 {
+  text-align: center;
+  min-width:max-content;
+}
+
 
 h1 {
   color: #602625;
-  font-size: 50px;
-  font-weight: 1000;
-  margin-bottom: 40px;
-  -webkit-text-stroke-width: 2px;
-  -webkit-text-stroke-color: #000;
-  margin-left: auto;
-  margin-right: auto;
-  line-height: normal;
-  width: 1078px;
-  height: 126px;
-}
-
-/* ========== STEPS CONTAINER ========== */
-.steps {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 140px;
-  flex-wrap: wrap;
-  margin-bottom: 80px;
-  position: relative;
-}
-
-/* ========== STEP TITLES ========== */
-.step-box {
-  background: #F5ECD3;
-  border: 4px solid #4D2B1C;
-  border-radius: 12px;
-  padding: 10px 25px;
-  font-weight: 800;
-  font-size: 1rem;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-  display: inline-block;
-  z-index: 2;
-}
-
-.profile-step {
-  position: relative;
-  right: -420px;
-
-}
-h2 {
-  color: #000;
-  text-align: center;
+  font-size: 2.18rem;
+  font-weight: 900;
   -webkit-text-stroke-width: 1px;
   -webkit-text-stroke-color: #000;
-  font-size: 32px;
-  font-style: normal;
-  font-weight: 600;
-  line-height: normal;
+  line-height: 1.2;
+  font-family: 'Montserrat', sans-serif;
+  margin: 2vh auto;
+  padding: 0 5vw;
+  text-align: center;
+  max-width: clamp(300px, 90%, 900px);
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  
 }
 
-.cover-step {
-  position: flex;
-  right: -123px;
+
+.upload-box-profile-picture{
+  overflow: hidden;
+  background: #F5ECD3;
+  border: 4px solid #4D2B1C;
+  border-radius:50%;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  transition: 0.9s ease;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 200px; 
+  height: 200px;
+}
+
+
+.upload-box-profile-picture:hover{
+  transform: scale(1.02);
+}
+
+.upload-box-profile-picture {
+  top: 2vh;
+  margin: 0 auto ;
+  position: relative;
+  }
+.preview-profile {
+  width: 200px;        /* or any fixed size */
+  height: 200px;
+  border-radius: 50%;
+  position: absolute;
+}
+.preview_photo{
+width: 100%;
+height: 100%;
+object-fit: cover;
+object-position: center;
+display: none;
+}
+
+
+h3{
+color: #000;
+text-align: center;
+-webkit-text-stroke-width: 1px;
+-webkit-text-stroke-color: #000;
+font-family: 'Montserrat', sans-serif;
+font-size: clamp(1.25rem,2.5vw, 2rem);
+font-style: normal;
+font-weight: 600;
+line-height: 1.2;
+margin: 2vh auto;
+padding: 0 5vw;
+max-width:90vw;
+}
+
+
+.step-profile,
+.step2,
+.step3 {
+  background: #F5ECD3;
+  border: 4px solid #4D2B1C;
+  border-radius: 21px;
+  padding: 10px 25px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  width: clamp(280px, 60vw, 600px);
+
+}
+
+.step-profile h2,
+.step2,
+.step3 {
+color: #000;
+-webkit-text-stroke-width: 1px;
+-webkit-text-stroke-color: #000;
+font-family: 'Montserrat', sans-serif;
+font-size: clamp(1.25rem, 3vw, 2rem);
+margin: 2vh auto;
+padding: 0 5vw;
+max-width: 70%;
+font-style: normal;
+font-weight: 600;
+line-height: normal;
+text-align: center;
+}
+
+.step2{
+  position: relative;
+  left: 3vw;
+  bottom: 1vh;
 }
 
 .upload-box-cover{
-  background: #F5ECD3;
-  border: 4px solid #4D2B1C;
-  border-radius: 12px;
-  padding: 10px 80px;
-  font-weight: 800;
-  font-size: 1rem;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-  display: inline-block;
-  z-index: 2;
-  position: relative;
-  right: 299px;
-}
-
-/* ========== UPLOAD BOXES ========== */
-.upload-box {
-  display: flex;
-  flex-direction: column;
+  overflow: hidden;
+  display: flex;                
   align-items: center;
   justify-content: center;
   background: #F5ECD3;
   border: 4px solid #4D2B1C;
-  border-radius: 20px;
-  padding: 25px;
-  width: 250px;
-  height: 200px;
-  margin: 20px auto;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.upload-box:hover {
-  background: #f9e9d5;
-  transform: scale(1.02);
-}
-
-/* ====== PROFILE PICTURE (Circular Upload) ====== */
-.upload-box.profile-picture {
-  width: 180px;
-  height: 180px;
-  border-radius: 50%;
-  border: 4px solid #4D2B1C;
-  position: relative;
-  top: 130px;
-  right: 300px;
-}
-
-
-.upload-box.profile-picture .icon-placeholder img {
-  width: 70px;
-  height: 70px;
-  opacity: 0.85;
-}
-
-/* ====== ACTUAL RECTANGULAR UPLOAD AREA ====== */
-.upload-box.cover-upload {
-  justify-content: center;
-  background: #F5ECD3;
-  border: 4px solid #4D2B1C;
-  border-radius: 15px;
-  width: 350px;
-  height: 220px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  position: relative;
-  left: 380px;
-  top: -299px;
-}
-
-.upload-box.cover-upload:hover {
-  background: #f9e9d5;
-  transform: scale(1.02);
-}
-
-.upload-box.cover-upload .icon-placeholder img {
-  width: 80px;
-  height: 80px;
-  opacity: 0.85;
-}
-
-.upload-box.cover-upload p {
-  margin-top: 10px;
-  font-weight: 600;
-  color: #602625;
-}
-
-/* ====== Upload text ====== */
-.upload-box p {
-  margin-top: 10px;
-  font-weight: 600;
-  color: #602625;
-}
-
-/* ========== INTERESTS SECTION ========== */
-.interests-section {
-  position: relative;
-  top: -313px;
-  background: #F5ECD3;
-  border: 4px solid #4D2B1C;
-  border-radius: 12px;
-  padding: 10px 80px;
-  font-weight: 800;
-  font-size: 1rem;
+  border-radius: 16px;                            
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-
-
-}
-
-
-.interests-section p {
-  font-style: italic;
-  font-size: 0.95rem;
-  margin-bottom: 20px;
-}
-
-/* ========== TAGS ========== */
-
-h3 {
-  position: relative;
-  bottom:40px;
-  left: 5px;
-  color: #000;
-  text-align: center;
-  font-family: Montserrat;
-  font-size: 20px;
-  font-style: italic;
-  font-weight: 400;
-  line-height: normal;
-}
-h4{
-  position: relative;
-  right: 700px;
-  top: 120px;
-  color: #000;
-  text-align: center;
-  font-family: Montserrat;
-  font-style: italic;
-  font-size: 20px;
-  font-weight: 400;
-  line-height: normal;
-}
-.tag-list label {
-  background-color: #6B342A;
-  color: #FFF;
-  border-radius: 20px;
-  padding: 6px 14px;
-  font-size: 0.9rem;
   cursor: pointer;
-  transition: all 0.3s ease;
- 
-  
-  
-  
-}
-
-.tag-list label:hover {
-  background-color: #9B4F3B;
-  transform: scale(1.05);
-  
-}
-
-/* Hide default checkboxes */
-.tag-list input[type="checkbox"] {
-  display: none;
-}
-
-/* Checked (active) tag */
-.tag-list label:has(input:checked) {
-  background-color: #9B4F3B;
-}
-
-/* ========== SAVE BUTTON ========== */
-.save-btn {
-  margin-top: 3px;
-  position: relative;
-  z-index: 9999;
-  bottom:200px;
-  left: 60px;
-
-  
-}
-
-#saveProfile {
-  background-color: #6B342A;
-  color: #FFF;
-  font-weight: 700;
-  font-size: 1.4rem;
-  border: none;
-  border-radius: 12px;
-  padding: 14px 60px;
-  cursor: pointer;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-  transition: background 0.3s ease, transform 0.2s ease;
-  padding: 14px 40px;         
-  font-size: 1.1rem;         
-  border-radius: 10px;       
-  min-width: 300px;          
-  min-height: 80px;           
-
-}
-
-#saveProfile:hover {
-  background-color: #9B4F3B;
-  transform: scale(1.05);
-}
-
-/*PAWS PAWS PAWS */
-
-.paw-1 {
-  position: absolute;  
-  top: 0;               
-  left: 0;
-  width: 180px;
-  height: 170px;
-  transform: rotate(130.036deg);
-  z-index: -1;          
-  pointer-events: none; 
-}
-
-.paw-2 {
-  position: absolute;   
-  bottom: 1500px;               
-  top: 200px;
-  width: 180px;
-  height: 170px;
-  transform: rotate(130.0deg);
-  z-index: -1;         
-  pointer-events: none; 
-}
-
-.paw-3 {
-  position: absolute;   
-  bottom: 1500px;               
-  left: 900px;
-  top: 300px;
-  width: 180px;
-  height: 170px;
-  transform: rotate(130.036deg);
-  z-index: -1;          
-  pointer-events: none; 
-}
-
-.paw-4 {
-  position: absolute;  
-  bottom: 940px;            
-  left: 1000px;
-  width: 180px;
+  transition: transform 0.9s ease;     
+  width: 600px;
   height: 200px;
-  transform: rotate(190.036deg);
-  z-index: -1;         
-  pointer-events: none; 
-}
-
-.paw-5 {
-  position: absolute;  
-  bottom: 920px;            
-  left: 1500px;
-  width: 180px;
-  height: 170px;
-  transform: rotate(190.036deg);
-  z-index: -1;          
-  pointer-events: none; 
-}
-
-.paw-6 {
-  position: absolute;  
-  bottom: 780px;              
-  left: 600px;
-  width: 180px;
-  height: 170px;
-  transform: rotate(270.036deg);
-  z-index: -1;          /* places it behind text and boxes */
-  pointer-events: none; /* prevents interference with clicks */
-}
-
-.paw-7 {
-  position: absolute;   /* take it out of the normal flow */
-  bottom: 350px;               /* adjust these for placement */
-  left: 600px;
-  width: 180px;
-  height: 170px;
-  transform: rotate(240.036deg);
-  z-index: -1;          /* places it behind text and boxes */
-  pointer-events: none; /* prevents interference with clicks */
-}
-
-.paw-8 {
-  position: absolute;   /* take it out of the normal flow */
-  bottom: 150px;               /* adjust these for placement */
-  left: 0;
-  width: 180px;
-  height: 170px;
-  transform: rotate(280.036deg);
-  z-index: -1;          /* places it behind text and boxes */
-  pointer-events: none; /* prevents interference with clicks */
-}
-
-
-
-/* ========== RESPONSIVE DESIGN ========== */
-@media (max-width: 1000px) {
-  .steps {
-    flex-direction: column;
-    align-items: center;
-    gap: 60px;
-  }
-
-  .interests-section {
-    width: 90%;
-  }
-}
-
-/* Keep tag-list layout untouched */
-.tag-list {
+  aspect-ratio: 2/1;
+  margin: 4vh auto 0 auto;
+  margin-left: 120px;  
   position: relative;
-  
 }
 
-/* Center just the bio textarea and label */
-.bio-container {
-  position: relative;
-  flex-direction: column;
-  align-items: center;
+.upload-box-cover:hover {
+  transform: scale(1.03);
+}
+.preview-cover{
+  width: 600px;        /* or any fixed size */
+  height: 300px;
+  overflow: hidden;   
   justify-content: center;
-  margin: 1.5rem 0;
-  text-align: center;
+  align-items: center;
+  position: absolute;
 }
 
-/* Bio textarea styling */
-.bio-textarea {
+
+.preview_cover{
+  height:100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: center;
+  display:none;
+
+}
+
+
+.step3{
+  position: relative;
+  top: 2vh;
+}
+
+.bios{
+
+  background: #F5ECD3;
+  border: 4px solid #4D2B1C;
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  width: 50%; 
+  margin: 4vh auto;
+  padding: 20px 60px; 
+  text-align: center;
+  justify-items: center;
+}
+
+
+.tag-list{
+font-family: 'Montserrat', sans-serif;
+}
+h5,
+h6{
+color: #000;
+font-family: 'Montserrat', sans-serif;
+font-size: 20px;
+font-style: italic;
+font-weight: 400;
+max-width: 500px;
+line-height: normal;
+
+}
+h6{
+  position:relative;
+  right: 190px;
+}
+
+#bio_description.bio-textarea{
+color: #000;
+text-align: center;
+font-family: 'Montserrat', sans-serif;
+font-size: 20px;
+font-style: italic;
+font-weight: 400;
+line-height: normal;
+}
+
+.bio-textarea{
   width: 80%;
   max-width: 600px;
-  height: 150px;
+  height: 90px;
   padding: 1rem;
   border: 2px solid #5a3825;
   border-radius: 10px;
   background-color: #fffaf0;
-  font-size: 1rem;
-  font-family: inherit;
-  resize: vertical;
+  font-size: 20px;
+  font-family: 'Montserrat', sans-serif;;
+  resize: none;
   transition: box-shadow 0.3s ease, border-color 0.3s ease;
-  position:relative;
-  left: 160px;
-  bottom: 50px;
 }
 
-/* Focus state */
-.bio-textarea:focus {
-  outline: none;
-  border-color: #8b4513;
-  box-shadow: 0 0 10px rgba(139, 69, 19, 0.3);
+.interesting{
+color: #000;
+text-align: center;
+font-family: 'Montserrat', sans-serif;
+font-size: 20px;
+font-weight: 700;
+line-height: normal;
 }
-
-/* === FIX TAG CLICK ISSUES === */
-.tag-list {
-  position: relative;
-  top: -300px;
-  left: 420px;
-  background: #F5ECD3;
-  border: 4px solid #4D2B1C;
-  border-radius: 12px;
-  padding: 50px 30px;
-  font-weight: 800;
-  font-size: 1rem;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-  max-width: 1100px;
+.interests-row{
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-  z-index: 20;          
-}
-
-.tag-list label {
-  
-  z-index: 21;
-  margin-top: 10px;
-  background-color: #6B342A;
-  color: #FFF;
-  border-radius: 20px;
-  padding: 9px 9px;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  white-space: nowrap;
-  display: flex;
-  flex-wrap: wrap;          
-  justify-content:center; 
   align-items: center;
-  gap: 10px 15px;           
-  margin-top: 10px;
-  width: 100%;              
-  max-width: 800px;        
+  gap: 20px;
+  padding-top:2px;
+  margin-bottom:5px;
+
+
+}
+.interest-row{
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-top: 12px;
+  margin-bottom:5px;
+
+}
+
+.interesting label{
+background-color: #6B342A;
+color: #F3EBDF;
+border-radius: 20px;
+padding: 12px 20px;
+font-size: 0.9rem;
+cursor: pointer;
+transition: all 0.3s ease;
+white-space: nowrap;
+display: flex;
+justify-content: center;
+align-items: justify;
+width: 10%;
+ 
+}
+.interesting label:hover,
+.interesting label:has(input:checked) {
+  background-color: #9B4F3B;
+  transform: translate(0,-1vh); ;
+}
+  
+.interesting input[type="checkbox"] {
+  display: none;
+}
+
+
+#saveProfile{
+  background-color: #6B342A;
+  color: #F3EBDF;
+  font-family: 'Montseratt',sans-serif;
+  font-weight: 700;
+  font-size:50px;
+  width:200px;
+  height:100px;
+  border-radius: 40px;
+  cursor: pointer;
+  text-align: center;
+  padding: 14px 14px;
+
+  transition: transform 0.3s ease;
 
   
 }
 
-/*Make sure all paws stay far behind */
+#saveProfile:hover{
+  background-color: #9B4F3B;
+  transform:scale(1.05);
+}
 .paw-1, .paw-2, .paw-3, .paw-4, .paw-5, .paw-6, .paw-7, .paw-8 {
-  z-index: -10 !important;
-  pointer-events: none !important;
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
 }
 
 
+.paw-1{
+top: -1px; 
+left: 10px; 
+transform: rotate(130deg);
+z-index:-1;
+}
+.paw-2{
+top: 220px; 
+left: 20px; 
+transform: rotate(140deg);
+z-index: -1;
+}
+.paw-3{
+top: 230px; 
+right: 760px; 
+transform: rotate(170deg);
+z-index: -2;
+
+}
+.paw-4{
+top: 450px; 
+left: 670px; 
+transform: rotate(190deg);
+z-index: -1;
+}
+.paw-5{
+top: 1320px; 
+right: 940px; 
+transform: rotate(240deg);
+z-index:-2;
+}
+.paw-6{
+
+top: 1300px;
+right: 1200px; 
+transform: rotate(240deg);
+}
+.paw-7{
+ 
+top: 600px;
+left: 1300px; 
+z-index:-1;
+transform: rotate(170deg);
+}
+.paw-8{
+top: 699px;
+right: 1000px; 
+transform: rotate(280deg);
+z-index:-2;
+}
 
