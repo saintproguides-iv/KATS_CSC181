@@ -28,7 +28,7 @@
 
   <!-- Sort dropdown -->
   <select name="sort" id="sort" class="cars" onchange="this.form.submit()">
-    <option value="" disabled selected>All</option>
+    <option value="" disabled selected>Sort by</option>
     <option value="DESC" {% if request.method == 'POST' and request.form.get('sort') == "DESC" %}selected{% endif %}>Latest</option>
     <option value="ASC" {% if request.method == 'POST' and request.form.get('sort') == "ASC" %}selected{% endif %}>Oldest</option>
   </select>

@@ -388,11 +388,14 @@ font-weight: 700;
 line-height: normal;
 }
 /* Dropdown buttons position div*/
-.cars2{
- margin-left: 70px;
- margin-top: 70px;
- display: flex;
-
+.cars2 {
+    margin-left: 70px;
+    margin-top: 70px;
+    display: flex;
+    /* CHANGE: Ensure it is set to row (or remove flex-direction entirely) */
+    flex-direction: row; 
+    /* Add spacing between the dropdowns */
+    gap: 15px; 
 }
 /* Rate */
 .divy4 {
