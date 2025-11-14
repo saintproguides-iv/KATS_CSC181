@@ -17,7 +17,7 @@ load_dotenv()
 
 auth_bp = Blueprint("auth", __name__)
 
-    # Supabase
+# Supabase
 SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_KEY = os.getenv("SUPABASE_KEY")
 SUPABASE_BUCKET = os.getenv("SUPABASE_BUCKET", "uploads")
@@ -96,6 +96,21 @@ def login():
     session["oauth_state"] = state
     return redirect(authorization_url)
 
+#fix that random Token verification error: Token used too early with a 30 second grace period
+def validate_id_token(auth_token):
+    try:
+        request_adapter = google.auth.transport.requests.Request()
+        idinfo = google.oauth2.id_token.verify_oauth2_token(
+            auth_token,
+            request_adapter,
+            clock_skew_in_seconds=30
+        )
+        return idinfo
+
+    except Exception as e:
+        print("Token validation error:", e)
+        return None
+
 
 # GOOGLE CALLBACK
 @auth_bp.route("/callback")
@@ -122,20 +137,12 @@ def callback():
         abort(400, "Failed to fetch token")
 
     credentials = flow.credentials
-    token_request = token_request = google.auth.transport.requests.Request()
+    
 
-    try:
-        id_info = google.oauth2.id_token.verify_oauth2_token(
-        id_token=credentials.id_token,
-        request=token_request,
-        audience=flow.client_config["client_id"]
-    )
-    except ValueError as e:
-        print("Token verification error:", str(e))
-        print("ID Token:", credentials.id_token)
-        print("Audience:", flow.client_config["client_id"])
-        print("Redirect URI:", url_for("auth.callback", _external=True))
-        abort(400, "Failed to verify token")
+    id_info = validate_id_token(credentials.id_token)
+    
+    if not id_info:
+        abort(400, "Failed to verify token(clock skew or invalid token)")
 
     # Restrict login to msuiit emails
     domain = id_info.get("hd")
@@ -186,20 +193,6 @@ def callback():
         # --- Existing user: use stored profile_pic, don't reupload ---
         profile_pic_url = user.get("profile_pic") or picture
         print(f"Existing user {email} logged in — using stored profile pic.")
-
-
-    # Check if user exists
-    cur.execute("SELECT * FROM user_profile WHERE google_sub = %s;", (google_sub,))
-    user = cur.fetchone()
-
-    if not user:
-        cur.execute("""
-            INSERT INTO user_profile (google_sub, name, email, profile_pic)
-            VALUES (%s, %s, %s, %s)
-            RETURNING id;
-        """, (google_sub, name, email, picture))
-        user = cur.fetchone()
-        conn.commit()
 
     session["user_id"] = user["id"]
     session["user_name"] = user.get("name")
@@ -263,7 +256,11 @@ def complete_profile():
         file_data = profile_pic_file.read()
         try:
             print(f"Uploading profile picture '{filename}' to Supabase...")
-            supabase.storage.from_(SUPABASE_BUCKET).upload(filename, file_data)
+            supabase.storage.from_(SUPABASE_BUCKET).upload(
+                filename, 
+                file_data,
+                file_options={"upsert":True}
+            )
             profile_pic_url = supabase.storage.from_(SUPABASE_BUCKET).get_public_url(filename)
             print(f"Uploaded profile pic URL: {profile_pic_url}")
         except Exception as e:
@@ -278,7 +275,11 @@ def complete_profile():
 
         try:
             print(f" Uploading cover photo '{unique_filename}' to Supabase...")
-            supabase.storage.from_(SUPABASE_BUCKET).upload(unique_filename, file_data)
+            supabase.storage.from_(SUPABASE_BUCKET).upload(
+                unique_filename,
+                file_data,
+                file_options={"upsert":True}
+            )
             cover_photo_url = supabase.storage.from_(SUPABASE_BUCKET).get_public_url(unique_filename)
             print(f" Uploaded cover photo URL: {cover_photo_url}")
         except Exception as e:
