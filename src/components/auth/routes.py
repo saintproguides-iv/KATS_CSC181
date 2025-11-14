@@ -96,6 +96,21 @@ def login():
     session["oauth_state"] = state
     return redirect(authorization_url)
 
+#fix that random Token verification error: Token used too early with a 30 second grace period
+def validate_id_token(auth_token):
+    try:
+        request_adapter = google.auth.transport.requests.Request()
+        idinfo = google.oauth2.id_token.verify_oauth2_token(
+            auth_token,
+            request_adapter,
+            clock_skew_in_seconds= 30
+        )
+        return idinfo
+
+    except Exception as e:
+        print("Token validation error:", e)
+        return None
+
 
 # GOOGLE CALLBACK
 @auth_bp.route("/callback")

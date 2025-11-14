@@ -2,88 +2,86 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=0.8, maximum-scale=0.8, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Complete Your Profile | KATS</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='styles/logincompletion.css') }}">
 
-  <script>
-    // Disable zoom shortcuts
-    window.addEventListener('wheel', function (e) {
-      if (e.ctrlKey) e.preventDefault();
-    }, { passive: false });
-
-    window.addEventListener('keydown', function (e) {
-      if (e.ctrlKey && (e.key === '+' || e.key === '-' || e.key === '=')) {
-        e.preventDefault();
-      }
-    });
-  </script>
 </head>
 
 <body>
-  <main class="profile-setup-container">
+  
     <h1>Complete your profile to start swapping skills with the community.</h1>
-
+    
     <form method="POST" action="{{ url_for('auth.complete_profile') }}" enctype="multipart/form-data">
-      <section class="steps">
-
-        <!-- Step 1: Profile Picture -->
-        <div class="step-box profile-step">
-          <h2>Step 1: Upload your Profile Picture</h2>
-        </div>
-        <label class="upload-box profile-picture">
-          <input type="file" name="profile_picture" accept="image/*" hidden required />
-          <div class="icon-placeholder">
-            <img src="{{ url_for('static', filename='images/uploadpic.svg') }}" alt="Upload Icon" />
-          </div>
-          <p>Choose file</p>
-        </label>
-
-        <!-- Step 2: Cover Photo -->
-        <div class="upload-box-cover">
-          <h2>Step 2: Add a Cover Photo</h2>
-        </div>
-        <label class="upload-box cover-upload">
-          <input type="file" name="cover_photo" accept="image/*" hidden required />
-          <div class="icon-placeholder">
-            <img src="{{ url_for('static', filename='images/uploadbg.svg') }}" alt="Add Cover" />
-          </div>
-          <p>Choose file</p>
-        </label>
-      </section>
-
-      <!-- Step 3: Bio + Interests -->
-      <div class="step-box interests-section">
-        <h2>Step 3: Write Your Bio</h2>
+          <!-- Step 1: Profile Picture -->
+        <div class ="top-steps">
+            <div class="step-group-1"> 
+              <div class="step-profile">
+                <h2>Step 1: Upload your Profile Picture</h2>
+              </div>
+              <label class="upload-box-profile-picture">
+                <input  id="profile_picture" type="file" name="profile_picture" accept="image/*" hidden required />
+                  <div class="pic-icon">
+                    <img class="profile_holder" src="{{ url_for('static', filename='images/uploadpic.svg') }}" alt="Upload Icon" />
+                  </div>
+                  <div class="preview-profile">
+                    <img id="profile_preview" class="preview_photo" style="display:none;">
+                  </div>
+              </label>
+            </div>  
+              <!-- Step 2: Cover Photo -->
+            <div class="step-group-2">
+            <div class="step2">
+              <h3>Step 2: Add a Cover Photo</h3>
+            </div>
+            <label class="upload-box-cover">
+              <input id="cover_photo" type="file" name="cover_photo" accept="image/*" hidden required />
+              <div class = "cover-icon">
+                <img class="cover_holder" src="{{ url_for('static', filename='images/uploadbg.svg') }}" alt="Add Cover" />
+              </div>
+              <div class= "preview-cover">
+                <img id="cover_preview" class="preview_cover" style="display:none;">
+              </div>  
+            </label>
+         </div>
       </div>
-
-      <div class="tag-list">
-        <h3>Tell us about your interests, skills, and what you're looking to swap. Make it inspiring!</h3>
-        <textarea id="bio_description" name="bio_description" rows="5"
-          placeholder="Write a few sentences about yourself..." class="bio-textarea" required></textarea>
-
-        <h4>Click here for more customized interests:</h4>
-        <div id="interest-options">
-          <label><input type="checkbox" name="interests" value="Programming"> Programming</label>
-          <label><input type="checkbox" name="interests" value="Arts"> Arts</label>
-          <label><input type="checkbox" name="interests" value="Music"> Music</label>
-          <label><input type="checkbox" name="interests" value="Fitness"> Fitness</label>
-          <label><input type="checkbox" name="interests" value="Cooking"> Cooking</label>
-          <label><input type="checkbox" name="interests" value="Photography"> Photography</label>
-          <label><input type="checkbox" name="interests" value="Public Speaking"> Public Speaking</label>
-          <label><input type="checkbox" name="interests" value="Business"> Business</label>
-          <label><input type="checkbox" name="interests" value="Languages"> Languages</label>
-          <label><input type="checkbox" name="interests" value="Instruments"> Instruments</label>
-          <label><input type="checkbox" name="interests" value="Creatives"> Creatives</label>
-          <label><input type="checkbox" name="interests" value="Tutor"> Tutor</label>
+         <!-- Step 3: Bio + Interests -->
+    <div class ="step-group-3">
+      <div class="step3">
+        <h4>Step 3: Write a You Bio</h4>
+      </div>
+      <div class="bios">
+        <div class="bio">
+          <h5>Tell us about your interests, skills, and 
+          what you're looking to swap. Make it inspiring!</h5>
+          <textarea id="bio_description" name="bio_description" rows="5"
+          class="bio-textarea" required></textarea>
         </div>
+          <h6>Click here for more customized interests:</h6>
+          <div class ="interesting">
+            <div id="interest-options">
+                <div class="interests-row">
+                  <label><input type="checkbox" name="interests" value="Programming"> Programming</label>
+                  <label><input type="checkbox" name="interests" value="Arts"> Arts</label>
+                  <label><input type="checkbox" name="interests" value="Music"> Music</label>
+                  <label><input type="checkbox" name="interests" value="Fitness"> Fitness</label>
+                  <label><input type="checkbox" name="interests" value="Cooking"> Cooking</label>
+                  <label><input type="checkbox" name="interests" value="Photography"> Photography</label>
+                </div>
+                <div class = "interest-row">
+                  <label><input type="checkbox" name="interests" value="Public Speaking"> Public Speaking</label>
+                  <label><input type="checkbox" name="interests" value="Business"> Business</label>
+                  <label><input type="checkbox" name="interests" value="Languages"> Languages</label>
+                  <label><input type="checkbox" name="interests" value="Instruments"> Instruments</label>
+                  <label><input type="checkbox" name="interests" value="Creatives"> Creatives</label>
+                  <label><input type="checkbox" name="interests" value="Tutor"> Tutor</label>
+                </div>
+            </div>
+          </div>           
+        </div>
+        <button type="submit"id="saveProfile" onclick="savebuttonValidation(event)">Save</button>
       </div>
-
-      <!-- Save Button -->
-      <div class="save-btn">
-        <button type="submit" id="saveProfile" disabled>Save</button>
-      </div>
-
+    
       <!-- Decorative paws -->
       <img src="{{ url_for('static', filename='images/paw-bottom.svg') }}" alt="" class="paw-1" />
       <img src="{{ url_for('static', filename='images/paw-top.svg') }}" alt="" class="paw-2" />
@@ -94,35 +92,71 @@
       <img src="{{ url_for('static', filename='images/paw-bottom.svg') }}" alt="" class="paw-7" />
       <img src="{{ url_for('static', filename='images/paw-top.svg') }}" alt="" class="paw-8" />
     </form>
-  </main>
+  
+<script>
+document.addEventListener('DOMContentLoaded', () => {
 
-  <script>
-    // Restrict Save Button Until Prerequisites Are Met
-    const saveBtn = document.getElementById("saveProfile");
-    const inputs = document.querySelectorAll('input, textarea');
-    const interestCheckboxes = document.querySelectorAll('input[name="interests"]');
-
-    function checkFormComplete() {
-      const profilePic = document.querySelector('input[name="profile_picture"]').value;
-      const coverPhoto = document.querySelector('input[name="cover_photo"]').value;
-      const bio = document.querySelector('textarea[name="bio_description"]').value.trim();
-      const interests = document.querySelectorAll('input[name="interests"]:checked');
-
-      const isComplete = profilePic && coverPhoto && bio && interests.length > 0;
-      saveBtn.disabled = !isComplete;
-    }
-
-    // Listen for changes in form inputs
-    inputs.forEach(input => input.addEventListener("change", checkFormComplete));
-    interestCheckboxes.forEach(cb => cb.addEventListener("change", checkFormComplete));
-
-    // Final validation before submitting
-    document.querySelector("form").addEventListener("submit", function (e) {
-      if (saveBtn.disabled) {
-        e.preventDefault();
-        alert("Please complete all steps before saving your profile.");
+  /* ===============================
+     Limit bio_description to 80 characters
+  =============================== */
+  const textarea = document.getElementById('bio_description');
+  if (textarea) {
+    const maxChars = 80;
+    textarea.addEventListener('input', () => {
+      if (textarea.value.length > maxChars) {
+        textarea.value = textarea.value.slice(0, maxChars);
       }
     });
-  </script>
+  }
+
+  /* ===============================
+     Profile Picture Preview
+  =============================== */
+  const profileInput = document.getElementById('profile_picture');
+  const profilePreview = document.getElementById('profile_preview');
+
+  if (profileInput && profilePreview) {
+    profileInput.addEventListener('change', (event) => {
+      const file = event.target.files[0];
+      if (file) {
+        profilePreview.src = URL.createObjectURL(file);
+
+        document.querySelector('.profile_holder').style.display = "none";
+        document.querySelector('.preview_photo').style.display = "block";
+      }
+    });
+  }
+
+  /* ===============================
+     Cover Photo Preview
+  =============================== */
+  const coverInput = document.getElementById('cover_photo');
+  const coverPreview = document.getElementById('cover_preview');
+
+  if (coverInput && coverPreview) {
+    coverInput.addEventListener('change', (event) => {
+      const file = event.target.files[0];
+      if (file) {
+        coverPreview.src = URL.createObjectURL(file);
+
+        document.querySelector('.cover_holder').style.display = "none";
+        document.querySelector('.preview_cover').style.display = "block";
+      }
+    });
+  }
+
+});
+
+    function savebuttonValidation(event) {
+      const form = document.querySelector("form");
+      //if form missing then
+      if(!form.checkValidity()){
+        event.preventDefault();
+        alert("Fill up the missing details!");
+      }
+    }
+</script>
+
+
 </body>
 </html>
