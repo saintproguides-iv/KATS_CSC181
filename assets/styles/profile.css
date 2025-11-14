@@ -89,7 +89,7 @@
 
 .user-details h2 {
     font-family: var(--font-sans);
-    font-size: 2.25rem;
+    /* font-size: 2.25rem; */
 }
 
 .user-rating {
