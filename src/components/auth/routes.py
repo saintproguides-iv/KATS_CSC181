@@ -290,7 +290,7 @@ def complete_profile():
         UPDATE user_profile
         SET profile_pic = %s, cover_photo = %s, interests = %s, bio_description = %s
         WHERE id = %s;
-    """, (profile_pic_url, cover_photo_url, ",".join(interests), bio_description, session["user_id"]))
+    """, (profile_pic_url, cover_photo_url, " , ".join(interests), bio_description, session["user_id"]))
     conn.commit()
 
     cur.close()

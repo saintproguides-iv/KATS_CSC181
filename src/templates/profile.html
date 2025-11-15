@@ -50,7 +50,7 @@ Profile
                         <textarea class="form-control d-none" id="bioEditInput" rows="4">{{ bio }}</textarea>
                         
                         <h6 class="mt-4 mb-2">Skills</h6>
-                        {% for skill in user.skills %}
+                        {% for skill in interests %}
                             <span class="badge bg-primary-subtle text-primary-emphasis rounded-pill p-2">{{ skill }}</span>
                         {% else %}
                             <small class="text-muted">No skills added yet.</small>
