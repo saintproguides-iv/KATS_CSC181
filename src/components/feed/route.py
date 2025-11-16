@@ -59,8 +59,6 @@ def feed_page():
     profile_pic_data = prof_pic[0] if prof_pic else None
     
     return render_template('feed.html', active_page='feed',name=name, items=items_on_page, profpic=profile_pic_data, categories = categories, total_pages = total_pages, page=page)
-
-
 @feed_bp.route("/post_skill", methods=['POST'])
 def create():
      conn = psycopg2.connect(database=os.getenv("DB_NAME"),

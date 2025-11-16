@@ -206,16 +206,6 @@ cursor: pointer;
  color: white;
 
 }
-.invisibutton2{
-border: none;
-outline: none;
-padding: -10px;
-background: none;
-cursor: pointer;
- background-color: transparent;
- color: white;
-
-}
 /* button for post on feed*/
 .buttonc {
     width: 75%;
@@ -255,55 +245,6 @@ cursor: pointer;
     margin: 0;
     padding: 0;
     box-sizing: border-box; 
-}
-
-.form-popup1 {
-    display: none; 
-    position: absolute; 
-    top: 50%;
-    left: 50%;
-    transform: translate(-10%, -10%);
-    width: 628px;
-    height: 455px;
-    border-radius: 50px;
-    border: 4px solid #000;
-    background: #E0DCD1;
-    z-index: 2;
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box; 
-}
-.wo{
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 15px;
-  padding-top:12px;
-  padding-left:12px;
-  margin-bottom:5px;
-}
-.interests{
-  
- background-color: #6B342A;
-  color: #F3EBDF;
-  border-radius: 20px;
-  padding: 12px 52px;
-  font-size: 12px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  white-space: nowrap;
-  display: flex;
-  justify-content: center;
-  align-items: justify;
-  width: 11%;
-}
-.interests input[type="checkbox"] {
-  display: none;
-}
-.interests:hover,
-.interests:has(input:checked) {
-  background-color: #9B4F3B;
-  transform: none
 }
 /* post form container*/
 .divc {
