@@ -27,7 +27,7 @@ def profile_page():
     cur.execute('''select interests from user_profile WHERE id = %s''', ([session["user_id"]]))
     t = cur.fetchone()[0]
     interests = t.split(', ')
-    query = '''select feed_block.*, categories.categories from feed_block left join categories ON feed_block.post_categ_id = categories.id  WHERE poster_id = %s''' 
+    query = '''select feed_block.*, categories.categories from feed_block left join categories ON feed_block.post_categ_id = categories.id  WHERE poster_id = %s ORDER BY feed_block.post_id DESC''' 
     cur.execute(query, ([session["user_id"]]))
     data = cur.fetchall()
     cur.execute('''select * from categories''', 
@@ -43,7 +43,7 @@ def profile_page():
 
     mock_review_posts = [
         {
-            'author': {'name': 'Allan Greg', 'profile_pic_filename': 'images/Profile_mock2.png'},
+            'author': {'name': 'Allan Greg'},
             'date': 'Sept. 27, 2025',
             'status': 'Completed',
             'offer': 'I can teach you basic Programming',
@@ -66,6 +66,8 @@ def create():
      cur = conn.cursor()
      cur.execute('''select profile_pic from user_profile WHERE id = %s''', ([session["user_id"]]))
      prof_pic = cur.fetchone()
+     cur.execute('''select name from user_profile WHERE id = %s''', ([session["user_id"]]))
+     name = cur.fetchone()[0]
      msg2 = ''
      category = request.form['categories']
      offer = request.form['offer']
@@ -76,7 +78,7 @@ def create():
             query = '''INSERT INTO feed_block (post_pic, poster_id, post_name, post_rating, post_categ_id, post_offer, post_swap) VALUES (%s, %s, %s,%s, %s,%s, %s)'''
             cur.execute(query
             ,
-            (prof_pic,session["user_id"], session["user_name"],3,category, offer, swap))
+            (prof_pic,session["user_id"],name,3,category, offer, swap))
      conn.commit()
      conn.close()
      print("Insert successful!")

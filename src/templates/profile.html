@@ -126,7 +126,7 @@ Profile
                         <div class="form-popup" id="myForm" >  
                          <form  class="form-container" action="post_skill" method="post" >
                          <img class = "circo2" src= "{{prof_pic}}" style="width:84px;height:84px;"></img>
-                         <h6 class = "tres">{{session["user_name"]}}</h6>
+                         <h6 class = "tres">{{ name }}</h6>
                            <h1 class = "dos">Create a Post</h1>
                                <select name="categories" id="categories" class="quatro">
 
@@ -155,7 +155,7 @@ Profile
                         {% for post in review_posts %}
                         <div class="custom-post-card mt-3">
                             <div class="custom-post-header">
-                                <img src="{{ url_for('static', filename=post.author.profile_pic_filename) }}" 
+                                <img src="{{prof_pic}}" 
                                     alt="Profile Thumbnail" class="profile-thumbnail rounded-circle me-2">
                                 <div>
                                     <h6 class="mb-0">{{ post.author.name | default('[Author Name]') }}</h6>

@@ -356,7 +356,7 @@ color: #FFF;
 font-family: Montserrat;
 font-size: 20px;
 font-style: normal;
-font-weight: 700;
+/*font-weight: 700;*/
 line-height: normal;
 }
 .pagination {
@@ -384,7 +384,7 @@ color: #FFF;
 font-family: Montserrat;
 font-size: 20px;
 font-style: normal;
-font-weight: 700;
+/*font-weight: 700;*/
 line-height: normal;
 }
 /* Dropdown buttons */
@@ -404,7 +404,7 @@ color: #FFF;
 font-family: Montserrat;
 font-size: 20px;
 font-style: normal;
-font-weight: 700;
+/*font-weight: 700;*/
 line-height: normal;
 }
 /* Dropdown buttons position div*/
