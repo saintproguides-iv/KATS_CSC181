@@ -36,13 +36,9 @@ def profile_page():
     conn.commit()
     conn.close()
     mock_user_data = {
-        'name': 'Kristelle Ybanez',
         'rating': '5',
-        'bio': "Hi everyone! I'm a Programmer and willing to work with you.",
-        'skills': ['Programming', 'Design'],
-        
-        'profile_pic_filename': 'images/Profile_mock.jpg',
-        'cover_photo_filename': 'images/CoverPhoto_mock.jpg'
+      
+    
     }
 
     mock_review_posts = [
