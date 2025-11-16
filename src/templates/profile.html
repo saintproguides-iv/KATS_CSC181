@@ -50,7 +50,7 @@ Profile
                         <textarea class="form-control d-none" id="bioEditInput" rows="4">{{ bio }}</textarea>
                         
                         <h6 class="mt-4 mb-2">Skills</h6>
-                        {% for skill in user.skills %}
+                        {% for skill in interests %}
                             <span class="badge bg-primary-subtle text-primary-emphasis rounded-pill p-2">{{ skill }}</span>
                         {% else %}
                             <small class="text-muted">No skills added yet.</small>
@@ -104,9 +104,9 @@ Profile
     
                                      <div class="div3">
                                        <div class = "cc" >{{ row[10] }} </div>
-                                          <div class="div4">Offer: {{ row[8] }} </div>
+                                          <div class="div4"><b>Offer:</b> {{ row[8] }} </div>
                                      <div ></div>
-                                      <div class="div8">Swap: {{ row[9] }} </div>
+                                      <div class="div8"><b>Swap:</b> {{ row[9] }} </div>
                                      </div>
                                        <div>
                                         <div class = "div5"><button type="button"  class = "div5" >Message</button>
@@ -125,18 +125,18 @@ Profile
                         {% endfor %}
                         <div class="form-popup" id="myForm" >  
                          <form  class="form-container" action="post_skill" method="post" >
-                         <img class = "circo2" src= {{profpic}} style="width:84px;height:84px;"></img>
-                         <h6 class = "tres">{{session["user_name"]}}</h6>
+                         <img class = "circo2" src= "{{prof_pic}}" style="width:84px;height:84px;"></img>
+                         <h6 class = "tres">{{ name }}</h6>
                            <h1 class = "dos">Create a Post</h1>
-                               <select name="Categories" id="Categories" class="quatro">
+                               <select name="categories" id="categories" class="quatro">
 
                                 {% for row in categories%}
                                <option value={{row[1]}}>{{row[0]}}</option>
                              {% endfor %}
                              </select>
-                               <input class = "uno" type="text" placeholder="Offer: " name="Offer" required>
+                               <input class = "uno" type="text" placeholder="Offer: " name="offer" required>
 
-                                        <input class = "uno" type="text" placeholder="Swap for: " name="Swap" required>
+                                        <input class = "uno" type="text" placeholder="Swap for: " name="swap" required>
                                  <div class = "mrgn">
                                     <button type="submit"  class= "buton">Post</button>
                                 </div><div class = "mrgn2">
@@ -155,7 +155,7 @@ Profile
                         {% for post in review_posts %}
                         <div class="custom-post-card mt-3">
                             <div class="custom-post-header">
-                                <img src="{{ url_for('static', filename=post.author.profile_pic_filename) }}" 
+                                <img src="{{prof_pic}}" 
                                     alt="Profile Thumbnail" class="profile-thumbnail rounded-circle me-2">
                                 <div>
                                     <h6 class="mb-0">{{ post.author.name | default('[Author Name]') }}</h6>

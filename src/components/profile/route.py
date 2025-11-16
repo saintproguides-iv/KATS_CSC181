@@ -24,7 +24,10 @@ def profile_page():
     cover_pic = cur.fetchone()[0]
     cur.execute('''select name from user_profile WHERE id = %s''', ([session["user_id"]]))
     name = cur.fetchone()[0]
-    query = '''select feed_block.*, categories.categories from feed_block left join categories ON feed_block.post_categ_id = categories.id  WHERE poster_id = %s''' 
+    cur.execute('''select interests from user_profile WHERE id = %s''', ([session["user_id"]]))
+    t = cur.fetchone()[0]
+    interests = t.split(', ')
+    query = '''select feed_block.*, categories.categories from feed_block left join categories ON feed_block.post_categ_id = categories.id  WHERE poster_id = %s ORDER BY feed_block.post_id DESC''' 
     cur.execute(query, ([session["user_id"]]))
     data = cur.fetchall()
     cur.execute('''select * from categories''', 
@@ -33,18 +36,14 @@ def profile_page():
     conn.commit()
     conn.close()
     mock_user_data = {
-        'name': 'Kristelle Ybanez',
         'rating': '5',
-        'bio': "Hi everyone! I'm a Programmer and willing to work with you.",
-        'skills': ['Programming', 'Design'],
-        
-        'profile_pic_filename': 'images/Profile_mock.jpg',
-        'cover_photo_filename': 'images/CoverPhoto_mock.jpg'
+      
+    
     }
 
     mock_review_posts = [
         {
-            'author': {'name': 'Allan Greg', 'profile_pic_filename': 'images/Profile_mock2.png'},
+            'author': {'name': 'Allan Greg'},
             'date': 'Sept. 27, 2025',
             'status': 'Completed',
             'offer': 'I can teach you basic Programming',
@@ -55,7 +54,7 @@ def profile_page():
             ] 
         }
     ]
-    return render_template('profile.html', active_page='profile',bio=bio,name=name, user=mock_user_data, review_posts=mock_review_posts,categories=categories, prof_pic=prof_pic, cover_pic=cover_pic, data=data)
+    return render_template('profile.html', active_page='profile',bio=bio,name=name, user=mock_user_data, review_posts=mock_review_posts,categories=categories, prof_pic=prof_pic, cover_pic=cover_pic, data=data, interests=interests)
 @profile_bp.route("/post_skill", methods=['POST'])
 def create():
      conn = psycopg2.connect(database=os.getenv("DB_NAME"),
@@ -67,6 +66,8 @@ def create():
      cur = conn.cursor()
      cur.execute('''select profile_pic from user_profile WHERE id = %s''', ([session["user_id"]]))
      prof_pic = cur.fetchone()
+     cur.execute('''select name from user_profile WHERE id = %s''', ([session["user_id"]]))
+     name = cur.fetchone()[0]
      msg2 = ''
      category = request.form['categories']
      offer = request.form['offer']
@@ -77,7 +78,7 @@ def create():
             query = '''INSERT INTO feed_block (post_pic, poster_id, post_name, post_rating, post_categ_id, post_offer, post_swap) VALUES (%s, %s, %s,%s, %s,%s, %s)'''
             cur.execute(query
             ,
-            (prof_pic,session["user_id"], session["user_name"],3,category, offer, swap))
+            (prof_pic,session["user_id"],name,3,category, offer, swap))
      conn.commit()
      conn.close()
      print("Insert successful!")
