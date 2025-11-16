@@ -313,7 +313,7 @@ def complete_profile():
             UPDATE user_profile
             SET profile_pic = %s, cover_photo = %s, interests = %s, bio_description = %s
             WHERE id = %s;
-        """, (profile_pic_url, cover_photo_url, ",".join(interests) if interests else None, bio_description, session["user_id"]))
+        """, (profile_pic_url, cover_photo_url, ", ".join(interests) if interests else None, bio_description, session["user_id"]))
         
         if cur.rowcount == 0:
             flash("Failed to update profile. User not found.")

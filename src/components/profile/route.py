@@ -24,6 +24,9 @@ def profile_page():
     cover_pic = cur.fetchone()[0]
     cur.execute('''select name from user_profile WHERE id = %s''', ([session["user_id"]]))
     name = cur.fetchone()[0]
+    cur.execute('''select interests from user_profile WHERE id = %s''', ([session["user_id"]]))
+    t = cur.fetchone()[0]
+    interests = t.split(', ')
     query = '''select feed_block.*, categories.categories from feed_block left join categories ON feed_block.post_categ_id = categories.id  WHERE poster_id = %s''' 
     cur.execute(query, ([session["user_id"]]))
     data = cur.fetchall()
@@ -55,7 +58,7 @@ def profile_page():
             ] 
         }
     ]
-    return render_template('profile.html', active_page='profile',bio=bio,name=name, user=mock_user_data, review_posts=mock_review_posts,categories=categories, prof_pic=prof_pic, cover_pic=cover_pic, data=data)
+    return render_template('profile.html', active_page='profile',bio=bio,name=name, user=mock_user_data, review_posts=mock_review_posts,categories=categories, prof_pic=prof_pic, cover_pic=cover_pic, data=data, interests=interests)
 @profile_bp.route("/post_skill", methods=['POST'])
 def create():
      conn = psycopg2.connect(database=os.getenv("DB_NAME"),
