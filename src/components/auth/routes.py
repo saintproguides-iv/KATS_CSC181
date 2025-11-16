@@ -137,7 +137,7 @@ def callback():
         abort(400, "Failed to fetch token")
 
     credentials = flow.credentials
-    token_request = token_request = google.auth.transport.requests.Request()
+    token_request = google.auth.transport.requests.Request()
 
     try:
         id_info = google.oauth2.id_token.verify_oauth2_token(
@@ -169,45 +169,9 @@ def callback():
     cur.execute("SELECT * FROM user_profile WHERE google_sub = %s;", (google_sub,))
     user = cur.fetchone()
 
-    # If new user, insert and upload Google profile pic ---
+    # If new user, insert with Google profile pic URL
     if not user:
-        profile_pic_url = picture  # fallback default
-
-        # Try to upload Google profile pic to Supabase
-        if picture:
-            try:
-                filename = f"profile_{google_sub}.png"
-                file_data = requests.get(picture).content
-                supabase.storage.from_(SUPABASE_BUCKET).upload(
-                    filename,
-                    file_data,
-                    file_options={"upsert": True, "content-type": "image/png"}
-                )
-                profile_pic_url = supabase.storage.from_(SUPABASE_BUCKET).get_public_url(filename)
-                print(f"Google profile uploaded for new user {email}")
-            except Exception as e:
-                print(f"Error uploading Google profile picture: {e}")
-
         # Insert user record
-        cur.execute("""
-            INSERT INTO user_profile (google_sub, name, email, profile_pic)
-            VALUES (%s, %s, %s, %s)
-            RETURNING id;
-        """, (google_sub, name, email, profile_pic_url))
-        user = cur.fetchone()
-        conn.commit()
-
-    else:
-        # --- Existing user: use stored profile_pic, don't reupload ---
-        profile_pic_url = user.get("profile_pic") or picture
-        print(f"Existing user {email} logged in — using stored profile pic.")
-
-
-    # Check if user exists
-    cur.execute("SELECT * FROM user_profile WHERE google_sub = %s;", (google_sub,))
-    user = cur.fetchone()
-
-    if not user:
         cur.execute("""
             INSERT INTO user_profile (google_sub, name, email, profile_pic)
             VALUES (%s, %s, %s, %s)
@@ -215,6 +179,11 @@ def callback():
         """, (google_sub, name, email, picture))
         user = cur.fetchone()
         conn.commit()
+
+    else:
+        # --- Existing user: use stored profile_pic, don't reupload ---
+        profile_pic_url = user.get("profile_pic") or picture
+        print(f"Existing user {email} logged in — using stored profile pic.")
 
     session["user_id"] = user["id"]
     session["user_name"] = user.get("name")
@@ -224,14 +193,11 @@ def callback():
     session["interests"] = user.get("interests")
     session["bio_description"] = user.get("bio_description")
 
-
-    # Check profile completion
-    cur.execute("SELECT * FROM user_profile WHERE id = %s;", (user["id"],))
-    user = cur.fetchone()
+    # Check profile completion (using existing user data, no need to query again)
+    session["profile_complete"] = bool(user.get("interests") and user.get("cover_photo") and user.get("profile_pic") and user.get("bio_description"))
+    
     cur.close()
     conn.close()
-
-    session["profile_complete"] = bool(user["interests"] and user["cover_photo"] and user["profile_pic"] and user["bio_description"])
 
     if session["profile_complete"]:
         return redirect(url_for("dashboard.dashboard_page"))
@@ -275,38 +241,95 @@ def complete_profile():
     # Upload Profile Picture to Supabase
     if profile_pic_file and profile_pic_file.filename:
         filename = secure_filename(profile_pic_file.filename)
+        # Get file extension and validate it's an image
+        file_ext = os.path.splitext(filename)[1].lower() or '.png'
+        ext_without_dot = file_ext[1:] if file_ext.startswith('.') else file_ext
+        # Normalize jpeg to jpg for content-type
+        if ext_without_dot == 'jpeg':
+            ext_without_dot = 'jpg'
+        
+        # Validate file type - only allow image files
+        allowed_extensions = ['jpg', 'jpeg', 'png']
+        if ext_without_dot not in allowed_extensions:
+            flash("Invalid file type. Only image files (JPG, JPEG, PNG) are allowed.")
+            cur.close()
+            conn.close()
+            return redirect(url_for("auth.complete_profile"))
+        
+        content_type = f"image/{ext_without_dot}"
+        unique_filename = f"profile_{session['user_id']}_{filename}"
         file_data = profile_pic_file.read()
         try:
-            print(f"Uploading profile picture '{filename}' to Supabase...")
-            supabase.storage.from_(SUPABASE_BUCKET).upload(filename, file_data)
-            profile_pic_url = supabase.storage.from_(SUPABASE_BUCKET).get_public_url(filename)
+            print(f"Uploading profile picture '{unique_filename}' to Supabase...")
+            supabase.storage.from_(SUPABASE_BUCKET).upload(
+                unique_filename,
+                file_data,
+                file_options={"content-type": content_type, "upsert": "true"}
+            )
+            profile_pic_url = supabase.storage.from_(SUPABASE_BUCKET).get_public_url(unique_filename)
             print(f"Uploaded profile pic URL: {profile_pic_url}")
         except Exception as e:
             print(f"Error uploading profile picture: {e}")
             flash("Failed to upload profile picture.")
     
-# Upload Cover Photo to Supabase
+    # Upload Cover Photo to Supabase
     if cover_photo_file and cover_photo_file.filename:
         filename = secure_filename(cover_photo_file.filename)
+        # Get file extension and validate it's an image
+        file_ext = os.path.splitext(filename)[1].lower() or '.png'
+        ext_without_dot = file_ext[1:] if file_ext.startswith('.') else file_ext
+        # Normalize jpeg to jpg for content-type
+        if ext_without_dot == 'jpeg':
+            ext_without_dot = 'jpg'
+        
+        # Validate file type - only allow image files
+        allowed_extensions = ['jpg', 'jpeg', 'png']
+        if ext_without_dot not in allowed_extensions:
+            flash("Invalid file type. Only image files (JPG, JPEG, PNG) are allowed.")
+            cur.close()
+            conn.close()
+            return redirect(url_for("auth.complete_profile"))
+        
+        content_type = f"image/{ext_without_dot}"
         unique_filename = f"cover_{session['user_id']}_{filename}"
         file_data = cover_photo_file.read()
 
         try:
-            print(f" Uploading cover photo '{unique_filename}' to Supabase...")
-            supabase.storage.from_(SUPABASE_BUCKET).upload(unique_filename, file_data)
+            print(f"Uploading cover photo '{unique_filename}' to Supabase...")
+            supabase.storage.from_(SUPABASE_BUCKET).upload(
+                unique_filename,
+                file_data,
+                file_options={"content-type": content_type, "upsert": "true"}
+            )
             cover_photo_url = supabase.storage.from_(SUPABASE_BUCKET).get_public_url(unique_filename)
-            print(f" Uploaded cover photo URL: {cover_photo_url}")
+            print(f"Uploaded cover photo URL: {cover_photo_url}")
         except Exception as e:
             print(f"Error uploading cover photo: {e}")
             flash("Failed to upload cover photo.")
 
     # Update user profile
-    cur.execute("""
-        UPDATE user_profile
-        SET profile_pic = %s, cover_photo = %s, interests = %s, bio_description = %s
-        WHERE id = %s;
-    """, (profile_pic_url, cover_photo_url, ",".join(interests), bio_description, session["user_id"]))
-    conn.commit()
+    try:
+        cur.execute("""
+            UPDATE user_profile
+            SET profile_pic = %s, cover_photo = %s, interests = %s, bio_description = %s
+            WHERE id = %s;
+        """, (profile_pic_url, cover_photo_url, ",".join(interests) if interests else None, bio_description, session["user_id"]))
+        
+        if cur.rowcount == 0:
+            flash("Failed to update profile. User not found.")
+            cur.close()
+            conn.close()
+            return redirect(url_for("auth.complete_profile"))
+        
+        conn.commit()
+        print(f"Successfully updated profile for user {session['user_id']}")
+    except Exception as e:
+        conn.rollback()
+        print(f"Error updating user profile: {e}")
+        flash("Failed to update profile. Please try again.")
+        cur.close()
+        conn.close()
+        return redirect(url_for("auth.complete_profile"))
 
     cur.close()
     conn.close()
