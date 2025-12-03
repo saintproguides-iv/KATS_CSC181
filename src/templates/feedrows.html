@@ -26,16 +26,21 @@
         <div ></div>
         <div class="div8"><b>Swap for:</b> {{ row [9] }}</div>
     </div>
-   <div>
-    <div class = "div5"><button type="button"  class = "div5" >Message</button>
-</div>
-<div ><button type="button" class = "div6">
-    Get</button>
-</div></div>
-    
-</div>
 
+    <div>
+        <div class = "div5">
+            <button type="button"  class = "div5" >Message</button>
+        </div>
 
+        <div >
+            <form method="POST" action="{{ url_for('myswap.send_swap_request') }}">
+                <input type="hidden" name="post_id" value="{{ row[1] }}"> 
+                <input type="hidden" name="offerer_id" value="{{ row[2] }}"> 
+                <button type="submit" class="div6">Get</button>
+            </form>
+        </div>
+    </div>   
+</div>
 
   {% endfor %}
 </div>
