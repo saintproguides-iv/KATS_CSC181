@@ -9,7 +9,7 @@
    
 <div>
   
-  <div><img class = "circol" src= {{ row[0] }} style="width:64px;height:64px;"></div>
+  <div><a class="invisibutton2" href="{{url_for('profile.profile_page', wow=row[2] )}}"><img class = "circol" src= {{ row[0] }} style="width:64px;height:64px;"></a></div>
   <div class="divy"> {{row[3]}}</div>
   <div class="divy2"> {{row[5]}}</div>
   <div class="divy4">Rate: {{row[4]}}/5</div>
