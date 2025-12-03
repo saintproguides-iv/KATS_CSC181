@@ -1,0 +1,229 @@
+/* ----------------------------*/
+/* --- Swap List UI Styles --- */
+/* ----------------------------*/
+
+/* Tabs/Navigation */
+.swap-tabs {
+    display: flex;
+    gap: 25px; 
+    margin-bottom: 25px;
+    flex-wrap: wrap; 
+    font-weight: 500;
+}
+
+.swap-tabs .tab-link {
+    text-decoration: none;
+    color: #444;
+    position: relative;
+    padding-bottom: 3px; 
+    transition: color 0.3s ease, transform 0.1s ease-out;
+}
+
+/* --------------------------------------*/
+/* --- Active/Hover/Animation States --- */
+/* --------------------------------------*/
+.swap-tabs .tab-link:hover {
+    font-weight: 500;
+    color: #000;
+    transform: translateY(-1px);
+}
+
+.swap-tabs .tab-link.active {
+    font-weight: 700;
+    color: #A30000;
+}
+
+.swap-tabs .tab-link::after {
+    content: '';
+    position: absolute;
+    width: 0%;
+    height: 2px;
+    background: #A30000;
+    bottom: 0;
+    left: 0;
+    transition: width 0.3s ease-out;
+}
+
+.swap-tabs .tab-link.active::after {
+    width: 100%;
+}
+
+/* ----------------------------------------*/
+/* Header Text (User, Transaction, Status) */
+/* ----------------------------------------*/
+.list-header-text {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #A30000;
+}
+
+
+/* Card Styling - General */
+.swap-user-card,
+.swap-transaction-card,
+.swap-status-card {
+    border-radius: 8px;
+    padding: 10px 15px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+/* User Card */
+.swap-user-card {
+    background-color: #f7f7f7;
+    border: 1px solid #ccc;
+    font-weight: 600;
+}
+
+/* Transaction Card */
+.swap-transaction-card {
+    background-color: #EFE9E0;
+    border: 1px solid #d3c4ad;
+}
+
+.swap-transaction-card strong {
+    font-weight: 600;
+}
+
+/* ------------------*/
+/* ---Status Card ---*/
+/* ------------------*/
+.swap-status-card {
+    color: #fff;
+    font-weight: 700;
+    text-align: center;
+    border: none;
+}
+
+.status-active {
+    background-color: #556B2F;
+}
+
+.status-completed {
+    background-color: #BF7F20;
+}
+
+.status-cancelled {
+    background-color: #A30000;
+}
+
+.action-accept {
+    background-color: #556B2F;
+}
+.action-decline {
+    background-color: #A30000;
+}
+.action-cancel {
+    background-color: #999;
+}
+.status-pending_request {
+    background-color: #4682B4;
+}
+
+/* ------------------------------*/
+/* --- Action Button Styling --- */
+/* ------------------------------*/
+
+.action-accept {
+    background-color: #556B2F;
+    border: 1px solid #4a5a29;
+    color: white;
+}
+
+.action-accept:hover,
+.action-accept:focus {
+    background-color: #4A5A29;
+    color: white;
+    box-shadow: none;
+}
+
+.action-decline {
+    background-color: #A30000;
+    border: 1px solid #8e0000;
+    color: white;
+}
+
+.action-decline:hover,
+.action-decline:focus {
+    background-color: #8E0000;
+    color: white;
+    box-shadow: none;
+}
+
+.action-complete {
+    background-color: #BF7F20;
+    border: 1px solid #a36b1d;
+    color: white;
+}
+
+.action-complete:hover,
+.action-complete:focus {
+    background-color: #A36B1D;
+    color: white;
+    box-shadow: none;
+}
+
+.action-cancel {
+    background-color: #999;
+    border: 1px solid #777;
+    color: white;
+}
+
+.action-cancel:hover,
+.action-cancel:focus {
+    background-color: #777;
+    color: white;
+    box-shadow: none;
+}
+
+/* Dropdown Cancel Button */
+.dropdown-menu .dropdown-item-cancel {
+    color: #A30000;
+    font-weight: 600;
+    background-color: transparent;
+}
+.dropdown-menu .dropdown-item-cancel:hover,
+.dropdown-menu .dropdown-item-cancel:focus {
+    background-color: #F3EBE4;
+    color: #8E0000;
+}
+
+/* Sspacing for the main content area */
+.main-content {
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+}
+
+.myswap-top-padding {
+    margin-top: 100px; 
+}
+
+
+
+/* -----STILL IN PROGRESS-------------*/ 
+/* Mobile Adjustments*/
+/* ------------------*/
+/* @media (max-width: 767.98px) {
+    .list-header-text {
+        font-size: 0.9rem;
+    }
+    
+    .swap-tabs {
+        gap: 10px;
+        font-size: 0.9rem;
+    }
+
+    /* Stack cards vertically on very small screens if necessary, 
+       but keeping them side-by-side with smaller padding is often better for this grid: */
+    /* .swap-item {
+        flex-direction: column;
+    } 
+    .swap-item > div {
+        width: 100% !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+} */
