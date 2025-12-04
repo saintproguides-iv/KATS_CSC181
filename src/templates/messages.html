@@ -231,8 +231,12 @@ Messages
 {% block extra_js %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
 <script>
+// Get current user ID from Flask template
+const CURRENT_USER_ID = {{ current_user.id|tojson|safe }};
+
 class MessagingApp {
     constructor() {
+        // Connect to SocketIO with the correct URL
         this.socket = io();
         this.currentConversation = null;
         this.currentOtherUser = null;
@@ -261,6 +265,15 @@ class MessagingApp {
         this.socket.on('messages_read', (data) => {
             this.handleMessagesRead(data);
         });
+
+        this.socket.on('joined_conversation', (data) => {
+            console.log('Joined conversation:', data.conversation_id);
+        });
+
+        this.socket.on('error', (data) => {
+            console.error('Socket error:', data.message);
+            alert('Error: ' + data.message);
+        });
     }
 
     setupEventListeners() {
@@ -280,15 +293,30 @@ class MessagingApp {
         document.getElementById('conversationSearch').addEventListener('input', (e) => {
             this.filterConversations(e.target.value);
         });
+
+        // Handle click on existing dummy conversations
+        document.querySelectorAll('.conversation-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                const userId = e.currentTarget.getAttribute('data-user-id');
+                this.selectConversation({
+                    id: parseInt(userId),
+                    username: e.currentTarget.querySelector('.conversation-username').textContent
+                });
+            });
+        });
     }
 
     async loadConversations() {
         try {
             const response = await fetch('/messages/api/conversations');
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
             const conversations = await response.json();
             this.renderConversations(conversations);
         } catch (error) {
             console.error('Error loading conversations:', error);
+            // Keep the dummy conversations if API fails
         }
     }
 
@@ -296,52 +324,51 @@ class MessagingApp {
         const container = document.getElementById('conversationsList');
         const template = document.getElementById('conversationTemplate');
         
-        container.innerHTML = '';
+        // Clear only if we have real data
+        if (conversations && conversations.length > 0) {
+            container.innerHTML = '';
 
-        if (conversations.length === 0) {
-            container.innerHTML = `
-                <div class="text-center p-3 text-muted">
-                    <i class="fas fa-comments fa-2x mb-2"></i>
-                    <p>No conversations yet</p>
-                </div>
-            `;
-            return;
-        }
+            conversations.forEach(conv => {
+                const clone = template.content.cloneNode(true);
+                const item = clone.querySelector('.conversation-item');
+                const username = clone.querySelector('.conversation-username');
+                const preview = clone.querySelector('.conversation-preview');
+                const time = clone.querySelector('.conversation-time');
+                const unreadCount = clone.querySelector('.unread-count');
+                const profileImg = clone.querySelector('img');
 
-        conversations.forEach(conv => {
-            const clone = template.content.cloneNode(true);
-            const item = clone.querySelector('.conversation-item');
-            const username = clone.querySelector('.conversation-username');
-            const preview = clone.querySelector('.conversation-preview');
-            const time = clone.querySelector('.conversation-time');
-            const unreadCount = clone.querySelector('.unread-count');
-            const profileImg = clone.querySelector('img');
+                item.setAttribute('data-user-id', conv.other_user.id);
+                username.textContent = conv.other_user.username || conv.other_user.name;
+                preview.textContent = conv.last_message.text || 'Start a conversation';
+                
+                // Format time
+                if (conv.last_message.created_at) {
+                    const messageTime = new Date(conv.last_message.created_at);
+                    time.textContent = this.formatTime(messageTime);
+                } else {
+                    time.textContent = '';
+                }
+                
+                // Set profile picture
+                if (conv.other_user.profile_picture) {
+                    profileImg.src = conv.other_user.profile_picture;
+                } else {
+                    profileImg.src = '/assets/images/default-avatar.png';
+                }
+                
+                // Show unread count
+                if (conv.unread_count > 0) {
+                    unreadCount.textContent = conv.unread_count;
+                    unreadCount.classList.remove('d-none');
+                }
 
-            item.setAttribute('data-user-id', conv.other_user.id);
-            username.textContent = conv.other_user.username;
-            preview.textContent = conv.last_message.text;
-            
-            // Format time
-            const messageTime = new Date(conv.last_message.created_at);
-            time.textContent = this.formatTime(messageTime);
-            
-            // Set profile picture
-            if (conv.other_user.profile_picture) {
-                profileImg.src = conv.other_user.profile_picture;
-            }
-            
-            // Show unread count
-            if (conv.unread_count > 0) {
-                unreadCount.textContent = conv.unread_count;
-                unreadCount.classList.remove('d-none');
-            }
+                item.addEventListener('click', () => {
+                    this.selectConversation(conv.other_user);
+                });
 
-            item.addEventListener('click', () => {
-                this.selectConversation(conv.other_user);
+                container.appendChild(clone);
             });
-
-            container.appendChild(clone);
-        });
+        }
     }
 
     async selectConversation(otherUser) {
@@ -352,14 +379,17 @@ class MessagingApp {
             item.classList.remove('active');
         });
         
-        document.querySelector(`[data-user-id="${otherUser.id}"]`).classList.add('active');
+        const selectedItem = document.querySelector(`[data-user-id="${otherUser.id}"]`);
+        if (selectedItem) {
+            selectedItem.classList.add('active');
+        }
         
         // Show conversation area
         document.getElementById('noConversationSelected').classList.add('d-none');
         document.getElementById('activeConversation').classList.remove('d-none');
         
         // Update header
-        document.getElementById('activeChatUserName').textContent = otherUser.username;
+        document.getElementById('activeChatUserName').textContent = otherUser.username || otherUser.name;
         
         // Load messages
         await this.loadMessages(otherUser.id);
@@ -368,9 +398,6 @@ class MessagingApp {
         this.socket.emit('join_conversation', {
             other_user_id: otherUser.id
         });
-        
-        // Mark messages as read
-        this.markMessagesAsRead();
     }
 
     async loadMessages(otherUserId) {
@@ -379,6 +406,9 @@ class MessagingApp {
 
         try {
             const response = await fetch(`/messages/api/messages/${otherUserId}`);
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
             const messages = await response.json();
             this.renderMessages(messages);
         } catch (error) {
@@ -393,6 +423,11 @@ class MessagingApp {
         
         container.innerHTML = '';
 
+        if (messages.length === 0) {
+            container.innerHTML = '<div class="text-center text-muted p-3">No messages yet. Start the conversation!</div>';
+            return;
+        }
+
         messages.forEach(message => {
             const clone = template.content.cloneNode(true);
             const messageEl = clone.querySelector('.message');
@@ -405,7 +440,8 @@ class MessagingApp {
             const time = new Date(message.created_at);
             messageTime.textContent = this.formatTime(time);
 
-            if (message.is_own_message) {
+            // Use the is_own_message field from API or compare IDs
+            if (message.is_own_message || message.sender_id === CURRENT_USER_ID) {
                 messageEl.classList.add('own-message');
             } else {
                 messageEl.classList.add('other-message');
@@ -422,8 +458,15 @@ class MessagingApp {
         const input = document.getElementById('messageInput');
         const message = input.value.trim();
 
-        if (!message || !this.currentOtherUser) return;
+        if (!message || !this.currentOtherUser) {
+            alert('Please select a conversation and type a message');
+            return;
+        }
 
+        // Add message immediately to UI (optimistic update)
+        this.addOptimisticMessage(message);
+        
+        // Send via SocketIO
         this.socket.emit('send_message', {
             receiver_id: this.currentOtherUser.id,
             message: message
@@ -432,10 +475,35 @@ class MessagingApp {
         input.value = '';
     }
 
+    addOptimisticMessage(messageText) {
+        const container = document.getElementById('messagesContainer');
+        const template = document.getElementById('messageTemplate');
+        const clone = template.content.cloneNode(true);
+        const messageEl = clone.querySelector('.message');
+        const messageTextEl = clone.querySelector('.message-text');
+        const messageTime = clone.querySelector('.message-time');
+
+        // Create a temporary ID
+        messageEl.setAttribute('data-message-id', 'temp_' + Date.now());
+        messageTextEl.textContent = messageText;
+        messageTime.textContent = 'Sending...';
+        
+        messageEl.classList.add('own-message');
+        
+        container.appendChild(clone);
+        container.scrollTop = container.scrollHeight;
+    }
+
     handleNewMessage(data) {
-        // If this message belongs to current conversation, add it
+        // Check if this message belongs to current conversation
         if (this.currentOtherUser && 
-            (data.sender_id === this.currentOtherUser.id || data.receiver_id === this.currentOtherUser.id)) {
+            (parseInt(data.sender_id) === this.currentOtherUser.id || 
+             parseInt(data.receiver_id) === this.currentOtherUser.id)) {
+            
+            // Remove any optimistic messages with the same text
+            this.removeOptimisticMessage(data.message_text);
+            
+            // Add the real message
             this.addMessageToView(data);
         }
         
@@ -445,12 +513,22 @@ class MessagingApp {
 
     handleNewMessageNotification(data) {
         // Show notification if not in current conversation
-        if (!this.currentOtherUser || data.sender_id !== this.currentOtherUser.id) {
+        if (!this.currentOtherUser || parseInt(data.sender_id) !== this.currentOtherUser.id) {
             this.showNotification(data);
         }
         
         // Update conversations list
         this.loadConversations();
+    }
+
+    removeOptimisticMessage(messageText) {
+        const messages = document.querySelectorAll('.message');
+        messages.forEach(msg => {
+            const textEl = msg.querySelector('.message-text');
+            if (textEl && textEl.textContent === messageText) {
+                msg.remove();
+            }
+        });
     }
 
     addMessageToView(messageData) {
@@ -468,7 +546,7 @@ class MessagingApp {
         messageTime.textContent = this.formatTime(time);
 
         // Determine if it's our own message
-        const isOwnMessage = messageData.sender_id === '{{ current_user.id }}'; // You'll need to pass current user ID
+        const isOwnMessage = parseInt(messageData.sender_id) === CURRENT_USER_ID;
         if (isOwnMessage) {
             messageEl.classList.add('own-message');
         } else {
@@ -482,19 +560,27 @@ class MessagingApp {
     async markMessagesAsRead() {
         if (!this.currentOtherUser) return;
 
-        const messageIds = Array.from(document.querySelectorAll('.other-message'))
-            .map(msg => msg.getAttribute('data-message-id'))
-            .filter(id => id);
-
-        if (messageIds.length > 0) {
-            this.socket.emit('mark_as_read', {
-                message_ids: messageIds,
-                sender_id: this.currentOtherUser.id
+        try {
+            const response = await fetch(`/messages/api/mark_read/${this.currentOtherUser.id}`, {
+                method: 'POST'
             });
+            
+            if (response.ok) {
+                // Clear unread badges
+                document.querySelectorAll('.unread-count').forEach(badge => {
+                    badge.classList.add('d-none');
+                });
+            }
+        } catch (error) {
+            console.error('Error marking messages as read:', error);
         }
     }
 
     formatTime(date) {
+        if (!(date instanceof Date)) {
+            date = new Date(date);
+        }
+        
         const now = new Date();
         const diff = now - date;
         
@@ -504,6 +590,8 @@ class MessagingApp {
             return Math.floor(diff / 60000) + 'm ago';
         } else if (diff < 86400000) { // Less than 1 day
             return Math.floor(diff / 3600000) + 'h ago';
+        } else if (diff < 604800000) { // Less than 1 week
+            return Math.floor(diff / 86400000) + 'd ago';
         } else {
             return date.toLocaleDateString();
         }
@@ -522,24 +610,49 @@ class MessagingApp {
     }
 
     showNotification(messageData) {
-        // You can implement desktop notifications here
-        if (Notification.permission === 'granted') {
-            new Notification(`New message from ${messageData.sender_name}`, {
-                body: messageData.message_text,
-                icon: '/static/images/notification-icon.png'
+        // Check if browser supports notifications
+        if (!("Notification" in window)) {
+            return;
+        }
+
+        // Check if permission is already granted
+        if (Notification.permission === "granted") {
+            this.createNotification(messageData);
+        }
+        // Otherwise, ask for permission
+        else if (Notification.permission !== "denied") {
+            Notification.requestPermission().then(permission => {
+                if (permission === "granted") {
+                    this.createNotification(messageData);
+                }
             });
         }
+    }
+
+    createNotification(messageData) {
+        const notification = new Notification(`New message from ${messageData.sender_name}`, {
+            body: messageData.message_text,
+            icon: '/assets/images/notification-icon.png'
+        });
+        
+        notification.onclick = () => {
+            window.focus();
+            if (this.currentOtherUser && this.currentOtherUser.id === parseInt(messageData.sender_id)) {
+                // Already in this conversation
+                return;
+            }
+            // Switch to this conversation
+            this.selectConversation({
+                id: parseInt(messageData.sender_id),
+                username: messageData.sender_name
+            });
+        };
     }
 }
 
 // Initialize the messaging app when the page loads
 document.addEventListener('DOMContentLoaded', function() {
     window.messagingApp = new MessagingApp();
-    
-    // Request notification permission
-    if ('Notification' in window && Notification.permission === 'default') {
-        Notification.requestPermission();
-    }
 });
 </script>
-{% endblock %}s
+{% endblock %}

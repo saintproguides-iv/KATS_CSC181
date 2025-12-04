@@ -32,3 +32,201 @@ categories VARCHAR(256),
 id SERIAL PRIMARY KEY )
 
 
+
+-- Enable UUID extension
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
+-- using UUIDs for message and conversation IDs to avoid conflicts
+CREATE TABLE messages (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    sender_id int NOT NULL REFERENCES user_profile(id) ON DELETE CASCADE,
+    receiver_id int NOT NULL REFERENCES user_profile(id) ON DELETE CASCADE,
+    message_text TEXT NOT NULL,
+    message_type VARCHAR(20) DEFAULT 'text',
+    is_read BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Unique(user1_id, user2_id) ensures one conversation per user pair like example (A, B) is same as (B, A) dili mag duplicate or overlap to other conversations
+CREATE TABLE conversations (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    user1_id int NOT NULL REFERENCES user_profile(id) ON DELETE CASCADE,
+    user2_id int NOT NULL REFERENCES user_profile(id) ON DELETE CASCADE,
+    last_message_id UUID REFERENCES messages(id) ON DELETE SET NULL,
+    last_message_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    UNIQUE(user1_id, user2_id)
+);
+
+-- indexes for performance optimization gi suggest ni to improve query speeds  
+CREATE INDEX idx_messages_sender_receiver_time ON messages (sender_id, receiver_id, created_at DESC);
+CREATE INDEX idx_messages_receiver_sender_time ON messages (receiver_id, sender_id, created_at DESC);
+CREATE INDEX idx_messages_unread ON messages (receiver_id, is_read) WHERE is_read = false;
+CREATE INDEX idx_messages_created_at ON messages (created_at DESC);
+
+CREATE INDEX idx_conversations_users ON conversations (user1_id, user2_id);
+CREATE INDEX idx_conversations_last_message_at ON conversations (last_message_at DESC);
+CREATE INDEX idx_conversations_last_message ON conversations (last_message_id);
+
+
+-- These are SQL Functions to handle messaging operations, very needed for chat features to work properly
+-- Function to get or create conversation
+CREATE OR REPLACE FUNCTION get_or_create_conversation(
+    p_user1_id INTEGER,
+    p_user2_id INTEGER
+) RETURNS UUID AS $$
+DECLARE
+    v_conversation_id UUID;
+    v_smaller_id INTEGER;
+    v_larger_id INTEGER;
+BEGIN
+    -- Ensure consistent ordering
+    v_smaller_id := LEAST(p_user1_id, p_user2_id);
+    v_larger_id := GREATEST(p_user1_id, p_user2_id);
+    
+    -- Find existing conversation
+    SELECT id INTO v_conversation_id
+    FROM conversations 
+    WHERE user1_id = v_smaller_id AND user2_id = v_larger_id;
+    
+    -- Create if not exists
+    IF v_conversation_id IS NULL THEN
+        INSERT INTO conversations (user1_id, user2_id)
+        VALUES (v_smaller_id, v_larger_id)
+        RETURNING id INTO v_conversation_id;
+    END IF;
+    
+    RETURN v_conversation_id;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Function to create a message and update conversation
+CREATE OR REPLACE FUNCTION create_message(
+    p_sender_id INTEGER,
+    p_receiver_id INTEGER,
+    p_message_text TEXT,
+    p_message_type VARCHAR DEFAULT 'text'
+) RETURNS UUID AS $$
+DECLARE
+    v_message_id UUID;
+    v_conversation_id UUID;
+BEGIN
+    -- Create the message
+    INSERT INTO messages (sender_id, receiver_id, message_text, message_type)
+    VALUES (p_sender_id, p_receiver_id, p_message_text, p_message_type)
+    RETURNING id INTO v_message_id;
+    
+    -- Get or create conversation
+    SELECT get_or_create_conversation(p_sender_id, p_receiver_id) 
+    INTO v_conversation_id;
+    
+    -- Update conversation with last message
+    UPDATE conversations 
+    SET last_message_id = v_message_id, 
+        last_message_at = NOW()
+    WHERE id = v_conversation_id;
+    
+    RETURN v_message_id;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Function to get user conversations
+CREATE OR REPLACE FUNCTION get_user_conversations(p_user_id INTEGER)
+RETURNS TABLE(
+    conversation_id UUID,
+    other_user_id INTEGER,
+    other_user_name VARCHAR,
+    other_user_profile_pic TEXT,
+    last_message_text TEXT,
+    last_message_created_at TIMESTAMP WITH TIME ZONE,
+    unread_count BIGINT
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT 
+        c.id AS conversation_id,
+        CASE 
+            WHEN c.user1_id = p_user_id THEN c.user2_id
+            ELSE c.user1_id
+        END AS other_user_id,
+        CASE 
+            WHEN c.user1_id = p_user_id THEN u2.name
+            ELSE u1.name
+        END AS other_user_name,
+        CASE 
+            WHEN c.user1_id = p_user_id THEN u2.profile_pic
+            ELSE u1.profile_pic
+        END AS other_user_profile_pic,
+        m.message_text AS last_message_text,
+        m.created_at AS last_message_created_at,
+        (SELECT COUNT(*) FROM messages 
+         WHERE ((sender_id = other_user_id AND receiver_id = p_user_id)
+                OR (sender_id = p_user_id AND receiver_id = other_user_id))
+         AND is_read = FALSE AND receiver_id = p_user_id) AS unread_count
+    FROM conversations c
+    LEFT JOIN user_profile u1 ON u1.id = c.user1_id
+    LEFT JOIN user_profile u2 ON u2.id = c.user2_id
+    LEFT JOIN messages m ON m.id = c.last_message_id
+    WHERE c.user1_id = p_user_id OR c.user2_id = p_user_id
+    ORDER BY c.last_message_at DESC;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Function to get messages between users
+CREATE OR REPLACE FUNCTION get_messages_between_users(
+    p_user1_id INTEGER,
+    p_user2_id INTEGER,
+    p_limit INTEGER DEFAULT 50,
+    p_offset INTEGER DEFAULT 0
+) RETURNS TABLE(
+    message_id UUID,
+    sender_id INTEGER,
+    receiver_id INTEGER,
+    message_text TEXT,
+    message_type VARCHAR,
+    is_read BOOLEAN,
+    created_at TIMESTAMP WITH TIME ZONE,
+    sender_name VARCHAR,
+    is_own_message BOOLEAN
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT 
+        m.id AS message_id,
+        m.sender_id,
+        m.receiver_id,
+        m.message_text,
+        m.message_type,
+        m.is_read,
+        m.created_at,
+        u.name AS sender_name,
+        (m.sender_id = p_user1_id) AS is_own_message
+    FROM messages m
+    JOIN user_profile u ON u.id = m.sender_id
+    WHERE (m.sender_id = p_user1_id AND m.receiver_id = p_user2_id)
+       OR (m.sender_id = p_user2_id AND m.receiver_id = p_user1_id)
+    ORDER BY m.created_at ASC
+    LIMIT p_limit OFFSET p_offset;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Function to mark messages as read
+CREATE OR REPLACE FUNCTION mark_messages_as_read(
+    p_receiver_id INTEGER,
+    p_sender_id INTEGER
+) RETURNS INTEGER AS $$
+DECLARE
+    v_updated_count INTEGER;
+BEGIN
+    UPDATE messages 
+    SET is_read = TRUE,
+        updated_at = NOW()
+    WHERE receiver_id = p_receiver_id 
+      AND sender_id = p_sender_id
+      AND is_read = FALSE;
+    
+    GET DIAGNOSTICS v_updated_count = ROW_COUNT;
+    RETURN v_updated_count;
+END;
+$$ LANGUAGE plpgsql;
