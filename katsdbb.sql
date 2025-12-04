@@ -22,7 +22,7 @@ CREATE table feed_block(
   post_categ_id int,
   post_offer VARCHAR(256),
   post_swap VARCHAR(256),
-  FOREIGN KEY (poster_id) REFERENCES user_profiles(id)
+  FOREIGN KEY (poster_id) REFERENCES user_profile(id)
   FOREIGN KEY (post_categ_id) REFERENCES categories(id)
 
   
@@ -32,3 +32,15 @@ categories VARCHAR(256),
 id SERIAL PRIMARY KEY )
 
 
+CREATE TABLE public.swaps (
+    id SERIAL PRIMARY KEY,
+    status VARCHAR(50) NOT NULL,
+    offerer_id INT NOT NULL,
+    requester_id INT NOT NULL,
+    offer_text TEXT,
+    swap_for_text TEXT,
+    cancellation_feedback TEXT,
+    
+    FOREIGN KEY (offerer_id) REFERENCES public.user_profile(id),
+    FOREIGN KEY (requester_id) REFERENCES public.user_profile(id)
+);
