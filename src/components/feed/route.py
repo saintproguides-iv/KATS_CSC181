@@ -18,7 +18,6 @@ def feed_page():
                            host=os.getenv("DB_HOST"), 
                            port=os.getenv("DB_PORT"))
     cur = conn.cursor()
-
     cur.execute('''select profile_pic from user_profile WHERE id = %s''', ([session["user_id"]]))
     prof_pic = cur.fetchone()
     cur.execute('''select name from user_profile WHERE id = %s''', ([session["user_id"]]))

@@ -9,15 +9,11 @@ Profile
 {% block page_content %}
 <div class="profile-section">
     <div class="cover-photo-container">
-    
         <img src={{cover_pic}}  alt="Cover Photo" id="coverPhotoPreview">
         <label for="coverPhotoUpload" class="profile-edit-btn cover-photo-edit">
             <i class="bi bi-camera-fill me-1"></i> Edit
-            <form action="{{ url_for('profile.cover_update') }}" method="post" enctype="multipart/form-data" >
-             <input type="file" id="coverPhotoUpload" name="coverPhotoUpload" accept="image/*" onchange="form.submit()" class="d-none" >
-            </form>
+            <input type="file" id="coverPhotoUpload" accept="image/*" class="d-none">
         </label>
-    
     </div>
 
     <div class="profile-info px-4">
@@ -25,9 +21,7 @@ Profile
         <img src={{prof_pic}}  alt="Profile Picture" id="profilePicturePreview">
             <label for="profilePictureUpload" class="profile-edit-btn profile-picture-edit">
                 <i class="bi bi-camera-fill"></i>
-            <form action="{{ url_for('profile.profile_update') }}" method="post" enctype="multipart/form-data" >
-             <input type="file" id="profilePictureUpload" name="profilePictureUpload" accept="image/*" onchange="form.submit()"class="d-none" >
-            </form>
+                <input type="file" id="profilePictureUpload" accept="image/*" class="d-none">
             </label>
         </div>
         <div class="user-details py-3">
@@ -46,25 +40,9 @@ Profile
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <h5 class="card-title mb-0">Bio</h5>
-                            <button class="btn btn-sm btn-outline-secondary bio-edit-btn" id="bioEditButton" onclick= "openForm1()">
+                            <button class="btn btn-sm btn-outline-secondary bio-edit-btn" id="bioEditButton">
                                 <i class="bi bi-pencil-fill me-1"></i> Edit
                             </button>
-                        </div>
-                        <div class="form-popup1" id="myForm1" > 
-                        <form   action="update_bio" method="post" >
-                        <input class = "uno1" type="text" placeholder="Bio Update: " name="bioupdate" required>
-                        <div class="wo">
-                         {% for row in ints%}
-                         <label class="interests" ><input type="checkbox" name="interests" value={{row[0]}}> {{row[0]}}</label>
-                         {%endfor%}
-                         <div class = "mrgn">
-                          <button type="submit"  class= "buton">Post</button>
-                         </div>
-                         <div class = "mrgn2">
-                          <button type="button" class="btn cancel" onclick="closeForm1()">Close</button>
-                         </div>
-                        </div>
-                        </form>
                         </div>
                         <div class="bio-content" id="bioContent">
                             {{ bio | default('This user has not set a bio yet.') }}
@@ -152,7 +130,7 @@ Profile
                            <h1 class = "dos">Create a Post</h1>
                                <select name="categories" id="categories" class="quatro">
 
-                            {% for row in categories%}
+                                {% for row in categories%}
                                <option value={{row[1]}}>{{row[0]}}</option>
                              {% endfor %}
                              </select>
@@ -233,13 +211,6 @@ function openForm() {
 function closeForm() {
   document.getElementById("myForm").style.display = "none";
 }
-function openForm1() {
-  document.getElementById("myForm1").style.display = "block";
-}
-function closeForm1() {
-  document.getElementById("myForm1").style.display = "none";
-}
-
 </script>
 {% endblock %}
 
