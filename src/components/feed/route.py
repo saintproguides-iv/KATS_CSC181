@@ -90,3 +90,48 @@ def create():
      print("Insert successful!")
         
      return redirect(url_for('feed.feed_page'))
+@feed_bp.route("/postedit", methods=['POST'])
+def postupdate():
+    conn = psycopg2.connect(database=os.getenv("DB_NAME"),
+                           user=os.getenv("DB_USER"),
+                           password=os.getenv("DB_PASSWORD"),
+                           host=os.getenv("DB_HOST"), 
+                           port=os.getenv("DB_PORT"))
+    
+    cur = conn.cursor()
+    postid = request.form['postid']
+    Swapedit = request.form['Swapedit']
+    Offeredit = request.form['Offeredit']
+    Categedit = request.form['categoriesedit']
+    cur.execute(
+        '''UPDATE feed_block SET post_offer=%s, \
+        post_swap=%s, post_categ_id=%s WHERE post_id=%s ''', (Offeredit, Swapedit, Categedit,postid))
+    conn.commit()
+    cur.close()
+    conn.close()
+    return redirect(url_for('feed.feed_page'))
+@feed_bp.route("/postdelete", methods=['POST'])
+def postdelete():
+    
+    conn = psycopg2.connect(database=os.getenv("DB_NAME"),
+                           user=os.getenv("DB_USER"),
+                           password=os.getenv("DB_PASSWORD"),
+                           host=os.getenv("DB_HOST"), 
+                           port=os.getenv("DB_PORT"))
+    postid = request.form['postid']
+    cur = conn.cursor()
+
+
+    
+
+    cur.execute('''DELETE FROM feed_block WHERE post_id=%s''', (postid,))
+
+   
+    conn.commit()
+
+   
+    cur.close()
+    conn.close()
+    return redirect(url_for('feed.feed_page'))
+       
+     

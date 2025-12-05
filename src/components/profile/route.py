@@ -27,20 +27,20 @@ def profile_page():
                            host=os.getenv("DB_HOST"), 
                            port=os.getenv("DB_PORT"))
     cur = conn.cursor()
-    wow = request.args.get('wow', 30, type=int)
-    cur.execute('''select profile_pic from user_profile WHERE id = %s''', ([wow]))
+    ProfileID = request.args.get('ProfileID', session["user_id"], type=int)
+    cur.execute('''select profile_pic from user_profile WHERE id = %s''', ([ProfileID]))
     prof_pic = cur.fetchone()[0]
-    cur.execute('''select bio_description from user_profile WHERE id = %s''', ([wow]))
+    cur.execute('''select bio_description from user_profile WHERE id = %s''', ([ProfileID]))
     bio = cur.fetchone()[0]
-    cur.execute('''select cover_photo from user_profile WHERE id = %s''', ([wow]))
+    cur.execute('''select cover_photo from user_profile WHERE id = %s''', ([ProfileID]))
     cover_pic = cur.fetchone()[0]
-    cur.execute('''select name from user_profile WHERE id = %s''', ([wow]))
+    cur.execute('''select name from user_profile WHERE id = %s''', ([ProfileID]))
     name = cur.fetchone()[0]
-    cur.execute('''select interests from user_profile WHERE id = %s''', ([wow]))
+    cur.execute('''select interests from user_profile WHERE id = %s''', ([ProfileID]))
     t = cur.fetchone()[0]
     interests = t.split(', ')
     query = '''select feed_block.*, categories.categories from feed_block left join categories ON feed_block.post_categ_id = categories.id  WHERE poster_id = %s ORDER BY feed_block.post_id DESC''' 
-    cur.execute(query, ([wow]))
+    cur.execute(query, ([ProfileID]))
     data = cur.fetchall()
     cur.execute('''select * from categories''', 
                    )
@@ -69,7 +69,7 @@ def profile_page():
             ] 
         }
     ]
-    return render_template('profile.html', active_page='profile',wow = wow,ints=ints,bio=bio,name=name, user=mock_user_data, review_posts=mock_review_posts,categories=categories, prof_pic=prof_pic, cover_pic=cover_pic, data=data, interests=interests)
+    return render_template('profile.html', active_page='profile',ProfileID = ProfileID,ints=ints,bio=bio,name=name, user=mock_user_data, review_posts=mock_review_posts,categories=categories, prof_pic=prof_pic, cover_pic=cover_pic, data=data, interests=interests)
 @profile_bp.route("/post_skill", methods=['POST'])
 def create():
      conn = psycopg2.connect(database=os.getenv("DB_NAME"),
@@ -207,7 +207,7 @@ def bioupdate():
                            host=os.getenv("DB_HOST"), 
                            port=os.getenv("DB_PORT"))
     cur = conn.cursor()
-    wow = request.args.get('wow', session["user_id"], type=int)
+    ProfileID = request.args.get('ProfileID', session["user_id"], type=int)
     bio = request.form['bioupdate']
     interests = request.form.getlist("interests")
     cur.execute("""
@@ -218,4 +218,4 @@ def bioupdate():
     print("queues")
     conn.commit()
     conn.close()
-    return redirect(url_for('profile.profile_page', wow=wow)) 
+    return redirect(url_for('profile.profile_page', ProfileID=ProfileID)) 

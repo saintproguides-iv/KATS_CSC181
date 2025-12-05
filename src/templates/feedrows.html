@@ -9,12 +9,41 @@
    
 <div>
   
-  <div><a class="invisibutton2" href="{{url_for('profile.profile_page', wow=row[2] )}}"><img class = "circol" src= {{ row[0] }} style="width:64px;height:64px;"></a></div>
+  <div><a class="invisibutton2" href="{{url_for('profile.profile_page', ProfileID = row[2] )}}"><img class = "circol" src= {{ row[0] }} style="width:64px;height:64px;"></a></div>
   <div class="divy"> {{row[3]}}</div>
   <div class="divy2"> {{row[5]}}</div>
   <div class="divy4">Rate: {{row[4]}}/5</div>
-  <div class="divy3"> <button type = "button" class = "invisibutton"><div><i class="bi bi-three-dots"></i></div> </button></div>
-      
+  {%if row[2] == session["user_id"]%}
+  <div class="divy3"> <button type = "button" class = "invisibutton" onclick = "openForm3()"><div><i class="bi bi-three-dots"></i></div> </button></div>
+  {%endif%}   
+  <div class="edit-popup" id="myForm3" >  
+    
+     <form action="postedit" method="post">
+      <h6 class = "postedittext">Edit Post</h6>
+      <select name="categoriesedit" id="categories" class="quatro">
+
+     {% for row in categories%}
+       <option value={{row[1]}}>{{row[0]}}</option>
+     {% endfor %}
+      </select>
+       <input type="hidden" name="postid" value = {{row[1]}}></input>
+       <input class = "uno" type="text" name="Offeredit" placeholder="Edit Offer">
+       <input class = "uno" type="text" name="Swapedit" placeholder="Edit Swap">
+     <div class= "mrgn4" >
+     <input type="submit" value="Update"  onclick="return confirm('Are you sure you want to update this post?')" class= "butonedit">
+       </div>
+     </form>
+  
+    <div class = "mrgn3">
+     <form action="postdelete" method="post">   
+       <input type="hidden" name="postid" value = {{row[1]}}></input>     
+       <input type="submit" value="Delete"  onclick="return confirm('Are you sure you want to delete this post?')" class= "butonedit">
+     </form>
+    </div>
+     <div class = "mrgn2">
+       <button type="button" class="btn cancel" onclick="closeForm3()">Close</button>
+     </div>
+  </div>
       
 </div>
    
@@ -39,3 +68,12 @@
 
   {% endfor %}
 </div>
+<script>
+function openForm3() {
+  document.getElementById("myForm3").style.display = "block";
+}
+function closeForm3() {
+  document.getElementById("myForm3").style.display = "none";
+}
+  
+</script>
