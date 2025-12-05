@@ -184,7 +184,7 @@ function renderConversations(conversationsList) {
         
         // Set avatar
         const img = convElement.querySelector('img');
-        img.src = conversation.other_user.profile_picture;
+        img.src = conversation.other_user.profile_pic;
         img.alt = conversation.other_user.name;
         
         // Set username
@@ -234,7 +234,7 @@ async function selectConversation(conversation) {
         activeConversation = {
             userId: conversation.other_user.id,
             userName: conversation.other_user.name,
-            userAvatar: conversation.other_user.profile_picture,
+            userAvatar: conversation.other_user.profile_pic,
             conversationId: conversation.conversation_id
         };
         
@@ -564,7 +564,7 @@ function displaySearchResults(users) {
         
         // Set avatar
         const img = userElement.querySelector('img');
-        img.src = user.profile_picture || '/static/images/default-avatar.png';
+        img.src = user.profile_pic || '/static/images/image.png';
         img.alt = user.name;
         
         // Set name
@@ -597,7 +597,7 @@ async function startNewConversation(user) {
             other_user: {
                 id: user.id,
                 name: user.name,
-                profile_picture: user.profile_picture || '/static/images/default-avatar.png'
+                profile_pic: user.profile_pic || '/static/images/image.png'
             },
             last_message: {
                 text: ''

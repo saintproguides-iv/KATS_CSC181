@@ -97,9 +97,8 @@ def get_conversations_api():
                     'conversation_id': str(conv['conversation_id']),
                     'other_user': {
                         'id': conv['other_user_id'],
-                        'username': conv['other_user_name'],
                         'name': conv['other_user_name'],
-                        'profile_picture': conv['other_user_profile_pic'] or '/assets/images/default-avatar.png'
+                        'profile_picture': conv['other_user_profile_pic'] or '/assets/images/image.png'
                     },
                     'last_message': {
                         'text': conv['last_message_text'] or 'Start a conversation',
@@ -425,12 +424,12 @@ def search_users_api():
         with get_db_cursor(dict_cursor=True) as cursor:
             # Search users excluding current user
             cursor.execute("""
-                SELECT id, username, name, email, profile_picture
+                SELECT id, name, email, profile_pic
                 FROM user_profile
-                WHERE (name ILIKE %s OR username ILIKE %s OR email ILIKE %s)
+                WHERE (name ILIKE %s OR email ILIKE %s)
                 AND id != %s
                 LIMIT 10
-            """, (f'%{query}%', f'%{query}%', f'%{query}%', user_id))
+            """, (f'%{query}%', f'%{query}%', user_id))
             
             users = cursor.fetchall()
             
@@ -438,10 +437,9 @@ def search_users_api():
             for user in users:
                 users_list.append({
                     'id': user['id'],
-                    'username': user['username'],
                     'name': user['name'],
                     'email': user['email'],
-                    'profile_picture': user['profile_picture'] or '/assets/images/default-avatar.png'
+                    'profile_pic': user['profile_pic'] or '/assets/images/image.png'
                 })
             
             return jsonify(users_list)
