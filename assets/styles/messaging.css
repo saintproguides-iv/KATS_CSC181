@@ -1,0 +1,190 @@
+/* Messaging Container */
+.messaging-container {
+    border: 1px solid #dee2e6;
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: #fdfbf7;
+}
+
+.conversation-item {
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border-left: 3px solid transparent;
+}
+
+.conversation-item:hover {
+    background-color: #f8f9fa;
+    border-left-color: #6c757d;
+}
+
+.conversation-item.active {
+    background-color: #e3f2fd;
+    border-left-color: #0d6efd;
+}
+
+.message {
+    display: flex;
+}
+
+.message.own-message {
+    justify-content: flex-end;
+}
+
+.message.other-message {
+    justify-content: flex-start;
+}
+
+.message-bubble {
+    max-width: 70%;
+    border-radius: 15px;
+    position: relative;
+    word-wrap: break-word;
+}
+
+.own-message .message-bubble {
+    background: linear-gradient(135deg, #0d6efd, #0b5ed7);
+    color: white;
+    border-bottom-right-radius: 5px;
+}
+
+.other-message .message-bubble {
+    background-color: #f1f3f5;
+    color: #212529;
+    border-bottom-left-radius: 5px;
+}
+
+
+/* Fix sidebar overflow and ensure buttons are visible */
+.col-md-4.border-end {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    max-height: 100%;
+    overflow: hidden;
+    padding-top: 80px !important; /* adjust height of your header */
+
+
+}
+
+/* Ensure the top button section is always visible */
+.col-md-4 .p-3.border-bottom.bg-light {
+    flex-shrink: 0;
+    background-color: #fdfbf7 !important;
+    z-index: 10;
+}
+
+/* Fix the conversation list container */
+#conversationsList {
+    flex-grow: 1 !important;
+    overflow-y: auto !important;
+    min-height: 0 !important; /* prevents flex overflow collapsing */
+}
+
+/* Fix parent container height collapsing */
+.messaging-container {
+    height: calc(100vh - 100px) !important;
+}
+
+/* Ensure buttons render normally */
+#newMessageBtn,
+#searchUsersBtn {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+/* Typing indicator "..." */
+.typing-dots {
+    display: inline-block;
+}
+
+.dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: #6c757d;
+    margin: 0 2px;
+    animation: typing 1.4s infinite;
+}
+
+.dot:nth-child(1) {
+    animation-delay: 0s;
+}
+
+.dot:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.dot:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes typing {
+    0%, 60%, 100% {
+        transform: translateY(0);
+    }
+    30% {
+        transform: translateY(-5px);
+    }
+}
+
+/* Message animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.message {
+    animation: fadeIn 0.3s ease-out;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .messaging-container {
+        min-height: 100vh;
+    }
+    
+    .message-bubble {
+        max-width: 85% !important;
+    }
+    
+    .col-md-4.border-end {
+        border-right: none !important;
+        border-bottom: 1px solid #dee2e6;
+    }
+}
+
+/* Custom scrollbar */
+#messagesContainer::-webkit-scrollbar {
+    width: 6px;
+}
+
+#messagesContainer::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+}
+
+#messagesContainer::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+}
+
+#messagesContainer::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+#conversationsList::-webkit-scrollbar {
+    width: 4px;
+}
+
+#conversationsList::-webkit-scrollbar-thumb {
+    background: #ddd;
+    border-radius: 2px;
+}
