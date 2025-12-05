@@ -1,26 +1,15 @@
-from flask import Blueprint, render_template,url_for, render_template, request,redirect,session,flash
+from flask import Blueprint, render_template,url_for, render_template, request,redirect,session
 import psycopg2
 from dotenv import load_dotenv
-from supabase import create_client
-from werkzeug.utils import secure_filename
 import os
 profile_bp = Blueprint(
     'profile', 
     __name__,
     template_folder='../../../templates'
 )
-load_dotenv()
-SUPABASE_URL = os.getenv("SUPABASE_URL")
-SUPABASE_KEY = os.getenv("SUPABASE_KEY")
-SUPABASE_BUCKET = os.getenv("SUPABASE_BUCKET", "uploads")
-
-supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
-
-UPLOAD_FOLDER = os.path.join(os.path.dirname(__file__), "..", "static", "uploads")
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 @profile_bp.route('/')
-def profile_page():   
+def profile_page():    
     conn = psycopg2.connect(database=os.getenv("DB_NAME"),
                            user=os.getenv("DB_USER"),
                            password=os.getenv("DB_PASSWORD"),
@@ -45,9 +34,6 @@ def profile_page():
     cur.execute('''select * from categories''', 
                    )
     categories= cur.fetchall()
-    cur.execute('''select * from interests''', 
-                   )
-    ints= cur.fetchall()
     conn.commit()
     conn.close()
     mock_user_data = {

@@ -9,7 +9,6 @@ Profile
 {% block page_content %}
 <div class="profile-section">
     <div class="cover-photo-container">
-    
         <img src={{cover_pic}}  alt="Cover Photo" id="coverPhotoPreview">
         {%if ProfileID == session["user_id"]%}
          <label for="coverPhotoUpload" class="profile-edit-btn cover-photo-edit">
@@ -27,9 +26,7 @@ Profile
         {%if ProfileID == session["user_id"]%}
             <label for="profilePictureUpload" class="profile-edit-btn profile-picture-edit">
                 <i class="bi bi-camera-fill"></i>
-            <form action="{{ url_for('profile.profile_update') }}" method="post" enctype="multipart/form-data" >
-             <input type="file" id="profilePictureUpload" name="profilePictureUpload" accept="image/*" onchange="form.submit()"class="d-none" >
-            </form>
+                <input type="file" id="profilePictureUpload" accept="image/*" class="d-none">
             </label>
         {%endif%}
         </div>
@@ -156,9 +153,9 @@ Profile
                          <img class = "circo2" src= "{{prof_pic}}" style="width:84px;height:84px;"></img>
                          <h6 class = "tres">{{ name }}</h6>
                            <h1 class = "dos">Create a Post</h1>
-                            <select name="categories" id="categories" class="quatro">
+                               <select name="categories" id="categories" class="quatro">
 
-                            {% for row in categories%}
+                                {% for row in categories%}
                                <option value={{row[1]}}>{{row[0]}}</option>
                              {% endfor %}
                              </select>
@@ -239,13 +236,6 @@ function openForm() {
 function closeForm() {
   document.getElementById("myForm").style.display = "none";
 }
-function openForm1() {
-  document.getElementById("myForm1").style.display = "block";
-}
-function closeForm1() {
-  document.getElementById("myForm1").style.display = "none";
-}
-
 </script>
 {% endblock %}
 
