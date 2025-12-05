@@ -20,11 +20,59 @@ def get_conn():
                            port=os.getenv("DB_PORT"))
     return conn
 
-def update_cover():
+def get_profile():
+    conn = get_conn()
+    cur = conn.cursor()
+    ProfileID = request.args.get('ProfileID', session["user_id"], type=int)
+    cur.execute('''select profile_pic from user_profile WHERE id = %s''', ([ProfileID]))
+    prof_pic = cur.fetchone()[0]
+    cur.execute('''select bio_description from user_profile WHERE id = %s''', ([ProfileID]))
+    bio = cur.fetchone()[0]
+    cur.execute('''select cover_photo from user_profile WHERE id = %s''', ([ProfileID]))
+    cover_pic = cur.fetchone()[0]
+    cur.execute('''select name from user_profile WHERE id = %s''', ([ProfileID]))
+    name = cur.fetchone()[0]
+    cur.execute('''select interests from user_profile WHERE id = %s''', ([ProfileID]))
+    row = cur.fetchone()
+    t = row[0] if row else None
+    interests = t.split(', ') if t else []
+    query = '''select feed_block.*, categories.categories from feed_block left join categories ON feed_block.post_categ_id = categories.id  WHERE poster_id = %s ORDER BY feed_block.post_id DESC''' 
+    cur.execute(query, ([ProfileID]))
+    data = cur.fetchall()
+    cur.execute('''select * from categories''', 
+                   )
+    categories= cur.fetchall()
+    cur.execute('''select * from interests''', 
+                   )
+    
+    ints= cur.fetchall()
+    conn.commit()
+    conn.close()
+    mock_user_data = {
+        'rating': '5',
+      
+    
+    }
+
+    mock_review_posts = [
+        {
+            'author': {'name': 'Allan Greg'},
+            'date': 'Sept. 27, 2025',
+            'status': 'Completed',
+            'offer': 'I can teach you basic Programming',
+            'swap_for': 'Math lessons',
+            'feedback': [
+                {'author': 'Kristelle', 'text': 'Very worth the time', 'rating': 5},
+                {'author': 'Allan', 'text': 'I had fun', 'rating': 5}
+            ] 
+        }
+    ]
+    return ProfileID,prof_pic,bio,cover_pic,name,interests,data,categories,ints,mock_user_data,mock_review_posts
+def update_cover(covpic_file):
     conn = get_conn()
     cur = conn.cursor()
     print("here")
-    covpic_file = request.files.get("coverPhotoUpload")
+    
     print("here4")
     if covpic_file and covpic_file.filename:
         filename = secure_filename(covpic_file.filename)
@@ -63,11 +111,11 @@ def update_cover():
             print(f"Error uploading cover photo: {e}")
             flash("Failed to upload cover photo.")
             
-def update_profile():
+def update_profile(profpic_file):
     conn = get_conn()
     cur = conn.cursor()
     
-    profpic_file = request.files.get("profilePictureUpload")
+    
    
     if profpic_file and profpic_file.filename:
         filename = secure_filename(profpic_file.filename)
@@ -106,12 +154,10 @@ def update_profile():
             print(f"Error uploading cover photo: {e}")
             flash("Failed to upload cover photo.")
 
-def update_bio():
+def update_bio(bio, interests):
     conn = get_conn()
     cur = conn.cursor()
-    ProfileID = request.args.get('ProfileID', session["user_id"], type=int)
-    bio = request.form['bioupdate']
-    interests = request.form.getlist("interests")
+    
     cur.execute("""
             UPDATE user_profile
             SET bio_description = %s, interests = %s
@@ -120,4 +166,4 @@ def update_bio():
     print("queues")
     conn.commit()
     conn.close()
-    return ProfileID
+    

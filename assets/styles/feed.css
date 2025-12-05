@@ -347,7 +347,16 @@ cursor: pointer;
     background: #F5ECD3;
  
 }
-
+.uno1 {
+    width: 560px;
+    margin-top: 55px;
+    margin-left: 35px;
+    height: 85px;
+    flex-shrink: 0;
+    text-align: left;
+    background: #F5ECD3;
+ 
+}
 .dos {
     margin-top: 15px;
     text-align: center;

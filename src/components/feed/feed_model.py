@@ -9,8 +9,51 @@ def get_conn():
                            host=os.getenv("DB_HOST"), 
                            port=os.getenv("DB_PORT"))
     return conn
-def createpost():
-     conn = get_conn
+def get_feed():
+    conn = get_conn()
+    cur = conn.cursor()
+    cur.execute('''select profile_pic from user_profile WHERE id = %s''', ([session["user_id"]]))
+    prof_pic = cur.fetchone()
+    cur.execute('''select name from user_profile WHERE id = %s''', ([session["user_id"]]))
+    name = cur.fetchone()[0]
+    query = '''select feed_block.*, categories.categories from feed_block left join categories ON feed_block.post_categ_id = categories.id'''
+    params = ()
+    
+    
+    if request.method == 'POST':
+       category = request.form.get('categories', '')
+       sort = request.form.get('sort', '')
+       if category and category != 'All Categories':
+        category_id = int(category)
+        query += ''' WHERE post_categ_id = %s'''
+        params += (category_id,)
+       if sort and sort in ['ASC', 'DESC']:
+        query += ''' ORDER BY post_id ''' + sort
+    
+# Execute query regardless of request method
+    if params:
+     cur.execute(query, params)
+    else:
+     cur.execute(query)
+
+    
+  
+    items= cur.fetchall()
+    page = request.args.get('page', 1, type=int)
+    per_page = 10
+    start = (page - 1) * per_page
+    end = start + per_page
+    total_pages = (len(items) + per_page - 1) // per_page
+    items_on_page = items[start:end]
+    cur.execute('''select * from categories''', 
+                   )
+    categories= cur.fetchall()
+    conn.commit()
+    conn.close()
+    profile_pic_data = prof_pic[0] if prof_pic else None
+    return name,items_on_page,profile_pic_data,categories,total_pages,page
+def createpost(category, offer, swap):
+     conn = get_conn()
   
      cur = conn.cursor()
      cur.execute('''select profile_pic from user_profile WHERE id = %s''', ([session["user_id"]]))
@@ -18,9 +61,7 @@ def createpost():
      cur.execute('''select name from user_profile WHERE id = %s''', ([session["user_id"]]))
      name = cur.fetchone()[0]
      msg2 = ''
-     category = request.form['categories']
-     offer = request.form['offer']
-     swap = request.form['swap']
+     
      if not offer or not swap or not category:
           msg2 = "Required fields missing"
      else:
@@ -31,3 +72,22 @@ def createpost():
      conn.commit()
      conn.close()
      print("Insert successful!")
+     return msg2
+def updatepost(Offeredit, Swapedit, Categedit,postid):
+    conn = get_conn()
+  
+    cur = conn.cursor()
+    cur.execute(
+        '''UPDATE feed_block SET post_offer=%s, \
+        post_swap=%s, post_categ_id=%s WHERE post_id=%s ''', (Offeredit, Swapedit, Categedit,postid))
+    conn.commit()
+    cur.close()
+    conn.close()
+    
+def deletepost(postid):
+    conn = get_conn()
+    cur = conn.cursor()
+    cur.execute('''DELETE FROM feed_block WHERE post_id=%s''', (postid,))
+    conn.commit()
+    cur.close()
+    conn.close()
