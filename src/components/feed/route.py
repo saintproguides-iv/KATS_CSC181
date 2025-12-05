@@ -60,31 +60,7 @@ def feed_page():
     return render_template('feed.html', active_page='feed',name=name, items=items_on_page, profpic=profile_pic_data, categories = categories, total_pages = total_pages, page=page)
 @feed_bp.route("/post_skill", methods=['POST'])
 def create():
-     conn = psycopg2.connect(database=os.getenv("DB_NAME"),
-                           user=os.getenv("DB_USER"),
-                           password=os.getenv("DB_PASSWORD"),
-                           host=os.getenv("DB_HOST"), 
-                           port=os.getenv("DB_PORT"))
-  
-     cur = conn.cursor()
-     cur.execute('''select profile_pic from user_profile WHERE id = %s''', ([session["user_id"]]))
-     prof_pic = cur.fetchone()
-     cur.execute('''select name from user_profile WHERE id = %s''', ([session["user_id"]]))
-     name = cur.fetchone()[0]
-     msg2 = ''
-     category = request.form['categories']
-     offer = request.form['offer']
-     swap = request.form['swap']
-     if not offer or not swap or not category:
-          msg2 = "Required fields missing"
-     else:
-            query = '''INSERT INTO feed_block (post_pic, poster_id, post_name, post_rating, post_categ_id, post_offer, post_swap) VALUES (%s, %s, %s,%s, %s,%s, %s)'''
-            cur.execute(query
-            ,
-            (prof_pic,session["user_id"],name,3,category, offer, swap))
-     conn.commit()
-     conn.close()
-     print("Insert successful!")
+     
         
      return redirect(url_for('feed.feed_page'))
 @feed_bp.route("/postedit", methods=['POST'])
