@@ -47,6 +47,7 @@ def profile_page():
     categories= cur.fetchall()
     cur.execute('''select * from interests''', 
                    )
+    #stage purposes
     ints= cur.fetchall()
     conn.commit()
     conn.close()
