@@ -188,3 +188,39 @@
     background: #ddd;
     border-radius: 2px;
 }
+
+.col-md-8.d-flex {
+    flex-direction: column;
+    height: 100%;
+    min-height: 0; /* CRITICAL: allow children to shrink */
+}
+
+/* Make active conversation fill available height */
+#activeConversation {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+}
+/* Make messages area the only scrollable area */
+#messagesContainer {
+    flex: 1;
+    overflow-y: auto;
+    min-height: 0; /* prevents overflow issues */
+}
+
+/* Keep the message input bar pinned at the bottom */
+#activeConversation .border-top {
+    flex-shrink: 0;
+    background: white;
+    position: relative;
+    z-index: 10;
+}
+
+/* Fix for the no-conversation selected screen */
+#noConversationSelected {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
