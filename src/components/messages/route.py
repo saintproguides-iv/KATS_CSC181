@@ -98,7 +98,7 @@ def get_conversations_api():
                     'other_user': {
                         'id': conv['other_user_id'],
                         'name': conv['other_user_name'],
-                        'profile_picture': conv['other_user_profile_pic'] or '/assets/images/image.png'
+                        'profile_pic': conv['other_user_profile_pic'] or '/assets/images/image.png'
                     },
                     'last_message': {
                         'text': conv['last_message_text'] or 'Start a conversation',

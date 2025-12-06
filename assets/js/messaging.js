@@ -1,5 +1,3 @@
-// static/js/messaging.js
-
 // ========== GLOBAL VARIABLES ==========
 let socket = null;
 let currentUser = null;  // Will be set via init function
@@ -478,11 +476,11 @@ function handleNewMessage(message) {
 }
 
 function showNotification(message) {
-    // You can implement browser notifications here
+    // notification from browser
     if (Notification.permission === "granted") {
         new Notification("New message from " + (message.sender_name || "User"), {
             body: message.message_text,
-            icon: '/static/images/default-avatar.png'
+            icon: '/assets/images/image.png'
         });
     }
     
@@ -564,7 +562,7 @@ function displaySearchResults(users) {
         
         // Set avatar
         const img = userElement.querySelector('img');
-        img.src = user.profile_pic || '/static/images/image.png';
+        img.src = user.profile_pic || '/assets/images/image.png';
         img.alt = user.name;
         
         // Set name
@@ -597,7 +595,7 @@ async function startNewConversation(user) {
             other_user: {
                 id: user.id,
                 name: user.name,
-                profile_pic: user.profile_pic || '/static/images/image.png'
+                profile_pic: user.profile_pic || '/assets/images/image.png'
             },
             last_message: {
                 text: ''
