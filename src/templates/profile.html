@@ -56,7 +56,7 @@ Profile
                         </div>
                         <div class="form-popup1" id="myForm1" > 
                         <form   action="update_bio" method="post" >
-                        <input class = "uno1" type="text" placeholder="Bio Update: " name="bioupdate" required>
+                        <input class = "uno1" type="text" placeholder="Bio Update: " name="bioupdate" value={{ bio }} required>
                         <div class="wo">
                          {% for row in ints%}
                          <label class="interests" ><input type="checkbox" name="interests" value={{row[0]}}> {{row[0]}}</label>
