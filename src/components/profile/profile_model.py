@@ -44,30 +44,10 @@ def get_profile():
     categories= cur.fetchall()
     cur.execute('''select * from interests''', 
                    )
-    
     ints= cur.fetchall()
     conn.commit()
     conn.close()
-    mock_user_data = {
-        'rating': '5',
-      
-    
-    }
-
-    mock_review_posts = [
-        {
-            'author': {'name': 'Allan Greg'},
-            'date': 'Sept. 27, 2025',
-            'status': 'Completed',
-            'offer': 'I can teach you basic Programming',
-            'swap_for': 'Math lessons',
-            'feedback': [
-                {'author': 'Kristelle', 'text': 'Very worth the time', 'rating': 5},
-                {'author': 'Allan', 'text': 'I had fun', 'rating': 5}
-            ] 
-        }
-    ]
-    return ProfileID,prof_pic,bio,cover_pic,name,interests,data,categories,ints,mock_user_data,mock_review_posts
+    return ProfileID,prof_pic,bio,cover_pic,name,interests,data,categories,ints
 def update_cover(covpic_file):
     conn = get_conn()
     cur = conn.cursor()

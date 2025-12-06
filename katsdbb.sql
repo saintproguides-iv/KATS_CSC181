@@ -31,4 +31,9 @@ CREATE table categories(
 categories VARCHAR(256),
 id SERIAL PRIMARY KEY )
 
+CREATE table interests(
+name VARCHAR(256)
+)
 
+INSERT INTO interests(name)
+VALUES ('Programming','Arts','Music','Fitness','Cooking','Photography','Public Speaking','Business','Instruments','Creatives','Tutor')
