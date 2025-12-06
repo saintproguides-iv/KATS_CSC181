@@ -8,4 +8,146 @@ My Swap
 
 {% block page_content %}
 
+<div class="container-fluid py-4 myswap-top-padding"> 
+
+    <div class="swap-tabs mb-4">
+        {% set statuses = [
+            'All Swaps', 
+            'Active', 
+            'Pending Request', 
+            'Sent Request', 
+            'Completed', 
+            'Cancelled'
+        ] %}
+        {% for status_link in statuses %}
+            {% set link_status = status_link|lower|replace(' ', '-') %}
+            {% set is_active = 'active' if current_status == status_link else '' %}
+            {% set is_sent = 'active-sent' if status_link == 'Sent Request' and current_status != 'Sent Request' else '' %}
+            
+            <a href="{{ url_for('myswap.myswap_page', status=link_status) }}" 
+               class="tab-link {{ is_active }} {{ is_sent }}">
+                {{ status_link }}
+            </a>
+        {% endfor %}
+    </div>
+
+    <div class="swap-list-header d-flex w-100 mb-2 align-items-center">
+        {% for header in column_headers %}
+            {% set index = loop.index %}
+            
+            {% set col_width = 'col-3' if index == 1 else ('col-5' if index == 2 else 'col-2') %}
+            
+            {% if current_status == 'Cancelled' and index == 2 %}
+                 {% set col_width = 'col-4' %}
+            {% elif current_status == 'Cancelled' and index == 4 %}
+                 {% set col_width = 'col-3' %}
+            {% endif %}
+            
+            {% if current_status in ['Pending Request', 'Sent Request'] and index == 3 %}
+                 {% set col_width = 'col-4' %}
+            {% endif %}
+            
+            <div class="{{ col_width }} text-center list-header-text">{{ header }}</div>
+        {% endfor %}
+    </div>
+    <hr class="mt-0 mb-3" style="border-top: 1px solid #ccc;">
+
+    <div class="swap-list">
+        {% for swap in swaps %}
+            <div class="swap-item d-flex align-items-stretch mb-3">
+                
+                <div class="col-3 p-2"> 
+                    <div class="swap-user-card">{{ swap.other_user_name }}</div>
+                </div>
+
+                <div class="{% if current_status == 'Cancelled' %}col-4{% else %}col-5{% endif %} p-2">
+                    <div class="swap-transaction-card">
+                        <p class="mb-1"><strong>Offer:</strong> {{ swap.offer_text }}</p>
+                        <p class="mb-0"><strong>Swap for:</strong> {{ swap.swap_for_text }}</p>
+                    </div>
+                </div>
+
+                {% if current_status in ['All Swaps', 'Active', 'Completed'] %}
+                    <div class="col-2 p-2">
+                        <div class="swap-status-card status-{{ swap.status|lower|replace(' ', '-') }}">
+                            
+                            {% if swap.status == 'pending_request' %}
+                                Pending Request  {% else %}
+                                {{ swap.status|title }} {% endif %}
+                            
+                            {% if current_status == 'Active' and swap.is_user_requester %}
+                                <span class="rate-user-text">(Rate this user)</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+                
+                {% if current_status == 'Cancelled' %}
+                    <div class="col-2 p-2">
+                        <div class="swap-status-card status-cancelled">Cancelled</div>
+                    </div>
+                    <div class="col-3 p-2">
+                        <div class="swap-feedback-card">
+                            {{ swap.cancellation_feedback or 'No feedback provided.' }}
+                        </div>
+                    </div>
+                {% endif %}
+                
+                {% if current_status in ['Pending Request', 'Sent Request', 'Active'] %}
+                    {% set action_col_class = 'col-4' if current_status in ['Pending Request', 'Sent Request'] else 'col-2' %}
+                    <div class="{{ action_col_class }} p-2 d-flex align-items-center justify-content-center">
+                        
+                        {% if current_status == 'Pending Request' %}
+                            <div class="d-flex gap-2 justify-content-center w-100"> 
+                                <form method="POST" action="{{ url_for('myswap.swap_action', swap_id=swap.id, action='accept') }}" class="flex-grow-1">
+                                    <button type="submit" class="btn btn-sm action-accept w-100">Accept</button>
+                                </form>
+                                <form method="POST" action="{{ url_for('myswap.swap_action', swap_id=swap.id, action='decline') }}" class="flex-grow-1">
+                                    <button type="submit" class="btn btn-sm action-decline w-100">Decline</button>
+                                </form>
+                            </div>
+                                                
+                        {% elif current_status == 'Sent Request' %}
+                            <form method="POST" action="{{ url_for('myswap.swap_action', swap_id=swap.id, action='cancel') }}">
+                                <button type="submit" class="btn btn-sm action-cancel">Cancel</button>
+                            </form>
+                        
+                        {% elif current_status == 'Active' %}
+                            <div class="d-flex align-items-center">
+                                <form method="POST" action="{{ url_for('myswap.swap_action', swap_id=swap.id, action='complete') }}" class="me-2">
+                                    <button type="submit" class="btn btn-sm action-complete">
+                                        Complete (0/2) 
+                                    </button>
+                                </form>
+                                
+                                <div class="dropdown">
+                                    <button class="btn btn-sm action-more-btn" 
+                                            type="button" 
+                                            id="swapActionDropdown_{{ swap.id }}" 
+                                            data-bs-toggle="dropdown" 
+                                            aria-expanded="false">
+                                        <i class="bi bi-three-dots"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="swapActionDropdown_{{ swap.id }}">
+                                        <li>
+                                            <form method="POST" action="{{ url_for('myswap.swap_action', swap_id=swap.id, action='cancel') }}">
+                                                <button type="submit" class="dropdown-item dropdown-item-cancel">
+                                                    Cancel Swap
+                                                </button>
+                                            </form>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+            </div>
+        {% else %}
+            <div class="text-center p-5 text-muted">No swaps found for the **{{ current_status }}** status.</div>
+        {% endfor %}
+    </div>
+</div>
+
 {% endblock %}
