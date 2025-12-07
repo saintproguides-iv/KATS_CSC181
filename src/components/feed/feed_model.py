@@ -18,11 +18,11 @@ def get_feed():
     name = cur.fetchone()[0]
     query = '''select feed_block.*, categories.categories from feed_block left join categories ON feed_block.post_categ_id = categories.id'''
     params = ()
-    
+    sort = request.form.get('sort', 'ASC')
     
     if request.method == 'POST':
        category = request.form.get('categories', '')
-       sort = request.form.get('sort', '')
+       
        if category and category != 'All Categories':
         category_id = int(category)
         query += ''' WHERE post_categ_id = %s'''

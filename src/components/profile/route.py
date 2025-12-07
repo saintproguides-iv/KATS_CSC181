@@ -34,7 +34,7 @@ def cover_update():
 @profile_bp.route("/update_profile", methods=['POST'])
 def profile_update():
     profpic_file = request.files.get("profilePictureUpload")
-    profile_model.update_profile(profpic_file)
+    flash_message=profile_model.update_profile(profpic_file)
     return redirect(url_for('profile.profile_page')) 
 
 @profile_bp.route("/update_bio", methods=['POST'])

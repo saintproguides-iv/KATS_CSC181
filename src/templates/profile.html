@@ -7,15 +7,32 @@ Profile
 {% endblock %}
 
 {% block page_content %}
+<div id="snackbar">Uploading..</div>
 <div class="profile-section">
     <div class="cover-photo-container">
         <img src={{cover_pic}}  alt="Cover Photo" id="coverPhotoPreview">
         {%if ProfileID == session["user_id"]%}
-         <label for="coverPhotoUpload" class="profile-edit-btn cover-photo-edit">
-            <i class="bi bi-camera-fill me-1"></i> Edit
+        
+            <button onclick="openForm4()" class="profile-edit-btn profile-picture-edit"> <i class="bi bi-camera-fill"></i></button>
+            <div id = "myForm4" class="form-popup2">
+            <h2 style =" margin-left:135px;">Update Cover Photo</h2>
+            <label for="coverPhotoUpload">
             <form action="{{ url_for('profile.cover_update') }}" method="post" enctype="multipart/form-data" >
-             <input type="file" id="coverPhotoUpload" name="coverPhotoUpload" accept="image/*" onchange="form.submit()" class="d-none" >
+             <input type="file" id="coverPhotoUpload" name="coverPhotoUpload"  accept="image/png, image/jpeg, image/jpg"  class="d-none" >
+              <div class = "cover-icon">
+                      <img class="cover_holder" src="{{ url_for('static', filename='images/uploadpic.svg') }}" alt="Upload Icon"style="width:124px;height:124px;margin-left:235px;" />
+                 </div>
+                 <div class = "preview-cover">
+                  <img id="preview_cover" class="preview_photo"style="width:300px;height:124px;margin-left:155px;display:none" >
+                 </div>
+                 <div class = "mrgn">
+                    <button type="submit"  class= "buton"  onclick="showtoast()">Update</button>
+                 </div>
+                <div class = "mrgn2">
+                     <button type="button" class="btn cancel" onclick="closeForm4()" style="margin-top:10px;">Close</button>
+                </div>
             </form>
+        </div>
          </label>
         {%endif%}
     </div>
@@ -23,13 +40,34 @@ Profile
     <div class="profile-info px-4">
         <div class="profile-picture-container">
         <img src={{prof_pic}}  alt="Profile Picture" id="profilePicturePreview">
+        
         {%if ProfileID == session["user_id"]%}
-            <label for="profilePictureUpload" class="profile-edit-btn profile-picture-edit">
-                <i class="bi bi-camera-fill"></i>
+            <button onclick="openForm2()" class="profile-edit-btn profile-picture-edit"> <i class="bi bi-camera-fill"></i></button>
+                
+               
+            <div id = "myForm2" class="form-popup2">
+                <h2 style =" margin-left:135px;">Update Profile Photo</h2>
+               <label for="profilePictureUpload">
                 <form action="{{ url_for('profile.profile_update') }}" method="post" enctype="multipart/form-data" >
-                 <input type="file" id="profilePictureUpload" name="profilePictureUpload" accept="image/*" onchange="form.submit()" class="d-none">
+                
+                 <input type="file" id="profilePictureUpload" name="profilePictureUpload" accept="image/png, image/jpeg, image/jpg" class="d-none" hidden required > </input>
+                 <div class = "cover-icon">
+                      <img class="profile_holder" src="{{ url_for('static', filename='images/uploadpic.svg') }}" alt="Upload Icon"style="width:124px;height:124px;margin-left:235px;" />
+                 </div>
+                 <div class = "preview-profile">
+                  <img id="preview_profile" class="preview_photo"style="width:124px;height:124px;margin-left:235px;border-radius:50%;display:none" >
+                 </div>
+                 <div class = "mrgn">
+                    <button type="submit"  class= "buton"  >Update</button>
+                 </div>
+                <div class = "mrgn2">
+                     <button type="button" class="btn cancel" onclick="closeForm2()" style="margin-top:10px;">Close</button>
+                </div>
+             
                 </form>
-            </label>
+           </label>
+            </div>
+            
         {%endif%}
         </div>
         <div class="user-details py-3">
@@ -62,10 +100,10 @@ Profile
                          <label class="interests" ><input type="checkbox" name="interests" value={{row[0]}}> {{row[0]}}</label>
                          {%endfor%}
                          <div class = "mrgn">
-                          <button type="submit"  class= "buton">Post</button>
+                          <button type="submit"  class= "butonclone">Post</button>
                          </div>
                          <div class = "mrgn2">
-                          <button type="button" class="btn cancel" onclick="closeForm1()">Close</button>
+                          <button type="button" class="btn cancel" id = "btncanceledit" onclick="closeForm1()">Close</button>
                          </div>
                         </div>
                         </form>
@@ -134,8 +172,8 @@ Profile
                                      {% endfor %}
                                       </select>
                                      <input  type="hidden" name="postid" value = {{ row[1] }}></input>
-                                     <input class = "uno" type="text" name="Offeredit" placeholder="Edit Offer">
-                                     <input class = "uno" type="text" name="Swapedit" placeholder="Edit Swap">
+                                     <input class = "uno" type="text" name="Offeredit" placeholder="Edit Offer" value = {{ row [8] }}>
+                                     <input class = "uno" type="text" name="Swapedit" placeholder="Edit Swap" value = {{ row [9] }}>
                                       <div class= "mrgn4" >
                                      <input type="submit" value="Update"  onclick="return confirm('Are you sure you want to update this post?')" class= "butonedit">
                                      </div>
@@ -194,7 +232,8 @@ Profile
                                         <input class = "uno" type="text" placeholder="Swap for: " name="swap" required>
                                  <div class = "mrgn">
                                     <button type="submit"  class= "buton">Post</button>
-                                </div><div class = "mrgn2">
+                                </div>
+                                <div class = "mrgn2">
                                   <button type="button" class="btn cancel" onclick="closeForm()">Close</button>
                                   </div>
 
@@ -266,18 +305,86 @@ function openForm() {
 function closeForm() {
   document.getElementById("myForm").style.display = "none";
 }
+function openFormprofile() {
+  document.getElementById("myFormprofile").style.display = "block";
+}
+function closeFormprofile() {
+  document.getElementById("myFormprofile").style.display = "none";
+}
+
 function openForm1() {
   document.getElementById("myForm1").style.display = "block";
 }
 function closeForm1() {
   document.getElementById("myForm1").style.display = "none";
+  
 }
-function openForm3(postid) {
-  document.getElementById("myForm3-" + postid).style.display = "block";
+function openForm2() {
+  document.getElementById("myForm2").style.display = "block";
 }
-function closeForm3(postid) {
-  document.getElementById("myForm3-" + postid).style.display = "none";
+function closeForm2() {
+  document.getElementById("myForm2").style.display = "none";
 }
+function openForm3(post) {
+  document.getElementById("myForm3-" + post).style.display = "block";
+}
+function closeForm3(post) {
+  document.getElementById("myForm3-" + post).style.display = "none";
+}
+function openForm4() {
+  document.getElementById("myForm4").style.display = "block";
+}
+function closeForm4() {
+  document.getElementById("myForm4").style.display = "none";
+}
+
+const profileInput = document.getElementById('profilePictureUpload');
+const profilePreview = document.getElementById('preview_profile');
+
+if (profileInput && profilePreview) {
+    profileInput.addEventListener('change', (event) => {
+      const file = event.target.files[0];
+      if (file) {
+        profilePreview.src = URL.createObjectURL(file);
+
+        document.querySelector('.profile_holder').style.display = "none";
+        profilePreview.style.display = "block";
+      }
+    });
+}
+const coverInput = document.getElementById('coverPhotoUpload');
+const coverPreview = document.getElementById('preview_cover');
+
+if (coverInput && coverPreview) {
+    coverInput.addEventListener('change', (event) => {
+      const file = event.target.files[0];
+      if (file) {
+        coverPreview.src = URL.createObjectURL(file);
+
+        document.querySelector('.cover_holder').style.display = "none";
+        coverPreview.style.display = "block";
+      }
+    });
+}
+["myForm2", "myForm4"].forEach(formId => {
+  const form = document.getElementById(formId);
+  if (form) {
+    form.addEventListener("submit", (event) => {
+    
+
+      var x = document.getElementById("snackbar");
+      x.className = "show";
+      setTimeout(function() {
+        x.className = x.className.replace("show", "");
+      }, 5000);
+    });
+  }
+});
+
+
 </script>
+
+
+
 {% endblock %}
 

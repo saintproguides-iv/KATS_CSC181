@@ -10,7 +10,7 @@
 <div>
   
   <div><a class="invisibutton2" href="{{url_for('profile.profile_page', ProfileID = row[2] )}}"><img class = "circol" src= {{ row[0] }} style="width:64px;height:64px;"></a></div>
-  <div class="divy"> {{row[3]}}</div>
+  <div class="divy"><a href="{{url_for('profile.profile_page', ProfileID = row[2] )}}"> {{row[3]}}</a></div>
   <div class="divy2"> {{row[5]}}</div>
   <div class="divy4">Rate: {{row[4]}}/5</div>
   {%if row[2] == session["user_id"]%}
@@ -27,8 +27,8 @@
      {% endfor %}
       </select>
        <input  type="hidden" name="postid" value = {{ row[1] }}></input>
-       <input class = "uno" type="text" name="Offeredit" placeholder="Edit Offer">
-       <input class = "uno" type="text" name="Swapedit" placeholder="Edit Swap">
+       <input class = "uno" type="text" name="Offeredit" placeholder="Edit Offer" value = {{ row [8] }}>
+       <input class = "uno" type="text" name="Swapedit" placeholder="Edit Swap" value={{ row [9] }}>
      <div class= "mrgn4" >
      <input type="submit" value="Update"  onclick="return confirm('Are you sure you want to update this post?')" class= "butonedit">
       </div>

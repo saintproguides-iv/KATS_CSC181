@@ -128,11 +128,22 @@ def update_profile(profpic_file):
             cur.execute(query
             ,
             (prof_photo_url, session["user_id"] ))
+            
+            
+            twoquery = '''UPDATE feed_block SET post_pic = %s WHERE poster_id = %s '''
+            cur.execute(twoquery
+            ,
+            (prof_photo_url, session["user_id"] ))
+            flash_message=True
+           
             conn.commit()
             conn.close()
+            return flash_message
         except Exception as e:
             print(f"Error uploading cover photo: {e}")
             flash("Failed to upload cover photo.")
+            flash_message=False
+            return flash_message
 
 def update_bio(bio, interests):
     conn = get_conn()
