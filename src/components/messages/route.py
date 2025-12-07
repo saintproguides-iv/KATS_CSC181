@@ -54,6 +54,12 @@ messages_bp = Blueprint(
     url_prefix='/messages'  # Added URL prefix
 )
 
+# ========== SOCKETIO HELPER ==========
+def get_socketio_instance():
+    """Get socketio instance from app context"""
+    from flask import current_app
+    return current_app.extensions.get('socketio')
+
 # ========== SIMPLE USER MANAGEMENT ==========
 def get_current_user_id():
     """Get user ID from session or query parameter"""
@@ -69,9 +75,95 @@ def get_current_user_id():
             return int(user_id)
         except:
             pass
-
     
-    return None  
+    return None
+
+# ========== UNIFIED MESSAGE SENDING FUNCTION ==========
+def send_message_via_socket(user_id, receiver_id, message_text):
+    """Unified function to send messages via SocketIO - FIXED VERSION"""
+    try:
+        # Convert to int
+        receiver_id = int(receiver_id)
+        
+        print(f"DEBUG SEND: User {user_id} sending to {receiver_id}: '{message_text}'")
+        
+        # Create message in database
+        with get_db_cursor(dict_cursor=True) as cursor:
+            cursor.callproc('create_message', [user_id, receiver_id, message_text])
+            message_id = cursor.fetchone()[0]
+            
+            print(f"DEBUG SEND: Message created with ID: {message_id}")
+            
+            # Get the NEWLY CREATED message details
+            cursor.execute("""
+                SELECT 
+                    m.id as message_id,
+                    m.sender_id,
+                    m.receiver_id,
+                    m.message_text,
+                    m.is_read,
+                    m.created_at,
+                    u.name as sender_name
+                FROM messages m
+                JOIN user_profile u ON u.id = m.sender_id
+                WHERE m.id = %s
+            """, (message_id,))
+            
+            message_data = cursor.fetchone()
+            
+            if not message_data:
+                print(f"ERROR: Could not fetch newly created message {message_id}")
+                return None
+            
+            print(f"DEBUG SEND: Retrieved message data: {dict(message_data)}")
+            
+            # Build the payload - CRITICAL: Use correct field names
+            message_payload = {
+                'id': str(message_data['message_id']),  # Frontend expects string
+                'sender_id': int(message_data['sender_id']),
+                'receiver_id': int(message_data['receiver_id']),
+                'message_text': message_data['message_text'],  # This is what frontend expects
+                'text': message_data['message_text'],  # Also include 'text' for compatibility
+                'is_read': bool(message_data['is_read']),
+                'created_at': message_data['created_at'].isoformat(),
+                'sender_name': message_data['sender_name']
+            }
+            
+            print(f"DEBUG SEND: Payload to send: {message_payload}")
+            
+            # Get socketio instance
+            socketio = get_socketio_instance()
+            if not socketio:
+                print("ERROR: socketio instance not found!")
+                return None
+            
+            # Generate conversation room ID
+            user1_id, user2_id = sorted([user_id, receiver_id])
+            conversation_id = f"conversation_{user1_id}_{user2_id}"
+            
+            print(f"DEBUG SEND: Emitting to rooms:")
+            print(f"  - Conversation room: {conversation_id}")
+            print(f"  - Sender room: user_{user_id}")
+            print(f"  - Receiver room: user_{receiver_id}")
+            
+            # Emit to conversation room
+            socketio.emit('new_message', message_payload, room=conversation_id)
+            
+            # ALSO emit to sender's personal room (so they see it immediately)
+            socketio.emit('new_message', message_payload, room=f"user_{user_id}")
+            
+            # Send notification to receiver
+            socketio.emit('new_message_notification', message_payload, room=f"user_{receiver_id}")
+            
+            print(f"DEBUG SEND: Emit completed successfully")
+            
+            return message_payload
+    
+    except Exception as e:
+        print(f"ERROR in send_message_via_socket: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        raise
 
 # ========== PAGE ROUTES ==========
 @messages_bp.route('/')
@@ -149,24 +241,30 @@ def get_messages_api(other_user_id):
 
 @messages_bp.route('/api/send', methods=['POST'])
 def send_message_api():
-    """Send a new message"""
+    """Send a new message via API (uses unified SocketIO function)"""
     try:
         user_id = get_current_user_id()
         data = request.get_json()
         receiver_id = data.get('receiver_id')
-        message_text = data.get('message')  # Note: HTML sends 'message' not 'message_text'
+        message_text = data.get('message')
         
         if not receiver_id or not message_text:
             return jsonify({'error': 'Missing receiver_id or message'}), 400
         
-        with get_db_cursor() as cursor:
-            cursor.callproc('create_message', [user_id, receiver_id, message_text])
-            message_id = cursor.fetchone()[0]
-            
+        # Use the unified function
+        message_payload = send_message_via_socket(user_id, receiver_id, message_text)
+        
+        if message_payload:
             return jsonify({
                 'success': True,
-                'message_id': str(message_id)
+                'message': 'Message sent successfully',
+                'message_data': message_payload
             })
+        else:
+            return jsonify({
+                'success': False,
+                'error': 'Failed to send message'
+            }), 500
     
     except Exception as e:
         print(f"Error in send_message: {e}")
@@ -191,16 +289,55 @@ def mark_messages_read_api(sender_id):
         print(f"Error in mark_messages_read: {e}")
         return jsonify({'error': str(e)}), 500
 
+@messages_bp.route('/api/users/search')
+def search_users_api():
+    """Search users for starting new conversations"""
+    try:
+        user_id = get_current_user_id()
+        query = request.args.get('q', '')
+        
+        if not query or len(query) < 2:
+            return jsonify([])
+        
+        with get_db_cursor(dict_cursor=True) as cursor:
+            # Search users excluding current user
+            cursor.execute("""
+                SELECT id, name, email, profile_pic
+                FROM user_profile
+                WHERE (name ILIKE %s OR email ILIKE %s)
+                AND id != %s
+                LIMIT 10
+            """, (f'%{query}%', f'%{query}%', user_id))
+            
+            users = cursor.fetchall()
+            
+            users_list = []
+            for user in users:
+                users_list.append({
+                    'id': user['id'],
+                    'name': user['name'],
+                    'email': user['email'],
+                    'profile_pic': user['profile_pic'] or '/assets/images/image.png'
+                })
+            
+            return jsonify(users_list)
+    
+    except Exception as e:
+        print(f"Error in search_users: {e}")
+        return jsonify({'error': str(e)}), 500
+
 # ========== SOCKETIO EVENT HANDLERS ==========
 def register_socket_handlers(socketio):
     """Register all SocketIO event handlers"""
     
     def get_user_from_socket():
         """Get user ID from SocketIO session"""
-        # Simple implementation - store user_id in socketio session
+        # Get from socketio sessions if exists
         if hasattr(socketio, 'user_sessions'):
             return socketio.user_sessions.get(request.sid)
-        return None
+        
+        # Fallback: try to get from current request
+        return get_current_user_id()
     
     @socketio.on('connect')
     def handle_connect():
@@ -226,7 +363,9 @@ def register_socket_handlers(socketio):
         
         # Clean up session storage
         if hasattr(socketio, 'user_sessions'):
-            socketio.user_sessions.pop(request.sid, None)
+            user_id = socketio.user_sessions.pop(request.sid, None)
+            if user_id:
+                print(f"User {user_id} disconnected from session {request.sid}")
     
     @socketio.on('join_conversation')
     def handle_join_conversation(data):
@@ -283,7 +422,7 @@ def register_socket_handlers(socketio):
     
     @socketio.on('send_message')
     def handle_send_message(data):
-        """Handle sending a new message"""
+        """Handle sending a new message via socket"""
         user_id = get_user_from_socket()
         if not user_id:
             emit('error', {'message': 'User not identified'})
@@ -292,56 +431,22 @@ def register_socket_handlers(socketio):
         receiver_id = data.get('receiver_id')
         message_text = data.get('message')
         
+        print(f"SOCKET SEND: User {user_id} wants to send to {receiver_id}: '{message_text}'")
+
         if not receiver_id or not message_text:
             emit('error', {'message': 'Missing receiver_id or message'})
             return
         
         try:
-            receiver_id = int(receiver_id)
-        except ValueError:
-            emit('error', {'message': 'Invalid receiver ID'})
-            return
+            # Use the unified function
+            message_payload = send_message_via_socket(user_id, receiver_id, message_text)
+            
+            if not message_payload:
+                emit('error', {'message': 'Failed to send message'})
+            else:
+                print(f"SOCKET SEND: Success! Sent message ID: {message_payload['id']}")
+            # Note: The emit is already handled inside send_message_via_socket
         
-        try:
-            # Create message in database
-            with get_db_cursor(dict_cursor=True) as cursor:
-                cursor.callproc('create_message', [user_id, receiver_id, message_text])
-                message_id = cursor.fetchone()[0]
-                
-                # Get user name from database
-                cursor.execute("SELECT name FROM user_profile WHERE id = %s", (user_id,))
-                user_data = cursor.fetchone()
-                sender_name = user_data['name'] if user_data else f"User {user_id}"
-                
-                # Get the full message details
-                cursor.callproc('get_messages_between_users', [user_id, receiver_id, 1, 0])
-                message_data = cursor.fetchone()
-                
-                if message_data:
-                    message_payload = {
-                        'id': str(message_data['message_id']),
-                        'sender_id': message_data['sender_id'],
-                        'receiver_id': message_data['receiver_id'],
-                        'message_text': message_data['message_text'],
-                        'message_type': message_data['message_type'],
-                        'is_read': message_data['is_read'],
-                        'created_at': message_data['created_at'].isoformat(),
-                        'is_own_message': True,  # Since current user sent it
-                        'sender_name': sender_name,
-                        'username': sender_name
-                    }
-                    
-                    # Send to conversation room
-                    user1_id, user2_id = sorted([user_id, receiver_id])
-                    conversation_id = f"conversation_{user1_id}_{user2_id}"
-                    
-                    emit('new_message', message_payload, room=conversation_id)
-                    
-                    # Send notification to receiver
-                    emit('new_message_notification', message_payload, room=f"user_{receiver_id}")
-                else:
-                    emit('error', {'message': 'Failed to retrieve sent message'})
-                
         except Exception as e:
             print(f"Error in handle_send_message: {e}")
             emit('error', {'message': f'Failed to send message: {str(e)}'})
@@ -401,50 +506,12 @@ def register_socket_handlers(socketio):
         user_id = get_user_from_socket()
         if not user_id:
             return
-    
-    # Leave any conversation rooms
+        
+        # Leave any conversation rooms
         if 'active_rooms' in session:
             for room in list(session['active_rooms']):
                 if room.startswith('conversation_'):
                     leave_room(room)
                     session['active_rooms'].remove(room)
-    
-        emit('left_conversation', {'status': 'success'})            
-
-@messages_bp.route('/api/users/search')
-def search_users_api():
-    """Search users for starting new conversations"""
-    try:
-        user_id = get_current_user_id()
-        query = request.args.get('q', '')
         
-        if not query or len(query) < 2:
-            return jsonify([])
-        
-        with get_db_cursor(dict_cursor=True) as cursor:
-            # Search users excluding current user
-            cursor.execute("""
-                SELECT id, name, email, profile_pic
-                FROM user_profile
-                WHERE (name ILIKE %s OR email ILIKE %s)
-                AND id != %s
-                LIMIT 10
-            """, (f'%{query}%', f'%{query}%', user_id))
-            
-            users = cursor.fetchall()
-            
-            users_list = []
-            for user in users:
-                users_list.append({
-                    'id': user['id'],
-                    'name': user['name'],
-                    'email': user['email'],
-                    'profile_pic': user['profile_pic'] or '/assets/images/image.png'
-                })
-            
-            return jsonify(users_list)
-    
-    except Exception as e:
-        print(f"Error in search_users: {e}")
-        return jsonify({'error': str(e)}), 500
-    
+        emit('left_conversation', {'status': 'success'})

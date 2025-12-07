@@ -57,6 +57,7 @@ def create_app():
     app.register_blueprint(profile_bp, url_prefix='/profile')
     app.register_blueprint(settings_bp, url_prefix='/settings')
 
-    
+    #something so socketio can be accessed and store instances of flask
+    app.extensions['socketio'] = socketio
 
     return app
