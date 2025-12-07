@@ -24,6 +24,8 @@ def fetch_swaps_data(user_id, status_filter=None, is_outgoing=None):
                 s.cancellation_feedback,
                 s.offerer_id,
                 s.requester_id,
+                s.offerer_verified_photo,    -- NEW FIELD (Assumed)
+                s.requester_verified_photo,  -- NEW FIELD (Assumed)
                 CASE
                     WHEN s.offerer_id = %s THEN r.name  -- If I am the offerer, show the requester's name
                     ELSE o.name                       -- If I am the requester, show the offerer's name
@@ -43,14 +45,14 @@ def fetch_swaps_data(user_id, status_filter=None, is_outgoing=None):
             base_query += " AND s.status = %s"
             params.append(status_filter)
 
-        # Direction Filtering (for Pending/Sent Requests)
+        # Direction Filtering (for Incoming/Sent Requests)
         if is_outgoing is not None:
             if is_outgoing:
                 # Sent Request: User is the requester/initiator
                 base_query += " AND s.requester_id = %s"
                 params.append(user_id)
             else:
-                # Pending Request: User is the offerer/recipient
+                # Incoming Request: User is the offerer/recipient
                 base_query += " AND s.offerer_id = %s"
                 params.append(user_id)
                 
@@ -59,7 +61,14 @@ def fetch_swaps_data(user_id, status_filter=None, is_outgoing=None):
         cur.execute(base_query, tuple(params))
         
         columns = [desc[0] for desc in cur.description]
-        swaps_list = [dict(zip(columns, row)) for row in cur.fetchall()]
+        # Calculate completion count for the front-end display (X/2)
+        swaps_list = []
+        for row in cur.fetchall():
+            swap = dict(zip(columns, row))
+            # Calculate the count based on the two new boolean fields
+            swap['completion_count'] = (1 if swap['offerer_verified_photo'] else 0) + \
+                                      (1 if swap['requester_verified_photo'] else 0)
+            swaps_list.append(swap)
         
     except psycopg2.Error as e:
         # Re-raise the exception to be handled by the controller/route function
@@ -69,6 +78,64 @@ def fetch_swaps_data(user_id, status_filter=None, is_outgoing=None):
             conn.close()
             
     return swaps_list
+
+def record_photo_proof(swap_id, user_id, file_path):
+    """
+    Records the photo path, sets the user's verification flag, and finalizes if possible.
+    Returns the new status ('completed' or 'pending_completion').
+    """
+    conn = None
+    try:
+        conn = config.get_db_connection()
+        cur = conn.cursor()
+        
+        # 1. Fetch current status and IDs
+        cur.execute("""
+            SELECT status, offerer_id, requester_id, offerer_verified_photo, requester_verified_photo 
+            FROM swaps WHERE id = %s
+        """, (swap_id,))
+        swap = cur.fetchone()
+        
+        if not swap or swap[0] != 'active':
+            return None, "Swap is not active or does not exist."
+            
+        current_db_status, offerer_id, requester_id, offerer_done, requester_done = swap
+
+        # 2. Determine which flag/path to update
+        if user_id == offerer_id and not offerer_done:
+            update_field = 'offerer'
+            offerer_done = True
+        elif user_id == requester_id and not requester_done:
+            update_field = 'requester'
+            requester_done = True
+        else:
+            return None, "You have already submitted photo proof for this swap."
+
+        # 3. Perform the update (set flag and path)
+        cur.execute(f"""
+            UPDATE swaps SET 
+                {update_field}_verified_photo = TRUE, 
+                {update_field}_photo_path = %s
+            WHERE id = %s
+        """, (file_path, swap_id))
+        
+        conn.commit()
+
+        # 4. Check for final completion
+        if offerer_done and requester_done:
+            # Final step: Set status to completed
+            cur.execute("UPDATE swaps SET status = 'completed' WHERE id = %s", (swap_id,))
+            conn.commit()
+            return 'completed', None
+        else:
+            # Status remains 'active' (effectively 'pending_completion')
+            return 'active', None 
+
+    except psycopg2.Error as e:
+        if conn: conn.rollback()
+        raise e
+    finally:
+        if conn: conn.close()
 
 def perform_swap_action(swap_id, action, user_id):
     """
@@ -81,27 +148,60 @@ def perform_swap_action(swap_id, action, user_id):
         cur = conn.cursor()
         
         # Fetch the swap details
-        cur.execute("SELECT status, offerer_id, requester_id FROM swaps WHERE id = %s", (swap_id,))
+        cur.execute("""
+                SELECT 
+                status, 
+                offerer_id, 
+                requester_id,
+                offerer_verified_photo,     
+                requester_verified_photo    
+            FROM swaps WHERE id = %s
+        """, (swap_id,))
         swap = cur.fetchone()
         
         if not swap:
             return None, "Swap not found"
             
-        current_db_status, offerer_id, requester_id = swap
+        current_db_status, offerer_id, requester_id, offerer_verified_photo, requester_verified_photo = swap
         new_status = None
         feedback = None 
 
-        # Determine the action and new status
-        if action == 'accept' and user_id == offerer_id and current_db_status == 'pending_request':
-            new_status = 'active'
-        elif action == 'decline' and user_id == offerer_id and current_db_status == 'pending_request':
-            new_status = 'cancelled'
-            feedback = "Declined by recipient." 
-        elif action == 'cancel' and user_id in (offerer_id, requester_id) and current_db_status == 'pending_request':
-            new_status = 'cancelled'
-            feedback = f"Cancelled by user."
-        elif action == 'complete' and user_id in (offerer_id, requester_id) and current_db_status == 'active':
-            new_status = 'completed'
+        # Logic for INCOMING REQUESTS (Accept/Decline)
+        if current_db_status == 'incoming_request':
+            if action == 'accept' and user_id == offerer_id:
+                new_status = 'active'
+            elif action == 'decline' and user_id == offerer_id:
+                new_status = 'cancelled'
+                feedback = "Declined by recipient." 
+            elif action == 'cancel' and user_id in (offerer_id, requester_id):
+                new_status = 'cancelled'
+                feedback = f"Cancelled by user."
+        
+        # Logic for ACTIVE SWAPS (Cancellation Conflict Check)
+        elif current_db_status == 'active' and action == 'cancel' and user_id in (offerer_id, requester_id):
+            
+            partner_verified = False
+            
+            # Check if the *partner* has verified their part of the swap.
+            # This logic safely handles None/NULL values by only checking if the value is explicitly True.
+            if user_id == offerer_id:
+                # I am the offerer, checking if the requester has verified
+                if requester_verified_photo is True:
+                     partner_verified = True
+            elif user_id == requester_id:
+                # I am the requester, checking if the offerer has verified
+                if offerer_verified_photo is True:
+                    partner_verified = True
+                    
+            if partner_verified:
+                # CONFLICT PREVENTED: Block cancellation if completion proof has started.
+                return None, "Cancellation failed: Partner has already provided photo verification."
+            else:
+                new_status = 'cancelled'
+                feedback = f"Cancelled by user."
+        
+        elif action == 'complete':
+            return None, "Completion action must be done via the photo submission modal."
 
         # Perform the Update
         if new_status:
@@ -156,7 +256,7 @@ def fetch_post_details(post_id: int):
 
 def create_pending_swap(offerer_id: int, requester_id: int, offer_text: str, swap_for_text: str) -> bool:
     """
-    Inserts a new swap request into the swaps table with status 'pending_request'.
+    Inserts a new swap request into the swaps table with status 'incoming_request'.
     Returns True on successful commit.
     """
     conn = None
@@ -166,7 +266,7 @@ def create_pending_swap(offerer_id: int, requester_id: int, offer_text: str, swa
 
         cur.execute("""
             INSERT INTO swaps (offerer_id, requester_id, status, offer_text, swap_for_text)
-            VALUES (%s, %s, 'pending_request', %s, %s);
+            VALUES (%s, %s, 'incoming_request', %s, %s);
         """, (offerer_id, requester_id, offer_text, swap_for_text))
         
         conn.commit()

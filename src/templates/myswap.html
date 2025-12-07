@@ -14,7 +14,7 @@ My Swap
         {% set statuses = [
             'All Swaps', 
             'Active', 
-            'Pending Request', 
+            'Incoming Request', 
             'Sent Request', 
             'Completed', 
             'Cancelled'
@@ -43,7 +43,7 @@ My Swap
                  {% set col_width = 'col-3' %}
             {% endif %}
             
-            {% if current_status in ['Pending Request', 'Sent Request'] and index == 3 %}
+            {% if current_status in ['Incoming Request', 'Sent Request'] and index == 3 %}
                  {% set col_width = 'col-4' %}
             {% endif %}
             
@@ -71,12 +71,37 @@ My Swap
                     <div class="col-2 p-2">
                         <div class="swap-status-card status-{{ swap.status|lower|replace(' ', '-') }}">
                             
-                            {% if swap.status == 'pending_request' %}
-                                Pending Request  {% else %}
-                                {{ swap.status|title }} {% endif %}
+                            {% set completion_count = (swap.offerer_verified_photo or 0) + (swap.requester_verified_photo or 0) %}
                             
-                            {% if current_status == 'Active' and swap.is_user_requester %}
-                                <span class="rate-user-text">(Rate this user)</span>
+                            {% if current_status == 'Sent Request' %}
+                                Sent Request
+                            
+                            {% elif current_status == 'Incoming Request' %}
+                                Incoming Request
+                            
+                            {% elif current_status == 'Active' %}
+                                
+                                {% if completion_count == 1 %}
+                                    Pending Completion
+                                {% else %}
+                                    Active
+                                {% endif %}
+                            
+                            {% elif current_status == 'All Swaps' %}
+                                
+                                {% if swap.status == 'incoming_request' %}
+                                    {% if swap.is_user_requester %}
+                                        Sent Request
+                                    {% else %}
+                                        Incoming Request
+                                    {% endif %}
+                                    
+                                {% else %}
+                                    {{ swap.status|title|replace('_', ' ') }}
+                                {% endif %}
+                            
+                            {% else %}
+                                {{ swap.status|title }} 
                             {% endif %}
                         </div>
                     </div>
@@ -93,11 +118,11 @@ My Swap
                     </div>
                 {% endif %}
                 
-                {% if current_status in ['Pending Request', 'Sent Request', 'Active'] %}
-                    {% set action_col_class = 'col-4' if current_status in ['Pending Request', 'Sent Request'] else 'col-2' %}
+                {% if current_status in ['Incoming Request', 'Sent Request', 'Active'] %}
+                    {% set action_col_class = 'col-4' if current_status in ['Incoming Request', 'Sent Request'] else 'col-2' %}
                     <div class="{{ action_col_class }} p-2 d-flex align-items-center justify-content-center">
                         
-                        {% if current_status == 'Pending Request' %}
+                        {% if current_status == 'Incoming Request' %}
                             <div class="d-flex gap-2 justify-content-center w-100"> 
                                 <form method="POST" action="{{ url_for('myswap.swap_action', swap_id=swap.id, action='accept') }}" class="flex-grow-1">
                                     <button type="submit" class="btn btn-sm action-accept w-100">Accept</button>
@@ -113,12 +138,21 @@ My Swap
                             </form>
                         
                         {% elif current_status == 'Active' %}
+                            {% set completion_count = (swap.offerer_verified_photo or 0) + (swap.requester_verified_photo or 0) %}
+                            {% set user_verified = (swap.is_user_offerer and swap.offerer_verified_photo) or (swap.is_user_requester and swap.requester_verified_photo) %}
+                            {% set completion_started = completion_count >= 1 %}
+
                             <div class="d-flex align-items-center">
-                                <form method="POST" action="{{ url_for('myswap.swap_action', swap_id=swap.id, action='complete') }}" class="me-2">
-                                    <button type="submit" class="btn btn-sm action-complete">
-                                        Complete (0/2) 
-                                    </button>
-                                </form>
+                                <button 
+                                    class="btn btn-sm action-complete me-2"
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#photoVerificationModal" 
+                                    data-swap-id="{{ swap.id }}"
+                                    {% if user_verified %}
+                                        disabled title="Your proof has been submitted. Awaiting partner."
+                                    {% endif %}>
+                                    Complete ({{ completion_count }}/2) 
+                                </button>
                                 
                                 <div class="dropdown">
                                     <button class="btn btn-sm action-more-btn" 
@@ -131,7 +165,11 @@ My Swap
                                     <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="swapActionDropdown_{{ swap.id }}">
                                         <li>
                                             <form method="POST" action="{{ url_for('myswap.swap_action', swap_id=swap.id, action='cancel') }}">
-                                                <button type="submit" class="dropdown-item dropdown-item-cancel">
+                                                <button type="submit" 
+                                                        class="dropdown-item dropdown-item-cancel"
+                                                        {% if completion_started %}
+                                                            disabled title="Cancellation blocked: Verification process has started."
+                                                        {% endif %}>
                                                     Cancel Swap
                                                 </button>
                                             </form>
@@ -149,5 +187,83 @@ My Swap
         {% endfor %}
     </div>
 </div>
+
+<div class="modal fade" id="photoVerificationModal" tabindex="-1" aria-labelledby="photoVerificationModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="photoVerificationModalLabel">Completion Form</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" id="photoUploadForm" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <p>Please upload a clear photo showing the exchanged items or confirmation of delivery to finalize your part of the swap.</p>
+                    
+                    <div id="photoPreviewContainer" class="d-flex justify-content-center mb-3">
+                        <img id="photoPreview" 
+                             src="#" 
+                             alt="Photo Preview" 
+                             style="width: 100%; max-height: 200px; height: auto; object-fit: cover; display: none; border: 1px solid #ccc; border-radius: 4px;">
+                        
+                        <div id="photoPlaceholder" 
+                             style="width: 100%; max-height: 200px; height: 150px; background-color: #f8f8f8; border: 1px dashed #ccc; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #999;">
+                            Photo Preview Area
+                        </div>
+                    </div>
+                    <input type="file" name="photo_file" id="photoFileInput" class="form-control" accept="image/jpeg, image/png" required>
+                    <input type="hidden" name="swap_id_hidden" id="modalSwapId"> 
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Complete</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // NEW JS: Photo Preview Logic
+    document.addEventListener('DOMContentLoaded', function() {
+        const fileInput = document.getElementById('photoFileInput');
+        const photoPreview = document.getElementById('photoPreview');
+        const photoPlaceholder = document.getElementById('photoPlaceholder');
+        
+        if (fileInput) {
+            fileInput.addEventListener('change', function(event) {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(e) {
+                        photoPreview.src = e.target.result;
+                        photoPreview.style.display = 'block';
+                        photoPlaceholder.style.display = 'none';
+                    };
+                    
+                    reader.readAsDataURL(file);
+                } else {
+                    photoPreview.style.display = 'none';
+                    photoPreview.src = '#';
+                    photoPlaceholder.style.display = 'flex';
+                }
+            });
+        }
+    });
+
+    // ORIGINAL JS: Logic to set the dynamic form action (Must be kept functional)
+    document.addEventListener("DOMContentLoaded", () => {
+        document.querySelectorAll(".action-complete").forEach(btn => {
+            btn.addEventListener("click", function () {
+                const swapId = this.dataset.swapId;
+                
+                // Set the hidden field and form action for submission
+                document.getElementById("modalSwapId").value = swapId;
+                const form = document.getElementById("photoUploadForm");
+                form.action = `/myswap/complete_with_photo/${swapId}`;
+            });
+        });
+    });
+</script>
 
 {% endblock %}

@@ -10,7 +10,7 @@ myswap_bp = Blueprint(
 )
 
 @myswap_bp.route('/', defaults={'status': 'all-swaps'}, methods=['GET'])
-@myswap_bp.route('/<status>', methods=['GET'])
+@myswap_bp.route('/<status>', methods=['GET', 'POST'])
 def myswap_page(status):
     """Renders the My Swap page, filtered by status."""
     
@@ -39,15 +39,15 @@ def myswap_page(status):
             column_headers = ['User', 'Transaction', 'Status']
             current_status = 'Completed'
 
-        elif db_status_filter == 'pending request':
+        elif db_status_filter == 'incoming request':
             # Incoming requests (User is the offerer/recipient)
-            swaps_list =my_swap_models.fetch_swaps_data(user_id, status_filter='pending_request', is_outgoing=False)
+            swaps_list =my_swap_models.fetch_swaps_data(user_id, status_filter='incoming_request', is_outgoing=False)
             column_headers = ['User', 'Transaction', 'Actions']
-            current_status = 'Pending Request'
+            current_status = 'Incoming Request'
 
         elif db_status_filter == 'sent request':
             # Outgoing requests (User is the requester/initiator)
-            swaps_list =my_swap_models.fetch_swaps_data(user_id, status_filter='pending_request', is_outgoing=True)
+            swaps_list =my_swap_models.fetch_swaps_data(user_id, status_filter='incoming_request', is_outgoing=True)
             column_headers = ['User', 'Transaction', 'Actions']
             current_status = 'Sent Request'
 
@@ -123,3 +123,57 @@ def swap_action(swap_id, action):
     except psycopg2.Error as e:
         print(f"Database Error during action: {e}")
         return "An error occurred during the transaction.", 500
+    
+
+def allowed_file(filename):
+    # Example: Allow JPG, JPEG, PNG
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in {'png', 'jpg', 'jpeg'}
+
+@myswap_bp.route('/complete_with_photo/<int:swap_id>', methods=['POST'])
+def complete_with_photo(swap_id):
+    user_id = session.get("user_id")
+    if not user_id:
+        return redirect(url_for('auth.login')) 
+    
+    if 'photo_file' not in request.files:
+        flash("No photo file uploaded. Please try again.")
+        return redirect(url_for('myswap.myswap_page', status='active'))
+    
+    file = request.files['photo_file']
+    
+    if file.filename == '':
+        flash("No photo selected.")
+        return redirect(url_for('myswap.myswap_page', status='active'))
+
+    if not allowed_file(file.filename):
+        flash("Invalid file type. Only JPG, PNG allowed.")
+        return redirect(url_for('myswap.myswap_page', status='active'))
+    
+    # --- IMPORTANT: Placeholder for File Saving ---
+    # You must implement secure file storage here (e.g., using os, werkzeug.utils)
+    # unique_filename = secure_filename(file.filename)
+    # file_path = f"/uploads/proof/{unique_filename}" 
+    # file.save(os.path.join(UPLOAD_FOLDER, unique_filename))
+    
+    file_path = f"path/to/uploaded/{swap_id}_{user_id}.jpg" # Placeholder path
+
+    # 2. Record proof in DB
+    try:
+        # Call the new model function (must be defined in my_swap_models.py)
+        new_status, error_message = my_swap_models.record_photo_proof(swap_id, user_id, file_path)
+        
+        if error_message:
+            flash(f"Error: {error_message}")
+            return redirect(url_for('myswap.myswap_page', status='active'))
+
+        if new_status == 'completed':
+            flash("Swap fully completed! Both parties have provided photo verification.")
+            return redirect(url_for('myswap.myswap_page', status='completed'))
+        else:
+            flash("Photo proof recorded. Awaiting partner's verification.")
+            return redirect(url_for('myswap.myswap_page', status='active'))
+            
+    except Exception as e:
+        print(f"Server error during photo submission: {e}")
+        flash("A server error occurred during submission.")
+        return "Server error.", 500
