@@ -40,7 +40,23 @@ CREATE TABLE public.swaps (
     offer_text TEXT,
     swap_for_text TEXT,
     cancellation_feedback TEXT,
+    post_id INT REFERENCES feed_block(post_id),
+    offerer_photo_path TEXT,
+    requester_photo_path TEXT,
+    offerer_verified_photo BOOLEAN DEFAULT FALSE,
+    requester_verified_photo BOOLEAN DEFAULT FALSE,
     
     FOREIGN KEY (offerer_id) REFERENCES public.user_profile(id),
     FOREIGN KEY (requester_id) REFERENCES public.user_profile(id)
 );
+
+--------------------------------------------------------
+-- To add new columns to the existing swaps table-------
+--------------------------------------------------------
+
+-- ALTER TABLE public.swaps
+-- ADD COLUMN offerer_photo_path TEXT, 
+-- ADD COLUMN requester_photo_path TEXT;
+-- ADD COLUMN offerer_verified_photo BOOLEAN DEFAULT FALSE,
+-- ADD COLUMN requester_verified_photo BOOLEAN DEFAULT FALSE;
+-- ADD COLUMN post_id INT REFERENCES feed_block(post_id);
