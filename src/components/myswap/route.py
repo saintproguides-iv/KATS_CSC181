@@ -132,6 +132,7 @@ def allowed_file(filename):
 @myswap_bp.route('/complete_with_photo/<int:swap_id>', methods=['POST'])
 def complete_with_photo(swap_id):
     user_id = session.get("user_id")
+   
     if not user_id:
         return redirect(url_for('auth.login')) 
     
@@ -161,6 +162,7 @@ def complete_with_photo(swap_id):
     try:
         # Call the new model function (must be defined in my_swap_models.py)
         new_status, error_message = my_swap_models.record_photo_proof(swap_id, user_id, file_path)
+        
         
         if error_message:
             flash(f"Error: {error_message}")

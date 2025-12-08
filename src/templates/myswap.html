@@ -146,7 +146,7 @@ My Swap
                                 <button 
                                     class="btn btn-sm action-complete me-2"
                                     data-bs-toggle="modal" 
-                                    data-bs-target="#photoVerificationModal" 
+                                    data-bs-target="#photoVerificationModal{{ swap.id }}" 
                                     data-swap-id="{{ swap.id }}"
                                     {% if user_verified %}
                                         disabled title="Your proof has been submitted. Awaiting partner."
@@ -182,13 +182,7 @@ My Swap
                 {% endif %}
 
             </div>
-        {% else %}
-            <div class="text-center p-5 text-muted">No swaps found for the **{{ current_status }}** status.</div>
-        {% endfor %}
-    </div>
-</div>
-
-<div class="modal fade" id="photoVerificationModal" tabindex="-1" aria-labelledby="photoVerificationModalLabel" aria-hidden="true">
+        <div class="modal fade" id="photoVerificationModal{{ swap.id }}" tabindex="-1" aria-labelledby="photoVerificationModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -196,7 +190,14 @@ My Swap
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form method="POST" id="photoUploadForm" enctype="multipart/form-data">
+               <img src = "{{ swap.other_user_profile }}" style="width:84px;height:84px;border-radius: 50%;"></img>
                 <div class="modal-body">
+                    
+                    <input type="text" id = "rated_id" value="{{ swap.other_user_id }}"></input>
+                    <input type="text" id = "rate_swap_id" value="{{ swap.id }}"></input>
+                    {%for i in range(5)%}
+                     <input type="button" value="{{i}}">  </input>
+                    {%endfor%}
                     <p>Please upload a clear photo showing the exchanged items or confirmation of delivery to finalize your part of the swap.</p>
                     
                     <div id="photoPreviewContainer" class="d-flex justify-content-center mb-3">
@@ -221,6 +222,13 @@ My Swap
         </div>
     </div>
 </div>
+        {% else %}
+            <div class="text-center p-5 text-muted">No swaps found for the **{{ current_status }}** status.</div>
+        {% endfor %}
+    </div>
+</div>
+
+
 
 <script>
     // NEW JS: Photo Preview Logic

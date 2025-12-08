@@ -27,9 +27,17 @@ def fetch_swaps_data(user_id, status_filter=None, is_outgoing=None):
                 s.offerer_verified_photo,    -- NEW FIELD (Assumed)
                 s.requester_verified_photo,  -- NEW FIELD (Assumed)
                 CASE
-                    WHEN s.offerer_id = %s THEN r.name  -- If I am the offerer, show the requester's name
-                    ELSE o.name                       -- If I am the requester, show the offerer's name
+                    WHEN s.offerer_id = %s THEN r.name -- If I am the offerer, show the requester's name
+                    ELSE o.name                   -- If I am the requester, show the offerer's name
                 END AS other_user_name,
+                CASE
+				    WHEN s.offerer_id = %s THEN r.profile_pic 
+                    ELSE o.profile_pic
+				END AS other_user_profile,
+                CASE
+				    WHEN s.offerer_id = %s THEN r.id
+                    ELSE o.id
+				END AS other_user_id,
                 (s.requester_id = %s) AS is_user_requester,
                 (s.offerer_id = %s) AS is_user_offerer
             FROM swaps s
@@ -38,7 +46,7 @@ def fetch_swaps_data(user_id, status_filter=None, is_outgoing=None):
             WHERE (s.offerer_id = %s OR s.requester_id = %s)
         """
         
-        params = [user_id] * 5
+        params = [user_id] * 7
 
         # Status Filtering
         if status_filter:
@@ -78,7 +86,6 @@ def fetch_swaps_data(user_id, status_filter=None, is_outgoing=None):
             conn.close()
             
     return swaps_list
-
 def record_photo_proof(swap_id, user_id, file_path):
     """
     Records the photo path, sets the user's verification flag, and finalizes if possible.
@@ -96,6 +103,8 @@ def record_photo_proof(swap_id, user_id, file_path):
         """, (swap_id,))
         swap = cur.fetchone()
         
+        
+
         if not swap or swap[0] != 'active':
             return None, "Swap is not active or does not exist."
             
@@ -105,9 +114,16 @@ def record_photo_proof(swap_id, user_id, file_path):
         if user_id == offerer_id and not offerer_done:
             update_field = 'offerer'
             offerer_done = True
+        
+            
         elif user_id == requester_id and not requester_done:
+            
             update_field = 'requester'
             requester_done = True
+          
+            
+            
+           
         else:
             return None, "You have already submitted photo proof for this swap."
 
