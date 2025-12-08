@@ -51,30 +51,24 @@ Messages
                     </button>
                 </div>
             </div>
-            
+
             <!-- Active conversation -->
-            <div id="activeConversation" class="d-none flex-column h-100">
+            <div id="activeConversation" class="d-flex flex-column h-100 d-none">
                 <!-- Chat Header -->
-                <div class="p-3 border-bottom d-flex align-items-center bg-light">
-                    <button class="btn btn-link text-muted d-md-none me-2" id="backToConversations">
-                        <i class="bi bi-arrow-left"></i>
-                    </button>
-                    <div class="flex-grow-1">
-                        <h5 id="activeChatUserName" class="mb-0"></h5>
-                        <small id="activeChatStatus" class="text-muted">Online</small>
-                    </div>
-                    <div class="dropdown">
-                        <button class="btn btn-link text-muted" type="button" data-bs-toggle="dropdown">
-                            <i class="bi bi-three-dots-vertical"></i>
-                        </button>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>View profile</a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item text-danger" href="#"><i class="bi bi-trash me-2"></i>Delete conversation</a></li>
-                        </ul>
-                    </div>
+                <div id="conversationHeader" class="p-3 border-bottom d-flex align-items-center bg-light">
+                    <div class="d-flex align-items-center flex-grow-1">
+                        <img id ="activeChatUserImage" src="" 
+                        class="rounded-circle me-3"
+                        style="width: 42px; height: 42px; object-fit: cover;"
+                        >
+                        <div>    
+                            <h5 id="activeChatUserName" class="mb-0"></h5>
+                            <small id="activeChatStatus" class="text-muted">Online</small>
+                        </div>
+                    </div>    
                 </div>
-                
+             
+
                 <!-- Messages Container -->
                 <div id="messagesContainer" class="flex-grow-1 overflow-auto p-3 bg-light-subtle">
                     <!-- Messages will appear here -->
@@ -103,6 +97,8 @@ Messages
         </div>
     </div>
 </div>
+
+
 
 <!-- ========== USER SEARCH MODAL ========== -->
 <div class="modal fade" id="userSearchModal" tabindex="-1" aria-hidden="true">

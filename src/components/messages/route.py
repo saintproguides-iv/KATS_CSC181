@@ -515,3 +515,49 @@ def register_socket_handlers(socketio):
                     session['active_rooms'].remove(room)
         
         emit('left_conversation', {'status': 'success'})
+
+
+
+
+@messages_bp.route('/api/users/<int:user_id>/status')
+def get_user_status_api(user_id):
+    """Get user status (online/offline)"""
+    try:
+        current_user_id = get_current_user_id()
+        
+        with get_db_cursor(dict_cursor=True) as cursor:
+            # Get user info
+            cursor.execute("""
+                SELECT id, name, profile_pic
+                FROM user_profile 
+                WHERE id = %s
+            """, (user_id,))
+            
+            user_data = cursor.fetchone()
+            
+            if not user_data:
+                return jsonify({'error': 'User not found'}), 404
+            
+            # Check if user is connected via socket (basic version)
+            socketio = get_socketio_instance()
+            is_online = False
+            
+            if socketio and hasattr(socketio, 'user_sessions'):
+                # Check if user has active socket connections
+                for sid, uid in socketio.user_sessions.items():
+                    if uid == user_id:
+                        is_online = True
+                        break
+            
+            return jsonify({
+                'id': user_data['id'],
+                'name': user_data['name'],
+                'profile_pic': user_data['profile_pic'] or '/assets/images/image.png',
+                'is_online': is_online,
+                'last_seen': None,  # Add if you have last_seen field in your database
+                'status': 'online' if is_online else 'offline'
+            })
+    
+    except Exception as e:
+        print(f"Error in get_user_status: {e}")
+        return jsonify({'error': str(e)}), 500

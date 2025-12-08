@@ -1,4 +1,4 @@
-// ========== GLOBAL VARIABLES ==========
+// GLOBAL VARIABLES
 let socket = null;
 let currentUser = null;
 let activeConversation = null;
@@ -9,13 +9,13 @@ let processedMessageIds = new Set();
 let lastMessageTime = 0;
 let messageStore = new Map();
 
-// ========== DOM ELEMENTS ==========
+// DOM ELEMENTS 
 let elements = {};
 
-// ========== TEMPLATES ==========
+//  TEMPLATES 
 let templates = {};
 
-// ========== INITIALIZATION ==========
+// INITIALIZATION 
 function initMessaging(userId) {
     currentUser = parseInt(userId); // Ensure it's a number
     initDomElements();
@@ -30,6 +30,12 @@ function initDomElements() {
         activeConversation: document.getElementById('activeConversation'),
         conversationsList: document.getElementById('conversationsList'),
         messagesContainer: document.getElementById('messagesContainer'),
+
+        // Active Conversation Header Elements <-- ADD THESE
+        conversationHeader: document.getElementById('conversationHeader'), 
+        headerUsername: document.getElementById('headerUsername'),
+        headerProfilePic: document.getElementById('headerProfilePic'),
+        headerStatus: document.getElementById('headerStatus'),
         
         // Buttons
         newMessageBtn: document.getElementById('newMessageBtn'),
@@ -50,7 +56,10 @@ function initDomElements() {
         
         // Chat header
         activeChatUserName: document.getElementById('activeChatUserName'),
-        activeChatStatus: document.getElementById('activeChatStatus')
+        activeChatStatus: document.getElementById('activeChatStatus'),
+
+        activeChatUserImage: document.getElementById('activeChatUserImage'),
+        activeChatHeader: document.querySelector('#activeConversation > .p-3.border-bottom')
     };
 }
 
@@ -75,6 +84,128 @@ function initMessagingApp() {
     
     // Fetch conversations on page load
     fetchConversations();
+}
+
+/**
+ * Reveal an element and its ancestors (remove d-none, inline display:none, visibility:hidden)
+ * and log computed styles for diagnosis.
+ */
+function revealElementAndAncestors(el) {
+    if (!el) return;
+    const path = [];
+    let node = el;
+    while (node && node.nodeType === 1) {
+        path.push(node);
+        node = node.parentElement;
+    }
+
+    // Log computed styles from target up to body for diagnosis
+    console.groupCollapsed('Header visibility diagnostic');
+    path.slice(0, 8).forEach((n, idx) => {
+        const cs = window.getComputedStyle(n);
+        console.log(`#${idx} ${n.tagName.toLowerCase()}${n.id ? '#'+n.id : ''}${n.className ? '.'+n.className.split(' ').join('.') : ''}`, {
+            display: cs.display,
+            visibility: cs.visibility,
+            opacity: cs.opacity,
+            height: n.offsetHeight,
+            inlineStyle: n.getAttribute('style'),
+            classes: n.className
+        });
+    });
+
+    // Remove common hide classes and inline hiding
+    path.forEach(n => {
+        if (n.classList) {
+            n.classList.remove('d-none', 'hidden', 'visually-hidden', 'sr-only');
+        }
+        // remove inline display:none / visibility hidden
+        const s = n.style;
+        if (s) {
+            if (s.display === 'none') s.display = '';
+            if (s.visibility === 'hidden') s.visibility = '';
+        }
+        // ensure z-index so header sits above overlays
+        if (n.id === 'conversationHeader' || n.classList && n.classList.contains('conversation-header')) {
+            n.style.zIndex = '50';
+        }
+    });
+
+    // Force reflow & final computed style log
+    void document.body.offsetHeight;
+    const cs2 = window.getComputedStyle(el);
+    console.log('After reveal target computed:', {
+        display: cs2.display,
+        visibility: cs2.visibility,
+        height: el.offsetHeight,
+        inlineStyle: el.getAttribute('style'),
+        classes: el.className
+    });
+    console.groupEnd();
+}
+
+
+ // Robustly ensure the conversation header is visible because its not showing klaopiadoa
+ 
+function ensureChatHeaderIsVisible() {
+    const candidates = [
+        document.getElementById('conversationHeader'),
+        document.getElementById('conversation-header'),
+        document.querySelector('#activeConversation #conversationHeader'),
+        document.querySelector('.conversation-header'),
+        elements.conversationHeader,
+        elements.activeConversation ? elements.activeConversation.querySelector('.conversation-header') : null
+    ].filter(Boolean);
+
+    if (candidates.length === 0) {
+        console.warn('ensureChatHeaderIsVisible: no header element found - selectors tried.');
+        return;
+    }
+
+    const header = candidates[0];
+    console.log('ensureChatHeaderIsVisible: header found ->', header);
+
+    // Reveal header and ancestors
+    revealElementAndAncestors(header);
+
+
+    // Make header sticky/top so it's not scrolled off or obscured
+    header.style.position = 'sticky';
+    header.style.top = '0';
+    header.style.zIndex = 'auto';
+
+    // Force a solid background and readable text color in case CSS made it blend in
+    header.style.backgroundColor = header.style.backgroundColor || '#ffffff';
+    header.style.color = header.style.color || '#000000';
+    header.style.minHeight = header.style.minHeight || '56px';
+
+    // Ensure activeConversation container is visible
+    const activeConv = document.getElementById('activeConversation') || elements.activeConversation;
+    if (activeConv) {
+        activeConv.classList.remove('d-none');
+        activeConv.style.display = 'flex';
+        activeConv.style.visibility = 'visible';
+    }
+
+    // If header children exist, ensure they are visible and log their state
+    header.querySelectorAll('*').forEach((child, idx) => {
+        child.style.display = child.style.display || '';
+        child.style.visibility = child.style.visibility || '';
+        // Log name/avatar/status elements so we can see if they were updated
+        if (child.id && (child.id === 'activeChatUserName' || child.id === 'activeChatStatus' || child.id === 'activeChatUserImage')) {
+            console.log(`header child [${child.id}] ->`, {
+                text: child.textContent,
+                src: child.src || null,
+                computed: window.getComputedStyle(child).display
+            });
+        }
+    });
+
+    // Force reflow
+    void document.body.offsetHeight;
+    if (header.offsetHeight === 0) {
+        header.style.minHeight = '56px';
+        console.warn('ensureChatHeaderIsVisible: header height was 0, applied minHeight 56px');
+    }
 }
 
 // FLASK-SOCKET.IO FUNCTIONS 
@@ -185,6 +316,13 @@ function initSocketIO() {
         console.log('Socket reconnect failed');
         showToast('Failed to reconnect. Please refresh the page.', 'danger');
     });
+
+    //listen to redirect
+    socket.on('redirect_to_profile', function(data) {
+    if (data.url) {
+        window.location.href = data.url;
+    }
+    });
 }
 
 // CONVERSATION MANAGEMENT
@@ -242,7 +380,7 @@ function renderConversations(conversationsList) {
         img.alt = conversation.other_user.name;
         img.onerror = function() {
             this.src = '/assets/images/image.png';
-        }
+        };
         
         // Set username
         convElement.querySelector('.conversation-username').textContent = 
@@ -283,6 +421,7 @@ function renderConversations(conversationsList) {
     }
 }
 
+
 async function selectConversation(conversation) {
     try {
         //Clear message tracking for new conversation
@@ -290,10 +429,23 @@ async function selectConversation(conversation) {
         messageStore.clear();
         lastMessageTime = 0;
 
-        // Update UI state
+        // Update UI state - Show active conversation, hide placeholder
+        elements.noConversationSelected.style.display = 'none';
         elements.noConversationSelected.classList.add('d-none');
+
+        // Show active conversation
         elements.activeConversation.classList.remove('d-none');
+        elements.activeConversation.style.display = 'flex';
         
+        // IMPORTANT: Reset and show the entire active conversation container
+        document.querySelectorAll('#activeConversation > *').forEach(child => {
+            child.style.display = '';
+            child.style.visibility = 'visible';
+        });
+
+        // make sure header area is visible
+        ensureChatHeaderIsVisible();
+
         // Set active conversation
         activeConversation = {
             userId: parseInt(conversation.other_user.id),
@@ -301,10 +453,46 @@ async function selectConversation(conversation) {
             userAvatar: conversation.other_user.profile_pic || '/assets/images/image.png',
             conversationId: conversation.conversation_id
         };
-        
+        //update user image in header
+        const userImageElement = document.getElementById('activeChatUserImage');
+        if (userImageElement) {
+            userImageElement.src = conversation.other_user.profile_pic || '/assets/images/image.png';
+        }
+
         // Update chat header
         elements.activeChatUserName.textContent = conversation.other_user.name;
-        elements.activeChatStatus.textContent = 'Online';
+        
+        // online/offline status - support both 'is_online' and 'online' shapes
+        if (conversation.other_user.is_online !== undefined) {
+            if (conversation.other_user.is_online) {
+                elements.activeChatStatus.textContent = 'Online';
+                elements.activeChatStatus.className = 'text-success';
+            } else {
+                elements.activeChatStatus.textContent = 'Offline';
+                elements.activeChatStatus.className = 'text-muted';
+            }
+        } else if (conversation.other_user.online !== undefined) {
+            if (conversation.other_user.online) {
+                elements.activeChatStatus.textContent = 'Online';
+                elements.activeChatStatus.className = 'text-success';
+            } else {
+                elements.activeChatStatus.textContent = 'Offline';
+                elements.activeChatStatus.className = 'text-muted';
+            }
+        } else {
+            // fallback: clear or fetch status if needed
+            elements.activeChatStatus.textContent = '';
+            elements.activeChatStatus.className = 'text-muted';
+        }
+        
+        // Force header visible again (extra safety)
+        ensureChatHeaderIsVisible();
+        const convHeader = document.getElementById('conversationHeader');
+        if (convHeader) {
+            convHeader.style.display = 'flex';
+            convHeader.classList.remove('d-none');
+            convHeader.style.visibility = 'visible';
+        }
         
         // Highlight in sidebar
         highlightActiveConversation(conversation.other_user.id);
@@ -326,6 +514,52 @@ async function selectConversation(conversation) {
     } catch (error) {
         console.error('Error selecting conversation:', error);
         showToast('Failed to load conversation: ' + error.message, 'danger');
+    }
+    console.log('selectConversation called for:', conversation);
+    console.log('selectConversation header elements', {
+        userNameEl: elements.activeChatUserName,
+        statusEl: elements.activeChatStatus,
+        imgEl: document.getElementById('activeChatUserImage') || null,
+        userNameText: elements.activeChatUserName ? elements.activeChatUserName.textContent : null
+    });
+    ensureChatHeaderIsVisible();
+}
+
+// FETCH USER STATUS 
+async function fetchUserStatus(userId) {
+    try {
+        const response = await fetch(`/messages/api/users/${userId}/status`);
+        
+        if (response.ok) {
+            const data = await response.json();
+            
+            // Update status in UI
+            if (data.is_online) {
+                elements.activeChatStatus.textContent = 'Online';
+                elements.activeChatStatus.className = 'text-success';
+                
+                // Update in activeConversation object
+                if (activeConversation && activeConversation.userId === userId) {
+                    activeConversation.isOnline = true;
+                }
+            } else {
+                elements.activeChatStatus.textContent = `Last seen ${formatLastSeen(data.last_seen)}`;
+                elements.activeChatStatus.className = 'text-muted';
+                
+                if (activeConversation && activeConversation.userId === userId) {
+                    activeConversation.isOnline = false;
+                }
+            }
+        } else {
+            // Default to offline if error
+            elements.activeChatStatus.textContent = 'Offline';
+            elements.activeChatStatus.className = 'text-muted';
+        }
+        
+    } catch (error) {
+        console.error('Error fetching user status:', error);
+        elements.activeChatStatus.textContent = 'Offline';
+        elements.activeChatStatus.className = 'text-muted';
     }
 }
 
@@ -717,7 +951,7 @@ async function startNewConversation(user) {
     }
 }
 
-// ========== UTILITY FUNCTIONS ==========
+// UTILITY FUNCTIONS 
 async function markMessagesAsRead(senderId) {
     try {
         const response = await fetch(`/messages/api/mark_read/${senderId}`, {
@@ -970,7 +1204,7 @@ function formatDateHeader(timestamp) {
     return date.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' });
 }
 
-// ========== EVENT LISTENERS ==========
+// EVENT LISTENERS
 function initEventListeners() {
     // New message button
     if (elements.newMessageBtn) {
@@ -1030,17 +1264,6 @@ function initEventListeners() {
         });
     }
     
-    // Back to conversations (mobile)
-    if (elements.backToConversations) {
-        elements.backToConversations.addEventListener('click', function() {
-            elements.activeConversation.classList.add('d-none');
-            elements.noConversationSelected.classList.remove('d-none');
-            activeConversation = null;
-            // Leave any conversation room
-            socket.emit('leave_conversation');
-        });
-    }
-    
     // User search
     if (elements.userSearchInput) {
         let searchTimeout;
@@ -1075,9 +1298,23 @@ function initEventListeners() {
     if ('Notification' in window && Notification.permission === 'default') {
         Notification.requestPermission();
     }
+    
+    // Make header clickable to visit user profile
+    const conversationHeader = document.getElementById('conversationHeader');
+    if (conversationHeader) {
+        conversationHeader.style.cursor = 'pointer';
+        conversationHeader.addEventListener('click', function() {
+            if (activeConversation && activeConversation.userId) {
+                // Emit event to backend - backend will handle redirect logic
+                socket.emit('view_user_profile', {
+                    user_id: activeConversation.userId
+                });
+            }
+        });
+    }
 }
 
-// ========== EXPORT FUNCTIONS FOR GLOBAL ACCESS ==========
+// EXPORT FUNCTIONS FOR GLOBAL ACCESS
 window.fetchConversations = fetchConversations;
 window.openUserSearchModal = openUserSearchModal;
 window.loadMessages = loadMessages;

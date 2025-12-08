@@ -224,3 +224,20 @@
     align-items: center;
     justify-content: center;
 }
+
+#messageInput {
+    height: 40px !important;
+    max-height: 40px !important;
+    resize: none !important;
+    overflow-y: auto !important;
+}
+
+/* Push conversation content down so the header sits above it nicely */
+#activeConversation {
+    padding-top: 80px !important;
+}
+
+/* Messages container should shrink properly with new padding */
+#messagesContainer {
+    padding-top: 10px; /* optional */
+}
