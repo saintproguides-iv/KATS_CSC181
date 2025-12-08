@@ -112,6 +112,27 @@ right: 0px;
  font-size: 24px;
 }
 /* Get button */
+.rating{
+  display: flex;
+flex-direction: row; /* Each item on its own line */
+justify-content: center; /* Vertical alignment */
+align-items: center; /* Horizontal alignment */
+border: 2px solid #333;
+border-radius: 50%;
+
+  height: 56px;
+  width: 56px;
+ background-color: #BCD0B5;
+}
+.ratingdiv{
+  display: flex;
+flex-direction: row; /* Each item on its own line */
+gap: 10px;
+
+justify-content: center; /* Vertical alignment */
+align-items: center; /* Horizontal alignment */
+
+}
 .div6 {
     
 background-color: #BCD0B5;

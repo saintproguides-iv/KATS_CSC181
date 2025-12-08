@@ -193,11 +193,15 @@ My Swap
                <img src = "{{ swap.other_user_profile }}" style="width:84px;height:84px;border-radius: 50%;"></img>
                 <div class="modal-body">
                     
-                    <input type="text" id = "rated_id" value="{{ swap.other_user_id }}"></input>
-                    <input type="text" id = "rate_swap_id" value="{{ swap.id }}"></input>
+                    <input type="text" name = "rated_id" id = "rated_id" value="{{ swap.other_user_id }}"></input>
+                    <input type="text" name = "rate_swap_id" id = "rate_swap_id" value="{{ swap.id }}"></input>
+                    <div class="ratingdiv">
                     {%for i in range(5)%}
-                     <input type="button" value="{{i}}">  </input>
+                    <div class="rating">
+                        <input  type="radio" name="rating" value={{i}}> {{i}}</input>
+                    </div>
                     {%endfor%}
+                    </div>
                     <p>Please upload a clear photo showing the exchanged items or confirmation of delivery to finalize your part of the swap.</p>
                     
                     <div id="photoPreviewContainer" class="d-flex justify-content-center mb-3">
