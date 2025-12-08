@@ -279,3 +279,44 @@ def create_pending_swap(offerer_id: int, requester_id: int, offer_text: str, swa
     finally:
         if conn:
             conn.close()
+
+def fetch_swap_counts(user_id):
+    """
+    Fetches counts for Active, Pending Request (Incoming), Completed, Sent Request (Outgoing), and Cancelled swaps.
+    Returns a dictionary of counts.
+    """
+    conn = None
+
+    try:
+        conn = config.get_db_connection()
+        cur = conn.cursor()
+        cur.execute("""
+
+            SELECT
+                SUM(CASE WHEN s.status = 'active' THEN 1 ELSE 0 END) AS active_swaps,
+                SUM(CASE WHEN s.status = 'incoming_request' AND s.offerer_id = %s THEN 1 ELSE 0 END) AS incoming_requests,
+                SUM(CASE WHEN s.status = 'completed' THEN 1 ELSE 0 END) AS completed_tasks,
+                SUM(CASE WHEN s.status = 'incoming_request' AND s.requester_id = %s THEN 1 ELSE 0 END) AS sent_requests,
+                SUM(CASE WHEN s.status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled_tasks
+            FROM swaps s
+            WHERE (s.offerer_id = %s OR s.requester_id = %s);
+        """, (user_id, user_id, user_id, user_id))
+
+        counts = cur.fetchone()
+        if counts:
+            columns = [desc[0] for desc in cur.description]
+            return dict(zip(columns, counts))
+        else:
+            return {
+                'active_swaps': 0, 
+                'incoming_requests': 0, 
+                'completed_tasks': 0, 
+                'sent_requests': 0, 
+                'cancelled_tasks': 0
+            }
+
+    except psycopg2.Error as e:
+        raise e
+    finally:
+        if conn:
+            conn.close()
