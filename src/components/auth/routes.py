@@ -155,8 +155,12 @@ def callback():
     # Restrict login to msuiit emails
     domain = id_info.get("hd")
     if domain != "g.msuiit.edu.ph":
-        flash("Only institutional accounts (g.msuiit.edu.ph) are allowed.")
-        return redirect(url_for("auth.login_page"))
+        if current_app.config.get("ENV") == "development":
+            # allow test login
+            print("DEV MODE: Bypassing domain restriction.")
+        else:
+            flash("Only institutional accounts (g.msuiit.edu.ph) are allowed.")
+            return redirect(url_for("auth.login_page"))
 
     google_sub = id_info.get("sub")
     email = id_info.get("email")
@@ -361,3 +365,88 @@ def logout():
 
     # Render a simple template that triggers Google logout via JS
     return render_template("logout.html")
+
+# --------------------READ ME FIRST!!!!----------------------------------------------
+#------------------------------------------------------------------------------------   
+# NOTE THAT WE MUST DECIDE FIRST WHETHER TO KEEP THIS ROUTE OR NOT!!!----------------
+# THIS IS A DEVELOPMENT ONLY ROUTE TO SIMULATE LOGINS FOR TESTING MULTIPLE ACCOUNTS--
+#------------------------------------------------------------------------------------
+#------------------------------------------------------------------------------------
+
+@auth_bp.route("/dev_login/<int:user_id>")
+def dev_login(user_id):
+    """
+    DEVELOPMENT LOGIN ROUTE
+    -----------------------
+    This route allows you to manually log in as any user in the database
+    by their `user_id` without going through Google OAuth. 
+    We will use this for testing multiple accounts during development.
+
+    First, make sure to store a dummy user in the database with the desired `user_id`.
+    
+    INSERT INTO public.user_profile 
+    (google_sub, name, email, profile_pic, cover_photo, interests, bio_description) 
+        VALUES 
+            ('TEST_SUB_USER_X', 
+            'Test User X', 
+            'test.user.x@g.msuiit.edu.ph', 
+            'http://test/pic.jpg',
+            'http://test/cover.jpg',
+            'Coding, Art, Cooking',
+            'Test account for internal swap verification.',
+            )
+        RETURNING id, name; use this to get the user_id.
+
+    USAGE:
+    1. Make sure your Flask app is running in development mode:
+        pipenv shell
+        set FLASK_ENV=development      # Windows CMD or
+        $env:FLASK_ENV="development"   # Windows PowerShell
+
+    2. Run your app:
+        flask run
+
+    3. Access this route in your browser:
+        http://127.0.0.1:5000/auth/dev_login/<user_id>
+       Example: http://127.0.0.1:5000/auth/dev_login/22
+
+    NOTES:
+    - This simulates a real login by creating a session like Google login.
+    """
+
+    # --- Connect to the database and fetch the user by ID
+    conn = get_db_connection()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    cur.execute("SELECT * FROM user_profile WHERE id = %s;", (user_id,))
+    user = cur.fetchone()
+    cur.close()
+    conn.close()
+
+    if not user:
+        return "User not found.", 404
+
+    # --- Manually create session to mimic Google login
+    session["user_id"] = user["id"]
+    session["user_name"] = user.get("name")
+    session["user_email"] = user.get("email")
+    session["profile_pic"] = user.get("profile_pic")
+    session["cover_photo"] = user.get("cover_photo")
+    session["interests"] = user.get("interests")
+    session["bio_description"] = user.get("bio_description")
+
+    # --- Determine if the user's profile is complete
+    session["profile_complete"] = bool(
+        user.get("interests")
+        and user.get("cover_photo")
+        and user.get("profile_pic")
+        and user.get("bio_description")
+    )
+
+    return redirect(url_for("dashboard.dashboard_page"))
+
+# -----------------------------------------------------------------------------------
+#------------------------------------------------------------------------------------
+# NOTE THAT WE MUST DECIDE FIRST WHETHER TO KEEP THIS ROUTE OR NOT!!!----------------
+# THIS IS A DEVELOPMENT ONLY ROUTE TO SIMULATE LOGINS FOR TESTING MULTIPLE ACCOUNTS--
+#------------------------------------------------------------------------------------
+#------------------------------------------------------------------------------------
