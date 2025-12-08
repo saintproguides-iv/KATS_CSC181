@@ -31,6 +31,9 @@ CREATE table categories(
 categories VARCHAR(256),
 id SERIAL PRIMARY KEY )
 
+CREATE table interests(
+name VARCHAR(256)
+)
 
 CREATE TABLE public.swaps (
     id SERIAL PRIMARY KEY,

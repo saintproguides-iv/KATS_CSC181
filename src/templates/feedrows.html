@@ -1,6 +1,6 @@
 <div class="container">
     
-    {% for row in items%}
+{% for row in items%}
 <div class="div1">
     
     <div class="div2">
@@ -9,12 +9,41 @@
    
 <div>
   
-  <div><img class = "circol" src= {{ row[0] }} style="width:64px;height:64px;"></div>
-  <div class="divy"> {{row[3]}}</div>
+  <div><a class="invisibutton2" href="{{url_for('profile.profile_page', ProfileID = row[2] )}}"><img class = "circol" src= {{ row[0] }} style="width:64px;height:64px;"></a></div>
+  <div class="divy"><a href="{{url_for('profile.profile_page', ProfileID = row[2] )}}"> {{row[3]}}</a></div>
   <div class="divy2"> {{row[5]}}</div>
   <div class="divy4">Rate: {{row[4]}}/5</div>
-  <div class="divy3"> <button type = "button" class = "invisibutton"><div><i class="bi bi-three-dots"></i></div> </button></div>
-      
+  {%if row[2] == session["user_id"]%}
+  <div class="divy3"> <button type = "button" class = "invisibutton" onclick = "openForm3({{ row[1] }})"><div><i class="bi bi-three-dots"></i></div> </button></div>
+  {%endif%}   
+  <div class="edit-popup" id="myForm3-{{ row[1] }}" >  
+    
+     <form action="postedit" method="post">
+      <h6 class = "postedittext">Edit Post</h6>
+      <select name="categoriesedit" id="categories" class="quatro">
+
+     {% for catrow in categories%}
+      <option value={{catrow[1]}}>{{catrow[0]}}</option>
+     {% endfor %}
+      </select>
+       <input  type="hidden" name="postid" value = {{ row[1] }}></input>
+       <input class = "uno" type="text" name="Offeredit" placeholder="Edit Offer" value = {{ row [8] }}>
+       <input class = "uno" type="text" name="Swapedit" placeholder="Edit Swap" value={{ row [9] }}>
+     <div class= "mrgn4" >
+     <input type="submit" value="Update"  onclick="return confirm('Are you sure you want to update this post?')" class= "butonedit">
+      </div>
+     </form>
+  
+    <div class = "mrgn3">
+     <form action="postdelete" method="post">   
+       <input type="hidden" name="postid" value = {{ row[1] }}></input>     
+       <input type="submit" value="Delete"  onclick="return confirm('Are you sure you want to delete this post?')" class= "butonedit">
+     </form>
+    </div>
+     <div class = "mrgn2">
+       <button type="button" class="btn cancel" onclick="closeForm3({{ row[1] }})">Close</button>
+     </div>
+  </div>
       
 </div>
    
@@ -42,5 +71,14 @@
     </div>   
 </div>
 
-  {% endfor %}
+{% endfor %}
 </div>
+<script>
+function openForm3(postid) {
+  document.getElementById("myForm3-" + postid).style.display = "block";
+}
+function closeForm3(postid) {
+  document.getElementById("myForm3-" + postid).style.display = "none";
+}
+  
+</script>
