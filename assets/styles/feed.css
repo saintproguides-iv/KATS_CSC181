@@ -111,34 +111,53 @@ right: 0px;
 
  font-size: 24px;
 }
-/* Get button */
-.rating{
- background-color: #6B342A;
+.ratingimg{
+display: flex;
+justify-content: center; /* Vertical alignment */
+align-items: center; /* Horizontal alignment */
+
+}
+.ratingcomments{
+display: flex;
+justify-content: center; /* Vertical alignment */
+align-items: center; /* Horizontal alignment */
+
+}
+.rating {
+  background-color: #6B342A;
   color: #F3EBDF;
-  border-radius: 20px;
-  padding: 10px 32px;
-  font-size: 7.5px;
+  border-radius: 50%;
+  font-size: 12px;
   cursor: pointer;
   transition: all 0.3s ease;
   white-space: nowrap;
-  display: flex;
+  display: inline-flex;
   justify-content: center;
-  align-items: justify;
-  width: 11%;
+  align-items: center;
+  width: 41px;
+  height: 41px;
 }
-.rating input[type="radio"] {
+
+
+input[type="radio"] {
   display: none;
 }
-.rating:hover,
-.rating:has(input:checked) {
-  background-color: #9B4F3B;
-  transform: none
-}
-.ratingdiv{
-  display: flex;
-flex-direction: row; /* Each item on its own line */
-gap: 10px;
 
+
+.rating:hover {
+  background-color: #9B4F3B;
+}
+
+
+input[type="radio"]:checked + .rating {
+  background-color: #9B4F3B;
+}
+
+
+.ratingdiv{
+display: flex;
+flex-direction: row; /* Each item on its own line */
+gap: 20px;
 justify-content: center; /* Vertical alignment */
 align-items: center; /* Horizontal alignment */
 

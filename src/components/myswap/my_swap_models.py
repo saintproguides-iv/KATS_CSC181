@@ -35,9 +35,9 @@ def fetch_swaps_data(user_id, status_filter=None, is_outgoing=None):
                     ELSE o.profile_pic
 				END AS other_user_profile,
                 CASE
-				    WHEN s.offerer_id = %s THEN r.id
-                    ELSE o.id
-				END AS other_user_id,
+				    WHEN s.offerer_id = %s THEN o.id
+                    ELSE r.id
+				END AS my_user_id,
                 (s.requester_id = %s) AS is_user_requester,
                 (s.offerer_id = %s) AS is_user_offerer
             FROM swaps s
@@ -152,7 +152,20 @@ def record_photo_proof(swap_id, user_id, file_path):
         raise e
     finally:
         if conn: conn.close()
-
+def give_feedback(rater_id,rate_swap_id, rating, add_comm):
+    conn = config.get_db_connection()
+    cur = conn.cursor()
+    cur.execute('''SELECT rate_swap_id FROM ratings WHERE rate_swap_id = %s''', (rate_swap_id, ))
+    idexis = cur.fetchone()
+    if idexis:
+        cur.execute('''UPDATE ratings SET secondrater = %s , secondraterfb = %s  WHERE rate_swap_id = %s''', (rater_id, add_comm,rate_swap_id))
+        conn.commit()
+        conn.close()
+    else:
+        query = '''INSERT INTO ratings (firstrater,rate_swap_id, rate, firstraterfb) VALUES (%s, %s, %s,%s)'''
+        cur.execute(query,(rater_id,rate_swap_id, rating, add_comm))
+        conn.commit()
+        conn.close()
 def perform_swap_action(swap_id, action, user_id):
     """
     Handles all status updates for a swap transaction.

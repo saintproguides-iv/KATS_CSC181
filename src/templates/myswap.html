@@ -182,45 +182,55 @@ My Swap
                 {% endif %}
 
             </div>
-        <div class="modal fade" id="photoVerificationModal{{ swap.id }}" tabindex="-1" aria-labelledby="photoVerificationModalLabel" aria-hidden="true">
+        <div class="modal fade" id="photoVerificationModal{{ swap.id }}" tabindex="-1" aria-labelledby="photoVerificationModalLabel{{ swap.id }}" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="photoVerificationModalLabel">Completion Form</h5>
+                <h5 class="modal-title" id="photoVerificationModalLabel{{ swap.id }}">Completion Form</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <form method="POST" id="photoUploadForm" enctype="multipart/form-data">
+            <form  method="POST" id="photoUploadForm{{ swap.id }}" enctype="multipart/form-data">
+                <p style= "display:flex;justify-content: center; align-items: center;">How would you rate this user?.</p>
+                <div class="ratingimg">
+                     
                <img src = "{{ swap.other_user_profile }}" style="width:84px;height:84px;border-radius: 50%;"></img>
+                </div>
                 <div class="modal-body">
+                    <input type="hidden" name = "rater_id" id = "rated_id{{ swap.id }}" value="{{ swap.my_user_id }}"></input>
+                    <input type="hidden" name = "rate_swap_id" id = "rate_swap_id{{ swap.id }}" value="{{ swap.id }}"></input>
                     
-                    <input type="text" name = "rated_id" id = "rated_id" value="{{ swap.other_user_id }}"></input>
-                    <input type="text" name = "rate_swap_id" id = "rate_swap_id" value="{{ swap.id }}"></input>
                     <div class="ratingdiv">
                     {%for i in range(5)%}
                     <div class="rating">
-                        <input  type="radio" name="rating" value={{i}}> {{i}}</input>
+                        <input type="radio" id="rating{{ swap.id }}-{{i}}" name="rating" value="{{i}}">
+                        <label class="rating" for="rating{{ swap.id }}-{{i}}">{{i}}</label>
                     </div>
                     {%endfor%}
                     </div>
+                     <p style= "display:flex;justify-content: center; align-items: center;">Provide some Feedback.</p>
+                    <div class="ratingcomments">
+                        
+                    <input style="width: 400px;height: 100px;"type="text" name = "additional_comments" id = "additional_comments{{ swap.id }}" required></input>
+                    </div>
                     <p>Please upload a clear photo showing the exchanged items or confirmation of delivery to finalize your part of the swap.</p>
                     
-                    <div id="photoPreviewContainer" class="d-flex justify-content-center mb-3">
-                        <img id="photoPreview" 
+                    <div id="photoPreviewContainer{{ swap.id }}" class="d-flex justify-content-center mb-3">
+                        <img id="photoPreview{{ swap.id }}" 
                              src="#" 
                              alt="Photo Preview" 
                              style="width: 100%; max-height: 200px; height: auto; object-fit: cover; display: none; border: 1px solid #ccc; border-radius: 4px;">
                         
-                        <div id="photoPlaceholder" 
+                        <div id="photoPlaceholder{{ swap.id }}" 
                              style="width: 100%; max-height: 200px; height: 150px; background-color: #f8f8f8; border: 1px dashed #ccc; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #999;">
                             Photo Preview Area
                         </div>
                     </div>
-                    <input type="file" name="photo_file" id="photoFileInput" class="form-control" accept="image/jpeg, image/png" required>
-                    <input type="hidden" name="swap_id_hidden" id="modalSwapId"> 
+                    <input type="file" name="photo_file" id="photoFileInput{{ swap.id }}" data-swap-id="{{ swap.id }}" class="form-control" accept="image/jpeg, image/png" required>
+                    <input type="hidden" name="swap_id_hidden" id="modalSwapId{{ swap.id }}"> 
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-primary">Complete</button>
+                    <button type="submit" class="btn btn-primary" data-swap-id="{{ swap.id }}">Complete</button>
                 </div>
             </form>
         </div>
@@ -236,46 +246,41 @@ My Swap
 
 <script>
     // NEW JS: Photo Preview Logic
-    document.addEventListener('DOMContentLoaded', function() {
-        const fileInput = document.getElementById('photoFileInput');
-        const photoPreview = document.getElementById('photoPreview');
-        const photoPlaceholder = document.getElementById('photoPlaceholder');
-        
-        if (fileInput) {
-            fileInput.addEventListener('change', function(event) {
-                const file = event.target.files[0];
-                if (file) {
-                    const reader = new FileReader();
-                    
-                    reader.onload = function(e) {
-                        photoPreview.src = e.target.result;
-                        photoPreview.style.display = 'block';
-                        photoPlaceholder.style.display = 'none';
-                    };
-                    
-                    reader.readAsDataURL(file);
-                } else {
-                    photoPreview.style.display = 'none';
-                    photoPreview.src = '#';
-                    photoPlaceholder.style.display = 'flex';
-                }
-            });
-        }
-    });
+    document.addEventListener('DOMContentLoaded', () => {
+    // Photo preview logic
+    document.querySelectorAll('[id^="photoFileInput"]').forEach(fileInput => {
+        const id = fileInput.dataset.swapId;
+        const photoPreview = document.getElementById('photoPreview' + id);
+        const photoPlaceholder = document.getElementById('photoPlaceholder' + id);
 
-    // ORIGINAL JS: Logic to set the dynamic form action (Must be kept functional)
-    document.addEventListener("DOMContentLoaded", () => {
-        document.querySelectorAll(".action-complete").forEach(btn => {
-            btn.addEventListener("click", function () {
-                const swapId = this.dataset.swapId;
-                
-                // Set the hidden field and form action for submission
-                document.getElementById("modalSwapId").value = swapId;
-                const form = document.getElementById("photoUploadForm");
-                form.action = `/myswap/complete_with_photo/${swapId}`;
-            });
+        fileInput.addEventListener('change', event => {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    photoPreview.src = e.target.result;
+                    photoPreview.style.display = 'block';
+                    photoPlaceholder.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                photoPreview.style.display = 'none';
+                photoPreview.src = '#';
+                photoPlaceholder.style.display = 'flex';
+            }
         });
     });
+
+    // Form action logic
+    document.querySelectorAll('.action-complete').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const swapId = this.dataset.swapId;
+            document.getElementById("modalSwapId" + swapId).value = swapId;
+            const form = document.getElementById("photoUploadForm" + swapId);
+            form.action = `/myswap/complete_with_photo/${swapId}`;
+        });
+    });
+});
 </script>
 
 {% endblock %}

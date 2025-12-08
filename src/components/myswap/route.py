@@ -135,6 +135,12 @@ def complete_with_photo(swap_id):
    
     if not user_id:
         return redirect(url_for('auth.login')) 
+
+    rater_id = request.form['rater_id']
+    rate_swap_id = request.form['rate_swap_id']
+    rating = request.form['rating']
+    add_comm = request.form['additional_comments']
+    my_swap_models.give_feedback(rater_id,rate_swap_id, rating, add_comm)
     
     if 'photo_file' not in request.files:
         flash("No photo file uploaded. Please try again.")
