@@ -1,6 +1,7 @@
 import psycopg2
 import config 
 
+     
 def fetch_swaps_data(user_id, status_filter=None, is_outgoing=None):
     """
     Fetches swap transactions for the current user from PostgreSQL.
@@ -13,7 +14,7 @@ def fetch_swaps_data(user_id, status_filter=None, is_outgoing=None):
     try:
         conn = config.get_db_connection()
         cur = conn.cursor()
-        
+
         # Base Query: Gets all swaps the user is involved in
         base_query = """
             SELECT 
@@ -27,6 +28,7 @@ def fetch_swaps_data(user_id, status_filter=None, is_outgoing=None):
                 s.offerer_verified_photo,    -- NEW FIELD (Assumed)
                 s.requester_verified_photo,  -- NEW FIELD (Assumed)
                 s.category_post,
+                rt.*,
                 CASE
                     WHEN s.offerer_id = %s THEN r.name -- If I am the offerer, show the requester's name
                     ELSE o.name                   -- If I am the requester, show the offerer's name
@@ -48,12 +50,12 @@ def fetch_swaps_data(user_id, status_filter=None, is_outgoing=None):
             FROM swaps s
             JOIN user_profile o ON s.offerer_id = o.id
             JOIN user_profile r ON s.requester_id = r.id
+            LEFT JOIN ratings rt ON s.id = rt.rate_swap_id 
             WHERE (s.offerer_id = %s OR s.requester_id = %s)
         """
         
         params = [user_id] * 8
-        print(base_query)
-        print(params)
+       
         # Status Filtering
         if status_filter:
             base_query += " AND s.status = %s"
@@ -73,7 +75,7 @@ def fetch_swaps_data(user_id, status_filter=None, is_outgoing=None):
         base_query += " ORDER BY s.id DESC"
 
         cur.execute(base_query, tuple(params))
-        
+          
         columns = [desc[0] for desc in cur.description]
         # Calculate completion count for the front-end display (X/2)
         swaps_list = []
@@ -83,7 +85,7 @@ def fetch_swaps_data(user_id, status_filter=None, is_outgoing=None):
             swap['completion_count'] = (1 if swap['offerer_verified_photo'] else 0) + \
                                       (1 if swap['requester_verified_photo'] else 0)
             swaps_list.append(swap)
-        
+    
     except psycopg2.Error as e:
         # Re-raise the exception to be handled by the controller/route function
         raise e
@@ -158,7 +160,7 @@ def record_photo_proof(swap_id, user_id, file_path):
         raise e
     finally:
         if conn: conn.close()
-def give_feedback(rater_id,rate_swap_id, rating,cat, add_comm,other_id):
+def give_feedback(rater_id,rate_swap_id, rating,cat, add_comm,other_id,offerer):
     conn = config.get_db_connection()
     cur = conn.cursor()
     cur.execute('''SELECT rate_swap_id FROM ratings WHERE rate_swap_id = %s''', (rate_swap_id, ))
@@ -170,7 +172,8 @@ def give_feedback(rater_id,rate_swap_id, rating,cat, add_comm,other_id):
         WHERE u.id = ratings.secondrater AND ratings.secondrater = %s), 
         secondraterfb = %s  
         WHERE rate_swap_id = %s''', (rater_id, add_comm,rate_swap_id))
-        cur.execute('''INSERT INTO c_rating_bucket(p_rated,c_id,rating) VALUES(%s,%s,%s) ''',(other_id,cat,rating))
+        if other_id == offerer:
+         cur.execute('''INSERT INTO c_rating_bucket(p_rated,c_id,rating) VALUES(%s,%s,%s) ''',(other_id,cat,rating))
         conn.commit()
         conn.close()
     else:
@@ -182,7 +185,8 @@ def give_feedback(rater_id,rate_swap_id, rating,cat, add_comm,other_id):
         FROM user_profile AS u
         WHERE u.id = ratings.firstrater AND ratings.firstrater = %s)
 		WHERE rate_swap_id = %s ''',(rater_id, rate_swap_id))
-        cur.execute('''INSERT INTO c_rating_bucket(p_rated,c_id,rating) VALUES(%s,%s,%s) ''',(other_id,cat,rating))
+        if other_id == offerer:
+         cur.execute('''INSERT INTO c_rating_bucket(p_rated,c_id,rating) VALUES(%s,%s,%s) ''',(other_id,cat,rating))
         conn.commit()
         conn.close()
 def perform_swap_action(swap_id, action, user_id):

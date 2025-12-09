@@ -117,6 +117,26 @@ My Swap
                         </div>
                     </div>
                 {% endif %}
+                 {% if current_status == 'Completed' %}
+                    <div class="col-2 p-2">
+                        <div class=>Rating Placeholder</div>
+                        <div><button type = "button"  onclick = "openForm3({{swap.id}})">Rating Placeholder</div>
+                    </div>
+                    <div class="edit-popup" id="myForm3-{{swap.id}}">
+                      
+                        <p>Current status: {{ swap.rate_swap_id }}</p>
+                        <p>Current status: {{ swap.firstrater}}</p>
+                        <p>Current status: {{ swap.secondrater }}</p>
+                        <p>Current status: {{ swap.firstraterfb }}</p>
+                        <p>Current status: {{ swap.secondraterfb }}</p>
+                         
+                 
+ 
+                     </div>
+                   
+                {% endif %}
+               
+              
                 
                 {% if current_status in ['Incoming Request', 'Sent Request', 'Active'] %}
                     {% set action_col_class = 'col-4' if current_status in ['Incoming Request', 'Sent Request'] else 'col-2' %}
@@ -167,6 +187,7 @@ My Swap
                                             <form method="POST" action="{{ url_for('myswap.swap_action', swap_id=swap.id, action='cancel') }}">
                                                 <button type="submit" 
                                                         class="dropdown-item dropdown-item-cancel"
+                                                        onclick="return confirm('Are you sure you want to update this program?')"
                                                         {% if completion_started %}
                                                             disabled title="Cancellation blocked: Verification process has started."
                                                         {% endif %}>
@@ -196,10 +217,11 @@ My Swap
                <img src = "{{ swap.other_user_profile }}" style="width:84px;height:84px;border-radius: 50%;"></img>
                 </div>
                 <div class="modal-body">
-                    <input type="hidden" name = "rater_id" id = "rated_id{{ swap.id }}" value="{{ swap.my_user_id }}"></input>
-                    <input type="hidden" name = "other_id" id = "rated_id{{ swap.id }}" value="{{ swap.other_user_id }}"></input>
-                    <input type="hidden" name = "cat" id = "rated_id{{ swap.id }}" value="{{ swap.category_post}}"></input>
+                    <input type="hidden" name = "rater_id" id = "rated_id1{{ swap.id }}" value="{{ swap.my_user_id }}"></input>
+                    <input type="hidden" name = "other_id" id = "rated_id2{{ swap.id }}" value="{{ swap.other_user_id }}"></input>
+                    <input type="hidden" name = "cat" id = "rated_id3{{ swap.id }}" value="{{ swap.category_post}}"></input>
                     <input type="hidden" name = "rate_swap_id" id = "rate_swap_id{{ swap.id }}" value="{{ swap.id }}"></input>
+                    <input type="hidden" name = "offerer" id = "rate_offerrer{{ swap.id }}" value="{{ swap.offerer_id }}"></input>
                     
                     <div class="ratingdiv">
                     {%for i in range(5)%}
@@ -247,6 +269,12 @@ My Swap
 
 
 <script>
+function openForm3(postid) {
+document.getElementById("myForm3-" + postid).style.display = "block";
+}
+function closeForm3(postid) {
+  document.getElementById("myForm3-" + postid).style.display = "none";
+}
     // NEW JS: Photo Preview Logic
     document.addEventListener('DOMContentLoaded', () => {
     // Photo preview logic

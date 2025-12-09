@@ -20,7 +20,7 @@ def myswap_page(status):
 
     normalized_status = status.replace('-', ' ')
     db_status_filter = normalized_status.lower() 
-    
+
     swaps_list = []
     
     try:
@@ -36,7 +36,7 @@ def myswap_page(status):
             
         elif db_status_filter == 'completed':
             swaps_list = my_swap_models.fetch_swaps_data(user_id, status_filter='completed')
-            column_headers = ['User', 'Transaction', 'Status', "trydis"]
+            column_headers = ['User', 'Transaction', 'Status', "Feedback"]
             current_status = 'Completed'
 
         elif db_status_filter == 'incoming request':
@@ -142,7 +142,8 @@ def complete_with_photo(swap_id):
     cat = request.form['cat']
     other_id = request.form['other_id']
     add_comm = request.form['additional_comments']
-    my_swap_models.give_feedback(rater_id,rate_swap_id, rating, cat,add_comm, other_id)
+    offerer = request.form['offerer']
+    my_swap_models.give_feedback(rater_id,rate_swap_id, rating, cat,add_comm, other_id,offerer)
     
     if 'photo_file' not in request.files:
         flash("No photo file uploaded. Please try again.")

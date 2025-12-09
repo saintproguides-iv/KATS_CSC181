@@ -52,7 +52,23 @@ CREATE TABLE public.swaps (
     FOREIGN KEY (offerer_id) REFERENCES public.user_profile(id),
     FOREIGN KEY (requester_id) REFERENCES public.user_profile(id)
 );
-
+CREATE TABLE c_rating_bucket (
+    p_rated int,
+    c_id int REFERENCES categories(id),
+    rating int
+);
+CREATE TABLE ratings (
+    rate int,
+    rate_swap_id int REFERENCES swaps(id),
+    firstrater int,
+    secondrater int,
+    firstraterfb TEXT,
+    secondraterfb  TEXT,
+    fname TEXT,
+    sname  TEXT,
+    rate2 int
+   
+);
 --------------------------------------------------------
 -- To add new columns to the existing swaps table-------
 --------------------------------------------------------
