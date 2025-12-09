@@ -31,11 +31,12 @@ function initDomElements() {
         conversationsList: document.getElementById('conversationsList'),
         messagesContainer: document.getElementById('messagesContainer'),
 
-        // Active Conversation Header Elements <-- ADD THESE
+        // Active Conversation Header Elements
         conversationHeader: document.getElementById('conversationHeader'), 
-        headerUsername: document.getElementById('headerUsername'),
-        headerProfilePic: document.getElementById('headerProfilePic'),
-        headerStatus: document.getElementById('headerStatus'),
+        headerUsername: document.getElementById('activeChatUserName'),
+        headerProfilePic: document.getElementById('activeChatUserImage'),
+        headerStatus: document.getElementById('activeChatStatus'),
+
         
         // Buttons
         newMessageBtn: document.getElementById('newMessageBtn'),
@@ -461,29 +462,7 @@ async function selectConversation(conversation) {
 
         // Update chat header
         elements.activeChatUserName.textContent = conversation.other_user.name;
-        
-        // online/offline status - support both 'is_online' and 'online' shapes
-        if (conversation.other_user.is_online !== undefined) {
-            if (conversation.other_user.is_online) {
-                elements.activeChatStatus.textContent = 'Online';
-                elements.activeChatStatus.className = 'text-success';
-            } else {
-                elements.activeChatStatus.textContent = 'Offline';
-                elements.activeChatStatus.className = 'text-muted';
-            }
-        } else if (conversation.other_user.online !== undefined) {
-            if (conversation.other_user.online) {
-                elements.activeChatStatus.textContent = 'Online';
-                elements.activeChatStatus.className = 'text-success';
-            } else {
-                elements.activeChatStatus.textContent = 'Offline';
-                elements.activeChatStatus.className = 'text-muted';
-            }
-        } else {
-            // fallback: clear or fetch status if needed
-            elements.activeChatStatus.textContent = '';
-            elements.activeChatStatus.className = 'text-muted';
-        }
+
         
         // Force header visible again (extra safety)
         ensureChatHeaderIsVisible();
@@ -525,43 +504,6 @@ async function selectConversation(conversation) {
     ensureChatHeaderIsVisible();
 }
 
-// FETCH USER STATUS 
-async function fetchUserStatus(userId) {
-    try {
-        const response = await fetch(`/messages/api/users/${userId}/status`);
-        
-        if (response.ok) {
-            const data = await response.json();
-            
-            // Update status in UI
-            if (data.is_online) {
-                elements.activeChatStatus.textContent = 'Online';
-                elements.activeChatStatus.className = 'text-success';
-                
-                // Update in activeConversation object
-                if (activeConversation && activeConversation.userId === userId) {
-                    activeConversation.isOnline = true;
-                }
-            } else {
-                elements.activeChatStatus.textContent = `Last seen ${formatLastSeen(data.last_seen)}`;
-                elements.activeChatStatus.className = 'text-muted';
-                
-                if (activeConversation && activeConversation.userId === userId) {
-                    activeConversation.isOnline = false;
-                }
-            }
-        } else {
-            // Default to offline if error
-            elements.activeChatStatus.textContent = 'Offline';
-            elements.activeChatStatus.className = 'text-muted';
-        }
-        
-    } catch (error) {
-        console.error('Error fetching user status:', error);
-        elements.activeChatStatus.textContent = 'Offline';
-        elements.activeChatStatus.className = 'text-muted';
-    }
-}
 
 function highlightActiveConversation(userId) {
     // Remove active class from all
@@ -1314,7 +1256,207 @@ function initEventListeners() {
     }
 }
 
+// Ensure profile pic is a full URL and provide default
+function normalizeProfilePicUrl(pic) {
+    const defaultPic = window.location.origin + '/assets/images/image.png';
+    if (!pic) return defaultPic;
+    if (pic.startsWith('http://') || pic.startsWith('https://')) return pic;
+    // make sure leading slash
+    if (!pic.startsWith('/')) pic = '/' + pic;
+    return window.location.origin + pic;
+}
+
+// Function specifically for messaging posters from feed rows
+function messagePoster(button) {
+    const posterId = button.getAttribute('data-poster-id');
+    const post_name = button.getAttribute('data-user-name');
+    
+    console.log('Messaging poster:', { posterId, post_name });
+    
+    if (!posterId) {
+        console.error('No poster ID found');
+        showToast('Cannot message this user: No user ID found', 'danger');
+        return;
+    }
+    
+    const userId = parseInt(posterId);
+    
+    if (window.location.pathname.includes('/messages')) {
+        openConversationWithPoster(userId, post_name);
+    } else {
+        // Use "poster_name" query param (backend / other code sometimes uses poster_name)
+        const safeName = encodeURIComponent(post_name || 'User');
+        window.location.href = `/messages?poster_id=${userId}&poster_name=${safeName}`;
+    }
+}
+
+// Function to open conversation with a poster 
+async function openConversationWithPoster(posterId, post_name = null) {
+    console.log('Opening conversation with poster:', posterId, post_name);
+    
+    if (!currentUser) {
+        console.error('Messaging not initialized');
+        showToast('Please wait for messaging to initialize', 'warning');
+        return;
+    }
+    
+    const otherUserId = parseInt(posterId);
+    const defaultProfilePic = window.location.origin + '/assets/images/image.png';
+    
+    // Always try to fetch real profile pic from backend first
+    try {
+        console.log('Fetching real profile picture for user:', otherUserId);
+        const userDetails = await fetchPosterDetails(otherUserId);
+        console.log('Fetched user details:', userDetails);
+        
+        const displayName = (userDetails && userDetails.name) ? userDetails.name : (post_name || `User ${posterId}`);
+        const profilePic = (userDetails && userDetails.profile_pic) ? normalizeProfilePicUrl(userDetails.profile_pic) : defaultProfilePic;
+        
+        // Find existing conversation
+        const existingConv = conversations.find(c => parseInt(c.other_user.id) === otherUserId);
+        
+        if (existingConv) {
+            // Update with real data
+            existingConv.other_user.name = displayName;
+            existingConv.other_user.profile_pic = profilePic;
+            existingConv.conversation_id = existingConv.conversation_id || `temp_${otherUserId}_${currentUser}`;
+            console.log('Updated existing conversation with real data:', existingConv);
+            await selectConversation(existingConv);
+        } else {
+            // Create new with real data
+            const conversation = {
+                other_user: {
+                    id: otherUserId,
+                    name: displayName,
+                    profile_pic: profilePic
+                },
+                last_message: { text: '', created_at: null, is_read: true },
+                unread_count: 0,
+                conversation_id: `temp_${otherUserId}_${currentUser}`
+            };
+            console.log('Creating new conversation with real data:', conversation);
+            conversations.unshift(conversation);
+            renderConversations(conversations);
+            await selectConversation(conversation);
+        }
+        
+    } catch (error) {
+        console.error('Error fetching user details, using fallback:', error);
+        
+        // Fallback: use provided post_name or placeholder
+        const displayName = post_name || `User ${posterId}`;
+        const profilePic = defaultProfilePic;
+        
+        const existingConv = conversations.find(c => parseInt(c.other_user.id) === otherUserId);
+        if (existingConv) {
+            existingConv.other_user.name = displayName;
+            existingConv.other_user.profile_pic = profilePic;
+            existingConv.conversation_id = existingConv.conversation_id || `temp_${otherUserId}_${currentUser}`;
+            await selectConversation(existingConv);
+        } else {
+            const conversation = {
+                other_user: {
+                    id: otherUserId,
+                    name: displayName,
+                    profile_pic: profilePic
+                },
+                last_message: { text: '', created_at: null, is_read: true },
+                unread_count: 0,
+                conversation_id: `temp_${otherUserId}_${currentUser}`
+            };
+            conversations.unshift(conversation);
+            renderConversations(conversations);
+            await selectConversation(conversation);
+        }
+    }
+}
+
+// Enhanced fetchPosterDetails function with better error handling
+async function fetchPosterDetails(posterId) {
+    try {
+        console.log('fetchPosterDetails: calling GET /messages/api/users/' + posterId);
+        
+        const response = await fetch(`/messages/api/users/${posterId}`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        if (!response.ok) {
+            console.warn(`fetchPosterDetails: HTTP ${response.status} for user ${posterId}`);
+            return null;
+        }
+        
+        const data = await response.json();
+        console.log('fetchPosterDetails response:', data);
+        
+        const user = data.user || data || null;
+        if (!user) {
+            console.warn('fetchPosterDetails: no user object in response', data);
+            return null;
+        }
+        
+        return {
+            id: parseInt(user.id || posterId),
+            name: user.name || user.username || null,
+            profile_pic: user.profile_pic || null
+        };
+        
+    } catch (error) {
+        console.error('Error fetching poster details:', error);
+        return null;
+    }
+}
+
+// auto openconversation after clicking if exist
+function autoOpenConversationFromURL() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const posterId = urlParams.get('poster_id');
+    // accept both 'poster_name' and legacy 'post_name'
+    const postName = urlParams.get('poster_name') || urlParams.get('post_name') || null;
+    
+    console.log('Checking URL for auto-open:', { posterId, postName });
+    
+    if (posterId && currentUser) {
+        console.log('Auto-opening conversation for poster:', posterId);
+        
+        setTimeout(() => {
+            if (typeof openConversationWithPoster === 'function') {
+                openConversationWithPoster(posterId, postName);
+                
+                if (window.history.replaceState) {
+                    const newUrl = window.location.pathname;
+                    window.history.replaceState({}, document.title, newUrl);
+                }
+            } else {
+                console.error('openConversationWithPoster function not found');
+            }
+        }, 1000);
+    }
+}
+
+// Call this function after initMessagingApp in initMessaging function:
+function initMessagingApp() {
+    initSocketIO();
+    initEventListeners();
+    
+    // Auto-adjust textarea height
+    elements.messageInput.addEventListener('focus', resetTextareaHeight);
+    
+    // Initialize textarea height
+    resetTextareaHeight();
+    
+    // Fetch conversations on page load
+    fetchConversations().then(() => {
+        // AFTER conversations are loaded, check for auto-open
+        autoOpenConversationFromURL();
+    });
+}
+
 // EXPORT FUNCTIONS FOR GLOBAL ACCESS
 window.fetchConversations = fetchConversations;
 window.openUserSearchModal = openUserSearchModal;
 window.loadMessages = loadMessages;
+window.messagePoster = messagePoster;
+window.openConversationWithPoster = openConversationWithPoster;

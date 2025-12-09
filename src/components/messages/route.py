@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, jsonify, session
+from flask import Blueprint, render_template, request, jsonify, session, url_for
 from flask_socketio import emit, join_room, leave_room
 import psycopg2
 import psycopg2.extras
@@ -170,7 +170,19 @@ def send_message_via_socket(user_id, receiver_id, message_text):
 def messages_page():
     """Render main messages page"""
     user_id = get_current_user_id()
-    return render_template('messages.html', active_page='messages', current_user={'id': user_id})
+    
+    # Get poster ID from query parameter (for feed rows)
+    post_pic = request.args.get('post_pic')
+    poster_id = request.args.get('poster_id')
+    post_name = request.args.get('post_name', 'User')
+
+
+    return render_template('messages.html', 
+                           active_page='messages', 
+                           current_user={'id': user_id},
+                           post_pic=post_pic,
+                           poster_id=poster_id,
+                           post_name=post_name)
 
 # ========== API ROUTES ==========
 @messages_bp.route('/api/conversations')
@@ -325,6 +337,53 @@ def search_users_api():
     except Exception as e:
         print(f"Error in search_users: {e}")
         return jsonify({'error': str(e)}), 500
+
+@messages_bp.route('/api/users/<int:user_id>')
+def get_user_public_api(user_id):
+    """Public API: return minimal user info for messaging (no auth token required)."""
+    try:
+        user = get_public_user_info(user_id)
+        if not user:
+            return jsonify({'error': 'User not found'}), 404
+        return jsonify({'user': user})
+    except Exception as e:
+        print(f"Error in get_user_public_api: {e}")
+        return jsonify({'error': str(e)}), 500
+
+def get_public_user_info(user_id):
+    """Return minimal public info for a user (id, name, full profile_pic URL) or None if not found."""
+    try:
+        with get_db_cursor(dict_cursor=True) as cursor:
+            cursor.execute("""
+                SELECT id, name, profile_pic
+                FROM user_profile
+                WHERE id = %s
+            """, (user_id,))
+            user = cursor.fetchone()
+            if not user:
+                return None
+
+            # Build absolute URL for profile_pic
+            pic = user.get('profile_pic')
+            if pic:
+                if pic.startswith('http://') or pic.startswith('https://'):
+                    profile_pic_url = pic
+                else:
+                    # ensure leading slash
+                    if not pic.startswith('/'):
+                        pic = '/' + pic
+                    profile_pic_url = request.host_url.rstrip('/') + pic
+            else:
+                profile_pic_url = request.host_url.rstrip('/') + url_for('static', filename='images/image.png')
+
+            return {
+                'id': int(user['id']),
+                'name': user['name'],
+                'profile_pic': profile_pic_url
+            }
+    except Exception as e:
+        print(f"Error in get_public_user_info: {e}")
+        return None
 
 # ========== SOCKETIO EVENT HANDLERS ==========
 def register_socket_handlers(socketio):
@@ -518,46 +577,3 @@ def register_socket_handlers(socketio):
 
 
 
-
-@messages_bp.route('/api/users/<int:user_id>/status')
-def get_user_status_api(user_id):
-    """Get user status (online/offline)"""
-    try:
-        current_user_id = get_current_user_id()
-        
-        with get_db_cursor(dict_cursor=True) as cursor:
-            # Get user info
-            cursor.execute("""
-                SELECT id, name, profile_pic
-                FROM user_profile 
-                WHERE id = %s
-            """, (user_id,))
-            
-            user_data = cursor.fetchone()
-            
-            if not user_data:
-                return jsonify({'error': 'User not found'}), 404
-            
-            # Check if user is connected via socket (basic version)
-            socketio = get_socketio_instance()
-            is_online = False
-            
-            if socketio and hasattr(socketio, 'user_sessions'):
-                # Check if user has active socket connections
-                for sid, uid in socketio.user_sessions.items():
-                    if uid == user_id:
-                        is_online = True
-                        break
-            
-            return jsonify({
-                'id': user_data['id'],
-                'name': user_data['name'],
-                'profile_pic': user_data['profile_pic'] or '/assets/images/image.png',
-                'is_online': is_online,
-                'last_seen': None,  # Add if you have last_seen field in your database
-                'status': 'online' if is_online else 'offline'
-            })
-    
-    except Exception as e:
-        print(f"Error in get_user_status: {e}")
-        return jsonify({'error': str(e)}), 500

@@ -155,9 +155,9 @@ Messages
     <a href="#" class="list-group-item list-group-item-action user-result-item" data-user-id="">
         <div class="d-flex align-items-center">
             <div class="position-relative">
-                <img src="" class="rounded-circle me-3" style="width: 40px; height: 40px;" 
+                <img src="" class="rounded-circle me-3" style="width: 50px; height: 50px;" 
                      onerror="this.src='assets/images/image.png'"> 
-                <span class="position-absolute bottom-0 start-50 translate-middle p-1 bg-success border border-white rounded-circle">
+                <span class="status-dot position-absolute bottom-0 start-50 translate-middle-y p-1 border border-white rounded-circle">
                     <span class="visually-hidden">Online</span>
                 </span>
             </div>
@@ -220,9 +220,41 @@ Messages
 <script src="{{ url_for('static', filename='js/messaging.js') }}"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+        // Get poster data from URL parameters (for feed row redirects)
+        const urlParams = new URLSearchParams(window.location.search);
+        const posterId = urlParams.get('poster_id');
+        const post_name = urlParams.get('post_name');
+
+        // Store in global variable for later
+        if (posterId) {
+            window.autoOpenPosterId = posterId;
+            window.autoOpenPostName = post_name;
+        }
+
         // Initialize messaging with current user ID
         initMessaging({{ current_user.id | tojson }});
-    });
+        });
+        
+    // Simple function to check and auto-open
+    function checkAutoOpen() {
+        if (window.autoOpenPosterId && typeof openConversationWithPoster === 'function' && currentUser) {
+            console.log('Auto-opening conversation:', window.autoOpenPosterId);
+            
+            openConversationWithPoster(window.autoOpenPosterId, window.autoOpenPostName);
+            
+            // Clean URL
+            if (window.history.replaceState) {
+                window.history.replaceState({}, '', window.location.pathname);
+            }
+            
+            // Clear
+            delete window.autoOpenPosterId;
+            delete window.autoOpenPostName;
+        }
+    }
+    
+    // Export for use in messaging.js
+    window.checkAutoOpen = checkAutoOpen;
 </script>
 
 {% endblock %}

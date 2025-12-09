@@ -29,7 +29,14 @@
 
     <div>
         <div class = "div5">
-            <button type="button"  class = "div5" >Message</button>
+            <button 
+                type="button"  
+                class = "div5 message-btn"
+                data-poster-id="{{ row[2] }}"
+                data-user-name="{{ row[3] }}"
+                onclick="messagePoster(this)"
+                >Message
+            </button>
         </div>
 
         <div >
@@ -44,3 +51,31 @@
 
   {% endfor %}
 </div>
+
+<script>
+// Simple message poster function for feed page
+function messagePoster(button) {
+    const posterId = button.getAttribute('data-poster-id');
+    const userName = button.getAttribute('data-user-name') || 'User';
+    
+    console.log('Messaging user ID:', posterId, 'Name:', userName);
+    
+    if (!posterId) {
+        alert('Cannot message this user: User ID not found');
+        return;
+    }
+    
+    // Redirect to messages page with the poster ID
+    window.location.href = '/messages?poster_id=' + posterId + '&poster_name=' + encodeURIComponent(userName);
+}
+
+// Make it available globally (just in case)
+window.messagePoster = messagePoster;
+
+// Optional: Add event listener for all message buttons
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Feed page loaded, messagePoster function is ready');
+});
+</script>
+
+
