@@ -153,7 +153,8 @@ def perform_swap_action(swap_id, action, user_id):
                 offerer_id, 
                 requester_id,
                 offerer_verified_photo,     
-                requester_verified_photo    
+                requester_verified_photo,
+                post_id
             FROM swaps WHERE id = %s
         """, (swap_id,))
         swap = cur.fetchone()
@@ -161,7 +162,7 @@ def perform_swap_action(swap_id, action, user_id):
         if not swap:
             return None, "Swap not found"
             
-        current_db_status, offerer_id, requester_id, offerer_verified_photo, requester_verified_photo = swap
+        current_db_status, offerer_id, requester_id, offerer_verified_photo, requester_verified_photo, post_id = swap
         new_status = None
         feedback = None 
 
@@ -169,6 +170,17 @@ def perform_swap_action(swap_id, action, user_id):
         if current_db_status == 'incoming_request':
             if action == 'accept' and user_id == offerer_id:
                 new_status = 'active'
+
+                # Auto-decline all other pending requests for the same post
+                cur.execute("""
+                    UPDATE swaps
+                    SET status = 'cancelled',
+                        cancellation_feedback = 'Declined: Another request was accepted by the owner.'
+                    WHERE post_id = %s
+                      AND id <> %s
+                      AND status = 'incoming_request';
+                """, (post_id, swap_id))
+
             elif action == 'decline' and user_id == offerer_id:
                 new_status = 'cancelled'
                 feedback = "Declined by recipient." 

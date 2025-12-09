@@ -35,6 +35,11 @@ def feed_page():
                 AND s.requester_id = %s
                 AND s.status IN ('incoming_request', 'active', 'completed')
         )
+        AND NOT EXISTS (
+        SELECT 1 FROM swaps s2
+        WHERE s2.post_id = feed_block.post_id
+          AND s2.status IN ('active', 'completed')
+    )
         '''
     params = [user_id]
     
