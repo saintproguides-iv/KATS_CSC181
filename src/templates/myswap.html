@@ -59,10 +59,16 @@ My Swap
                 {% set target_status = 'sent-request' if swap.is_user_requester else 'incoming-request' %}
 
             {% endif %}
-            <a href="{{ url_for('myswap.myswap_page', status=target_status) }}"
-               class="swap-item-link text-decoration-none text-dark w-100 d-block mb-3" 
-               style="cursor: pointer;">
+            {% if current_status == 'All Swaps' %}
+                <a href="{{ url_for('myswap.myswap_page', status=target_status) }}"
+                   class="swap-item-link text-decoration-none text-dark w-100 d-block mb-3" 
+                   style="cursor: pointer;">
+
             <div class="swap-item d-flex align-items-stretch mb-3">
+            {% else %}
+                <div class="swap-item-link text-dark w-100 d-block mb-3">
+                    <div class="swap-item d-flex align-items-stretch mb-3">
+            {% endif %}
                 
                 <div class="col-3 p-2"> 
                     <div class="swap-user-card">{{ swap.other_user_name }}</div>
@@ -128,7 +134,7 @@ My Swap
                 
                 {% if current_status in ['Incoming Request', 'Sent Request', 'Active'] %}
                     {% set action_col_class = 'col-4' if current_status in ['Incoming Request', 'Sent Request'] else 'col-2' %}
-                    <div class="{{ action_col_class }} p-2 d-flex align-items-center justify-content-center"onclick="event.preventDefault(); event.stopPropagation();">
+                    <div class="{{ action_col_class }} p-2 d-flex align-items-center justify-content-center">
                         
                         {% if current_status == 'Incoming Request' %}
                             <div class="d-flex gap-2 justify-content-center w-100"> 
@@ -174,9 +180,12 @@ My Swap
                                         <li>
                                             <form method="POST" action="{{ url_for('myswap.swap_action', swap_id=swap.id, action='cancel') }}">
                                                 <button type="submit" 
-                                                        class="dropdown-item dropdown-item-cancel"
+                                                        class="dropdown-item dropdown-item-cancel py-1 px-2 {% if completion_started %}disabled text-muted{% endif %}"
+                                                        
                                                         {% if completion_started %}
                                                             disabled title="Cancellation blocked: Verification process has started."
+                                                        {% else %}
+                                                            title="Cancel this swap."
                                                         {% endif %}>
                                                     Cancel Swap
                                                 </button>
@@ -190,7 +199,11 @@ My Swap
                 {% endif %}
 
             </div> <!-- end of the wrapper -->
-            </a>
+            {% if current_status == 'All Swaps' %}
+                </a>
+            {% else %}
+                </div>
+            {% endif %}
         {% else %}
             <div class="text-center p-5 text-muted">No swaps found for the **{{ current_status }}** status.</div>
         {% endfor %}
@@ -233,10 +246,10 @@ My Swap
 
 <script>
     // Since the actions are clickable forms/buttons, we need to prevent the parent row's link from activating when a button is clicked.
-    document.querySelectorAll('[onclick="event.preventDefault(); event.stopPropagation();"]').forEach(element => {
-        // This makes sure the onclick attribute is set, even if the template is only parsed once.
-        element.setAttribute('onclick', 'event.preventDefault(); event.stopPropagation();');
-    });
+    // document.querySelectorAll('[onclick="event.preventDefault(); event.stopPropagation();"]').forEach(element => {
+    //     // This makes sure the onclick attribute is set, even if the template is only parsed once.
+    //     element.setAttribute('onclick', 'event.preventDefault(); event.stopPropagation();');
+    // });
     // NEW JS: Photo Preview Logic
     document.addEventListener('DOMContentLoaded', function() {
         const fileInput = document.getElementById('photoFileInput');

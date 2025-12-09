@@ -113,7 +113,8 @@ def swap_action(swap_id, action):
         new_status, error_message = my_swap_models.perform_swap_action(swap_id, action, user_id)
 
         if error_message:
-            return error_message, 403 # Use 403 Forbidden for permission issues
+            flash(error_message, "warning")
+            return redirect(url_for('myswap.myswap_page', status='active'))
 
         if new_status == 'active' or new_status == 'completed':
             return redirect(url_for('myswap.myswap_page', status='active'))

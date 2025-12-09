@@ -227,7 +227,7 @@ def perform_swap_action(swap_id, action, user_id):
         if conn:
             conn.close()
             
-    return None, "Invalid action or state."
+    # return None, "Invalid action or state."
 
 def fetch_post_details(post_id: int):
     """
