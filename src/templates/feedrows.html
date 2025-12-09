@@ -34,6 +34,7 @@
                 class = "div5 message-btn"
                 data-poster-id="{{ row[2] }}"
                 data-user-name="{{ row[3] }}"
+                {% if current_user.id == row[2] %}disabled{% endif %}
                 onclick="messagePoster(this)"
                 >Message
             </button>
