@@ -51,7 +51,14 @@ def get_profile():
     else: 
         dividend = 2
         ratingwhole = (rating1 + rating2)
-        rating = ratingwhole / dividend
+        rating = round(ratingwhole / dividend)
+    cur.execute(''' SELECT categories, AVG(CAST(rating AS FLOAT))
+                 FROM c_rating_bucket
+                 INNER JOIN categories ON categories.id =  c_rating_bucket.c_id 
+                 INNER JOIN user_profile ON user_profile.id =  c_rating_bucket.p_rated
+                 WHERE p_rated = %s
+                 GROUP BY categories''', ([ProfileID]))
+    cat_rates=cur.fetchall()
     cur.execute('''select interests from user_profile WHERE id = %s''', ([ProfileID]))
     row = cur.fetchone()
     t = row[0] if row else None
@@ -74,7 +81,7 @@ def get_profile():
     ints= cur.fetchall()
     conn.commit()
     conn.close()
-    return ProfileID,prof_pic,bio,cover_pic,name,interests,data,categories,ints,reviewblock,rating
+    return ProfileID,prof_pic,bio,cover_pic,name,interests,data,categories,ints,reviewblock,rating,cat_rates
 def update_cover(covpic_file):
     conn = get_conn()
     cur = conn.cursor()

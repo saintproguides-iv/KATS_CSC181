@@ -73,7 +73,11 @@ Profile
         <div class="user-details py-3">
             <h2 class="mb-0">{{ name }}</h2>
             <div class="user-rating text-warning">
+               {%if rating == None%}
+               <i class="bi bi-star-fill"></i> N/A
+               {%else%}
                 <i class="bi bi-star-fill"></i> Rating: {{rating}}/5
+                {%endif%}
             </div>
         </div>
     </div>
@@ -119,6 +123,12 @@ Profile
                         {% else %}
                             <small class="text-muted">No skills added yet.</small>
                         {% endfor %}
+                        
+                    </div>
+                    <div>
+                    {%for ct in cat_rates%}
+                     <small c>{{ct[0]}}</small><small >{{ct[1]}}</small>
+                    {%endfor%}
                     </div>
                 </div>
             </div>

@@ -26,6 +26,7 @@ def fetch_swaps_data(user_id, status_filter=None, is_outgoing=None):
                 s.requester_id,
                 s.offerer_verified_photo,    -- NEW FIELD (Assumed)
                 s.requester_verified_photo,  -- NEW FIELD (Assumed)
+                s.category_post,
                 CASE
                     WHEN s.offerer_id = %s THEN r.name -- If I am the offerer, show the requester's name
                     ELSE o.name                   -- If I am the requester, show the offerer's name
@@ -38,6 +39,10 @@ def fetch_swaps_data(user_id, status_filter=None, is_outgoing=None):
 				    WHEN s.offerer_id = %s THEN o.id
                     ELSE r.id
 				END AS my_user_id,
+                CASE
+				    WHEN s.offerer_id = %s THEN r.id
+                    ELSE o.id
+				END AS other_user_id,
                 (s.requester_id = %s) AS is_user_requester,
                 (s.offerer_id = %s) AS is_user_offerer
             FROM swaps s
@@ -46,8 +51,9 @@ def fetch_swaps_data(user_id, status_filter=None, is_outgoing=None):
             WHERE (s.offerer_id = %s OR s.requester_id = %s)
         """
         
-        params = [user_id] * 7
-
+        params = [user_id] * 8
+        print(base_query)
+        print(params)
         # Status Filtering
         if status_filter:
             base_query += " AND s.status = %s"
@@ -152,7 +158,7 @@ def record_photo_proof(swap_id, user_id, file_path):
         raise e
     finally:
         if conn: conn.close()
-def give_feedback(rater_id,rate_swap_id, rating, add_comm):
+def give_feedback(rater_id,rate_swap_id, rating,cat, add_comm,other_id):
     conn = config.get_db_connection()
     cur = conn.cursor()
     cur.execute('''SELECT rate_swap_id FROM ratings WHERE rate_swap_id = %s''', (rate_swap_id, ))
@@ -164,6 +170,7 @@ def give_feedback(rater_id,rate_swap_id, rating, add_comm):
         WHERE u.id = ratings.secondrater AND ratings.secondrater = %s), 
         secondraterfb = %s  
         WHERE rate_swap_id = %s''', (rater_id, add_comm,rate_swap_id))
+        cur.execute('''INSERT INTO c_rating_bucket(p_rated,c_id,rating) VALUES(%s,%s,%s) ''',(other_id,cat,rating))
         conn.commit()
         conn.close()
     else:
@@ -175,6 +182,7 @@ def give_feedback(rater_id,rate_swap_id, rating, add_comm):
         FROM user_profile AS u
         WHERE u.id = ratings.firstrater AND ratings.firstrater = %s)
 		WHERE rate_swap_id = %s ''',(rater_id, rate_swap_id))
+        cur.execute('''INSERT INTO c_rating_bucket(p_rated,c_id,rating) VALUES(%s,%s,%s) ''',(other_id,cat,rating))
         conn.commit()
         conn.close()
 def perform_swap_action(swap_id, action, user_id):
@@ -280,7 +288,7 @@ def fetch_post_details(post_id: int):
         cur = conn.cursor()
 
         cur.execute("""
-            SELECT post_offer, post_swap 
+            SELECT post_offer, post_swap, post_categ_id 
             FROM feed_block 
             WHERE post_id = %s;
         """, (post_id,))
@@ -294,7 +302,7 @@ def fetch_post_details(post_id: int):
             conn.close()
 
 
-def create_pending_swap(offerer_id: int, requester_id: int, offer_text: str, swap_for_text: str) -> bool:
+def create_pending_swap(offerer_id: int, requester_id: int, offer_text: str, swap_for_text: str, category_post: int) -> bool:
     """
     Inserts a new swap request into the swaps table with status 'incoming_request'.
     Returns True on successful commit.
@@ -305,9 +313,9 @@ def create_pending_swap(offerer_id: int, requester_id: int, offer_text: str, swa
         cur = conn.cursor()
 
         cur.execute("""
-            INSERT INTO swaps (offerer_id, requester_id, status, offer_text, swap_for_text)
-            VALUES (%s, %s, 'incoming_request', %s, %s);
-        """, (offerer_id, requester_id, offer_text, swap_for_text))
+            INSERT INTO swaps (offerer_id, requester_id, status, offer_text, swap_for_text, category_post)
+            VALUES (%s, %s, 'incoming_request', %s, %s,%s);
+        """, (offerer_id, requester_id, offer_text, swap_for_text, category_post))
         
         conn.commit()
         return True

@@ -14,8 +14,8 @@ profile_bp = Blueprint(
 
 @profile_bp.route('/')
 def profile_page():    
-    ProfileID, prof_pic,bio,cover_pic,name,interests,data,categories,ints,reviewblock,rating= profile_model.get_profile()
-    return render_template('profile.html', active_page='profile',rating=rating,reviewblock=reviewblock,ProfileID = ProfileID,ints=ints,bio=bio,name=name,categories=categories, prof_pic=prof_pic, cover_pic=cover_pic, data=data, interests=interests)
+    ProfileID, prof_pic,bio,cover_pic,name,interests,data,categories,ints,reviewblock,rating,cat_rates= profile_model.get_profile()
+    return render_template('profile.html', active_page='profile',cat_rates=cat_rates,rating=rating,reviewblock=reviewblock,ProfileID = ProfileID,ints=ints,bio=bio,name=name,categories=categories, prof_pic=prof_pic, cover_pic=cover_pic, data=data, interests=interests)
 @profile_bp.route("/post_skill", methods=['POST'])
 def create():
     category = request.form['categories']

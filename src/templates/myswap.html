@@ -197,6 +197,8 @@ My Swap
                 </div>
                 <div class="modal-body">
                     <input type="hidden" name = "rater_id" id = "rated_id{{ swap.id }}" value="{{ swap.my_user_id }}"></input>
+                    <input type="hidden" name = "other_id" id = "rated_id{{ swap.id }}" value="{{ swap.other_user_id }}"></input>
+                    <input type="hidden" name = "cat" id = "rated_id{{ swap.id }}" value="{{ swap.category_post}}"></input>
                     <input type="hidden" name = "rate_swap_id" id = "rate_swap_id{{ swap.id }}" value="{{ swap.id }}"></input>
                     
                     <div class="ratingdiv">
