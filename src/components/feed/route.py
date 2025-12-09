@@ -18,30 +18,60 @@ def feed_page():
                            host=os.getenv("DB_HOST"), 
                            port=os.getenv("DB_PORT"))
     cur = conn.cursor()
-    cur.execute('''select profile_pic from user_profile WHERE id = %s''', ([session["user_id"]]))
-    prof_pic = cur.fetchone()
-    cur.execute('''select name from user_profile WHERE id = %s''', ([session["user_id"]]))
-    name = cur.fetchone()[0]
-    query = '''select feed_block.*, categories.categories from feed_block left join categories ON feed_block.post_categ_id = categories.id'''
-    params = ()
-    
-    if request.method == 'POST':
-       category = request.form.get('categories', '')
-       sort = request.form.get('sort', '')
-       if category and category != 'All Categories':
-        category_id = int(category)
-        query += ''' WHERE post_categ_id = %s'''
-        params += (category_id,)
-       if sort and sort in ['ASC', 'DESC']:
-        query += ''' ORDER BY post_id ''' + sort
-    
-# Execute query regardless of request method
-    if params:
-     cur.execute(query, params)
-    else:
-     cur.execute(query)
 
+    user_id = session["user_id"]
+
+    cur.execute('''select profile_pic from user_profile WHERE id = %s''', ([user_id]))
+    prof_pic = cur.fetchone()
+    cur.execute('''select name from user_profile WHERE id = %s''', ([user_id]))
+    name = cur.fetchone()[0]
+    query = '''
+        SELECT feed_block.*, categories.categories 
+        FROM feed_block 
+        LEFT JOIN categories ON feed_block.post_categ_id = categories.id
+        WHERE NOT EXISTS (
+            SELECT 1 FROM swaps s
+            WHERE s.post_id = feed_block.post_id
+                AND s.requester_id = %s
+                AND s.status IN ('incoming_request', 'active', 'completed')
+        )
+        '''
+    params = [user_id]
     
+#     if request.method == 'POST':
+#        category = request.form.get('categories', '')
+#        sort = request.form.get('sort', '')
+       
+#        if category and category != 'All Categories':
+#         category_id = int(category)
+#         query += ''' WHERE post_categ_id = %s'''
+#         params += (category_id,)
+#        if sort and sort in ['ASC', 'DESC']:
+#         query += ''' ORDER BY post_id ''' + sort
+    
+# # Execute query regardless of request method
+#     if params:
+#      cur.execute(query, params)
+#     else:
+#      cur.execute(query)
+
+    if request.method == 'POST':
+        category = request.form.get('categories', '')
+        sort = request.form.get('sort', '')
+
+        if category and category != 'All Categories':
+            category_id = int(category)
+            query += ' AND feed_block.post_categ_id = %s'
+            params.append(category_id)
+
+        if sort and sort in ['ASC', 'DESC']:
+            query += f' ORDER BY feed_block.post_id {sort}'
+        else:
+            query += ' ORDER BY feed_block.post_id DESC'
+    else:
+        query += ' ORDER BY feed_block.post_id DESC'
+
+    cur.execute(query, params)
   
     items= cur.fetchall()
     page = request.args.get('page', 1, type=int)
