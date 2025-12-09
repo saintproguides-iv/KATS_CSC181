@@ -304,11 +304,11 @@ def fetch_swap_counts(user_id):
         cur.execute("""
 
             SELECT
-                COALESCE(CASE WHEN s.status = 'active' THEN 1 ELSE 0 END) AS active_swaps,
-                COALESCE(CASE WHEN s.status = 'incoming_request' AND s.offerer_id = %s THEN 1 ELSE 0 END) AS incoming_requests,
-                COALESCE(CASE WHEN s.status = 'completed' THEN 1 ELSE 0 END) AS completed_tasks,
-                COALESCE(CASE WHEN s.status = 'incoming_request' AND s.requester_id = %s THEN 1 ELSE 0 END) AS sent_requests,
-                COALESCE(CASE WHEN s.status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled_tasks
+                COALESCE(SUM(CASE WHEN s.status = 'active' THEN 1 ELSE 0 END), 0) AS active_swaps,
+                COALESCE(SUM(CASE WHEN s.status = 'incoming_request' AND s.offerer_id = %s THEN 1 ELSE 0 END), 0) AS incoming_requests,
+                COALESCE(SUM(CASE WHEN s.status = 'completed' THEN 1 ELSE 0 END), 0) AS completed_tasks,
+                COALESCE(SUM(CASE WHEN s.status = 'incoming_request' AND s.requester_id = %s THEN 1 ELSE 0 END), 0) AS sent_requests,
+                COALESCE(SUM(CASE WHEN s.status = 'cancelled' THEN 1 ELSE 0 END), 0) AS cancelled_tasks
             FROM swaps s
             WHERE (s.offerer_id = %s OR s.requester_id = %s);
         """, (user_id, user_id, user_id, user_id))
