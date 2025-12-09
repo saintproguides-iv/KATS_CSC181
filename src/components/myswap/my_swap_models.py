@@ -158,12 +158,23 @@ def give_feedback(rater_id,rate_swap_id, rating, add_comm):
     cur.execute('''SELECT rate_swap_id FROM ratings WHERE rate_swap_id = %s''', (rate_swap_id, ))
     idexis = cur.fetchone()
     if idexis:
-        cur.execute('''UPDATE ratings SET secondrater = %s , secondraterfb = %s  WHERE rate_swap_id = %s''', (rater_id, add_comm,rate_swap_id))
+        cur.execute('''UPDATE ratings SET rate2 = %s, secondrater = %s WHERE rate_swap_id = %s ''', (rating,rater_id,rate_swap_id))
+        cur.execute('''UPDATE ratings SET sname = (SELECT u.name 
+        FROM user_profile AS u
+        WHERE u.id = ratings.secondrater AND ratings.secondrater = %s), 
+        secondraterfb = %s  
+        WHERE rate_swap_id = %s''', (rater_id, add_comm,rate_swap_id))
         conn.commit()
         conn.close()
     else:
         query = '''INSERT INTO ratings (firstrater,rate_swap_id, rate, firstraterfb) VALUES (%s, %s, %s,%s)'''
         cur.execute(query,(rater_id,rate_swap_id, rating, add_comm))
+        conn.commit()
+        cur.execute('''UPDATE ratings 
+        SET fname = (SELECT u.name 
+        FROM user_profile AS u
+        WHERE u.id = ratings.firstrater AND ratings.firstrater = %s)
+		WHERE rate_swap_id = %s ''',(rater_id, rate_swap_id))
         conn.commit()
         conn.close()
 def perform_swap_action(swap_id, action, user_id):

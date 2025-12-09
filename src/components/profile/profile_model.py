@@ -32,10 +32,37 @@ def get_profile():
     cover_pic = cur.fetchone()[0]
     cur.execute('''select name from user_profile WHERE id = %s''', ([ProfileID]))
     name = cur.fetchone()[0]
+    cur.execute('''select TRIM_SCALE(AVG(rate)) as full_rating1
+                  FROM ratings
+                  WHERE secondrater = %s ''', ([session["user_id"]]))
+    rating1 = cur.fetchone()[0]
+    cur.execute('''select TRIM_SCALE(AVG(rate2)) as full_rating2
+                  FROM ratings
+                  WHERE firstrater = %s ''', ([session["user_id"]]))
+    rating2 = cur.fetchone()[0]
+    if rating1 is None:
+        rating1 = 0 
+        dividend = 1
+        rating = rating2
+    elif rating2 is None: 
+        rating2 = 0 
+        dividend = 1
+        rating = rating1
+    else: 
+        dividend = 2
+        ratingwhole = (rating1 + rating2)
+        rating = ratingwhole / dividend
     cur.execute('''select interests from user_profile WHERE id = %s''', ([ProfileID]))
     row = cur.fetchone()
     t = row[0] if row else None
     interests = t.split(', ') if t else []
+    cur.execute(''' select DISTINCT r.*, u.id,s.offer_text, s.swap_for_text,f.post_date,f.post_pic,f.post_name,s.status
+      FROM ratings r
+      INNER JOIN user_profile u on r.firstrater = u.id or r.secondrater = u.id
+      INNER JOIN swaps s on r.rate_swap_id = s.id
+       INNER JOIN feed_block f on r.firstrater = f.poster_id or r.secondrater = f.poster_id
+      WHERE u.id = %s and ((f.poster_id = s.offerer_id or f.poster_id = s.requester_id) and (f.post_offer = s.offer_text AND post_swap = s.swap_for_text))''', ([ProfileID]))
+    reviewblock = cur.fetchall()
     query = '''select feed_block.*, categories.categories from feed_block left join categories ON feed_block.post_categ_id = categories.id  WHERE poster_id = %s ORDER BY feed_block.post_id DESC''' 
     cur.execute(query, ([ProfileID]))
     data = cur.fetchall()
@@ -47,7 +74,7 @@ def get_profile():
     ints= cur.fetchall()
     conn.commit()
     conn.close()
-    return ProfileID,prof_pic,bio,cover_pic,name,interests,data,categories,ints
+    return ProfileID,prof_pic,bio,cover_pic,name,interests,data,categories,ints,reviewblock,rating
 def update_cover(covpic_file):
     conn = get_conn()
     cur = conn.cursor()
