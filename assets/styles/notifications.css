@@ -1,0 +1,69 @@
+.notification-panel {
+    background-color:  #D9D9D9;
+    width: 300px;
+    max-height: auto !important;
+    border-radius: 15px;
+    border: 4px solid #602625;
+}
+
+.notification-list {
+    
+    height: 400px;
+    flex: 1;
+    overflow-y: auto;
+}
+
+/* Custom scrollbar for Webkit browsers */
+.notification-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.notification-list::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.notification-list::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+}
+
+.notification-list::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+
+.notification-item {
+    background: #F3EBDF;
+    transition: 0.2s ease;
+    cursor: pointer;
+}
+
+.notification-item.unread {
+    background: #F3EBDF;
+}
+
+.notification-item:hover {
+    background: #F3EBDF;
+}
+
+.notif-avatar {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+
+/* Notification Tabs */
+
+.notification-tabs {
+    display: flex;
+    gap: 10px;           
+}
+
+.allbtn, .readbtn, .unreadbtn {
+    flex: 1;             
+    border-radius: 20px;
+}
+

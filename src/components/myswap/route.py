@@ -2,6 +2,10 @@ from flask import Blueprint, render_template, redirect, url_for, request, sessio
 import psycopg2
 import config
 from . import my_swap_models
+from ..notifications.route import create_swap_notification
+from ..notifications.route import create_swap_response_notification
+from ..notifications.route import create_swap_completion_notification
+from ..notifications.route import create_pending_completion_notification
 
 myswap_bp = Blueprint(
     'myswap',
@@ -116,7 +120,9 @@ def send_swap_request():
 
         # Insert the new record into the swaps table using the Model
         my_swap_models.create_pending_swap(offerer_id, user_id, offer_text, swap_for_text,post_id,category_post)
-        
+        #notification request for swap request
+        success, notification_message =  create_swap_notification(user_id, post_id, offerer_id)
+
         flash("Swap request sent successfully! Awaiting approval.")
         
     except psycopg2.Error as e:
@@ -137,6 +143,11 @@ def swap_action(swap_id, action):
         if error_message:
             flash(error_message, "warning")
             return redirect(url_for('myswap.myswap_page', status='active'))
+        #accept or decline or cancel
+        notification_action = 'accepted' if action == 'accept' else 'declined' if action == 'decline' else 'cancelled'
+        
+        # Create notification for the other party
+        success, notification_msg = create_swap_response_notification(swap_id, user_id, notification_action)
 
         if new_status == 'active' or new_status == 'completed':
             return redirect(url_for('myswap.myswap_page', status='active'))
@@ -195,9 +206,11 @@ def complete_with_photo(swap_id):
             return redirect(url_for('myswap.myswap_page', status='active'))
 
         if new_status == 'completed':
+            success, notification_message =  create_swap_completion_notification(swap_id, user_id)
             flash("Swap fully completed! Both parties have provided photo verification.")
             return redirect(url_for('myswap.myswap_page', status='completed'))
         else:
+            success, notification_message = create_pending_completion_notification(swap_id, user_id)
             flash("Photo proof recorded. Awaiting partner's verification.")
             return redirect(url_for('myswap.myswap_page', status='active'))
             
