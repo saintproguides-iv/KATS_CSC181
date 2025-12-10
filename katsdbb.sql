@@ -45,6 +45,14 @@ CREATE TABLE public.swaps (
     FOREIGN KEY (requester_id) REFERENCES public.user_profile(id)
 );
 
+
+-- FOR MESSAGING SYSTEM PLEASE FOLLOW THESE STEPS BELOW
+/* 1. Enable UUID extension in your PostgreSQL database to use UUIDs for unique identifiers. NEED TO DO THIS FIRST
+   2. Create 'messages' and 'conversations' tables with appropriate fields and relationships. 
+   3. Add indexes to optimize query performance.
+   4. Implement SQL functions to handle messaging operations such as creating messages, retrieving conversations, and marking messages as read.
+*/
+
 -- Enable UUID extension
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
@@ -82,8 +90,8 @@ CREATE INDEX idx_conversations_last_message_at ON conversations (last_message_at
 CREATE INDEX idx_conversations_last_message ON conversations (last_message_id);
 
 
--- These are SQL Functions to handle messaging operations, very needed for chat features to work properly
--- Function to get or create conversation
+-- These are SQL Functions to handle messaging operations, very needed for chat features to work properly IMPLEMENT LAST ON DB
+-- Function to get or create conversation 
 CREATE OR REPLACE FUNCTION get_or_create_conversation(
     p_user1_id INTEGER,
     p_user2_id INTEGER
