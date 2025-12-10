@@ -34,7 +34,7 @@ Profile
                                class="d-none" required>
 
                         <div class="upload-box">
-                            <img src="{{ url_for('static', filename='images/uploadpic.svg') }}"
+                            <img src="{{ url_for('static', filename='images/uploadbg.svg') }}"
                                  class="upload-icon">
 
                             <img id="preview_cover" class="preview-img" style="display:none;">
@@ -61,27 +61,40 @@ Profile
             <button onclick="openForm2()" class="profile-edit-btn profile-picture-edit"> <i class="bi bi-camera-fill"></i></button>
                 
                
-            <div id = "myForm2" class="form-popup2">
-                <h2 style =" margin-left:135px;">Update Profile Photo</h2>
-               <label for="profilePictureUpload">
-                <form action="{{ url_for('profile.profile_update') }}" method="post" enctype="multipart/form-data" >
-                
-                 <input type="file" id="profilePictureUpload" name="profilePictureUpload" accept="image/png, image/jpeg, image/jpg" class="d-none" hidden required > </input>
-                 <div class = "cover-icon">
-                      <img class="profile_holder" src="{{ url_for('static', filename='images/uploadpic.svg') }}" alt="Upload Icon"style="width:124px;height:124px;margin-left:235px;" />
-                 </div>
-                 <div class = "preview-profile">
-                  <img id="preview_profile" class="preview_photo"style="width:124px;height:124px;margin-left:235px;border-radius:50%;display:none" >
-                 </div>
-                 <div class = "mrgn">
-                    <button type="submit"  class= "buton"  >Update</button>
-                 </div>
-                <div class = "mrgn2">
-                     <button type="button" class="btn cancel" onclick="closeForm2()" style="margin-top:10px;">Close</button>
+            <div id = "myForm2" class="form-popup2 update-cover-modal">
+               <div class="modal-header-red">
+                    <h2>Update Profile Photo</h2>
                 </div>
-             
-                </form>
-           </label>
+                <div class="modal-body-cream">
+                    <form action="{{ url_for('profile.profile_update') }}"
+                        method="post" enctype="multipart/form-data">
+
+                    <label for="profilePictureUpload" class="upload-wrapper">
+                        <input type="file"
+                            id="profilePictureUpload"
+                            name="profilePictureUpload"
+                            accept="image/png, image/jpeg, image/jpg"
+                            class="d-none"
+                            required>
+
+                        <div class="upload-box profile-upload-box">
+                        <img src="{{ url_for('static', filename='images/uploadpic.svg') }}"
+                            class="upload-icon">
+                        <img id="preview_profile"
+                            class="preview-img profile-preview-img"
+                            style="display:none;">
+                        </div>
+                    </label>
+
+                    <div class="btn-row">
+                        <button type="button"
+                                class="modal-btn cancel"
+                                onclick="closeForm2()">Cancel</button>
+                        <button type="submit"
+                                class="modal-btn save">Save</button>
+                    </div>
+                    </form>
+                </div>
             </div>
             
         {%endif%}
@@ -400,39 +413,38 @@ function closeForm4() {
   document.getElementById("myForm4").style.display = "none";
 }
 
-const profileInput = document.getElementById('profilePictureUpload');
-const profilePreview = document.getElementById('preview_profile');
-
-if (profileInput && profilePreview) {
-    profileInput.addEventListener('change', (event) => {
-      const file = event.target.files[0];
-      if (file) {
-        profilePreview.src = URL.createObjectURL(file);
-
-        document.querySelector('.profile_holder').style.display = "none";
-        profilePreview.style.display = "block";
-      }
-    });
-}
-const coverInput = document.getElementById('coverPhotoUpload');
-const coverPreview = document.getElementById('preview_cover');
 document.addEventListener("DOMContentLoaded", () => {
+  // PROFILE PREVIEW
+  const profileInput = document.getElementById("profilePictureUpload");
+  const profilePreview = document.getElementById("preview_profile");
+  const profileIcon = document.querySelector("#myForm2 .upload-icon");
+
+  if (profileInput && profilePreview) {
+    profileInput.addEventListener("change", (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      profilePreview.src = URL.createObjectURL(file);
+      profilePreview.style.display = "block";
+      if (profileIcon) profileIcon.style.display = "none";
+    });
+  }
+
+  // COVER PREVIEW
     const coverInput = document.getElementById("coverPhotoUpload");
     const coverPreview = document.getElementById("preview_cover");
-    const coverHolder = document.querySelector(".upload-icon"); 
+    const coverIcon = document.querySelector("#myForm4 .upload-icon");
 
-    if (coverInput && coverPreview && coverHolder) {
-        coverInput.addEventListener("change", (event) => {
-            const file = event.target.files[0];
-            if (file) {
-                coverPreview.src = URL.createObjectURL(file);
+  if (coverInput && coverPreview && coverIcon) {
+    coverInput.addEventListener("change", (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
 
-                coverHolder.style.display = "none";
-
-                coverPreview.style.display = "block";
-            }
-        });
-    }
+      coverPreview.src = URL.createObjectURL(file);
+      coverPreview.style.display = "block";
+      coverIcon.style.display = "none";
+    });
+  }
 });
 window.addEventListener("DOMContentLoaded", () => {
   const x = document.getElementById("snackbar");
