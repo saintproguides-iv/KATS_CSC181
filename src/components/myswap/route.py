@@ -161,12 +161,11 @@ def complete_with_photo(swap_id):
     rater_id = request.form['rater_id']
     rate_swap_id = request.form['rate_swap_id']
     add_comm = request.form['additional_comments']
-    substatus = request.form['substatus']
     rating = request.form['rating']
     cat = request.form['cat']
     other_id = request.form['other_id']
     offerer = request.form['offerer']
-    my_swap_models.give_feedback(rater_id, rate_swap_id, rating, cat, add_comm, other_id, offerer, substatus)
+    my_swap_models.give_feedback(rater_id, rate_swap_id, rating, cat, add_comm, other_id, offerer)
     
     if 'photo_file' not in request.files:
         flash("No photo file uploaded. Please try again.")

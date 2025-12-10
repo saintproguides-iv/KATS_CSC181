@@ -45,7 +45,8 @@ def bioupdate():
     ProfileID = request.args.get('ProfileID', session["user_id"], type=int)
     bio = request.form['bioupdate']
     interests = request.form.getlist("interests")
-    profile_model.update_bio(bio, interests)
+    msg = profile_model.update_bio(bio, interests)
+    flash(msg)
     return redirect(url_for('profile.profile_page', ProfileID=ProfileID)) 
 @profile_bp.route("/postupdate", methods=['POST'])
 def postupdate():

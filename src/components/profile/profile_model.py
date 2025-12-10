@@ -187,7 +187,9 @@ def update_bio(bio, interests):
             SET bio_description = %s, interests = %s
             WHERE id = %s;
         """, (bio, ", ".join(interests) if interests else None, session["user_id"]))
+    msg = ("Bio updated!")
     print("queues")
     conn.commit()
     conn.close()
+    return msg
     

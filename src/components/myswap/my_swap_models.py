@@ -159,16 +159,9 @@ def record_photo_proof(swap_id, user_id, file_path):
         raise e
     finally:
         if conn: conn.close()
-def give_cancel_feedback(rater_id,rate_swap_id,add_comm,substatus):
-    conn = config.get_db_connection()
-    print("DEBUG:", rater_id, rate_swap_id, add_comm, substatus)
-    cur = conn.cursor()
-    query = '''INSERT INTO ratings (firstrater,rate_swap_id,firstraterfb,substatus) VALUES (%s, %s, %s,%s)'''
-    cur.execute(query,(rater_id,rate_swap_id, add_comm,substatus))
-    conn.commit()
-    conn.close()
+
        
-def give_feedback(rater_id,rate_swap_id, rating,cat, add_comm,other_id,offerer,substatus):
+def give_feedback(rater_id,rate_swap_id, rating,cat, add_comm,other_id,offerer):
     conn = config.get_db_connection()
     cur = conn.cursor()
     cur.execute('''SELECT rate_swap_id FROM ratings WHERE rate_swap_id = %s''', (rate_swap_id, ))
@@ -185,8 +178,8 @@ def give_feedback(rater_id,rate_swap_id, rating,cat, add_comm,other_id,offerer,s
         conn.commit()
         conn.close()
     else:
-        query = '''INSERT INTO ratings (firstrater,rate_swap_id, rate, firstraterfb,substatus) VALUES (%s, %s, %s,%s,%s)'''
-        cur.execute(query,(rater_id,rate_swap_id, rating, add_comm,substatus))
+        query = '''INSERT INTO ratings (firstrater,rate_swap_id, rate, firstraterfb) VALUES (%s, %s, %s,%s)'''
+        cur.execute(query,(rater_id,rate_swap_id, rating, add_comm))
         conn.commit()
         cur.execute('''UPDATE ratings 
         SET fname = (SELECT u.name 
