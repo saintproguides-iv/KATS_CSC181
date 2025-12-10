@@ -7,7 +7,7 @@ Profile
 {% endblock %}
 
 {% block page_content %}
-<div id="snackbar">{{msg}}</div>
+
 <div class="profile-section">
     <div class="cover-photo-container">
         <img src={{cover_pic}}  alt="Cover Photo" id="coverPhotoPreview">
@@ -18,7 +18,7 @@ Profile
             <h2 style =" margin-left:135px;">Update Cover Photo</h2>
             <label for="coverPhotoUpload">
             <form action="{{ url_for('profile.cover_update') }}" method="post" enctype="multipart/form-data" >
-             <input type="file" id="coverPhotoUpload" name="coverPhotoUpload"  accept="image/png, image/jpeg, image/jpg"  class="d-none" >
+             <input type="file" id="coverPhotoUpload" name="coverPhotoUpload"  accept="image/png, image/jpeg, image/jpg"  class="d-none" required>
               <div class = "cover-icon">
                       <img class="cover_holder" src="{{ url_for('static', filename='images/uploadpic.svg') }}" alt="Upload Icon"style="width:124px;height:124px;margin-left:235px;" />
                  </div>
@@ -388,18 +388,13 @@ if (coverInput && coverPreview) {
       }
     });
 }
-["myForm2", "myForm4"].forEach(formId => {
-  const form = document.getElementById(formId);
-  if (form) {
-    form.addEventListener("submit", (event) => {
-    
-
-      var x = document.getElementById("snackbar");
-      x.className = "show";
-      setTimeout(function() {
-        x.className = x.className.replace("show", "");
-      }, 5000);
-    });
+window.addEventListener("DOMContentLoaded", () => {
+  const x = document.getElementById("snackbar");
+  if (x.textContent.trim() !== "") {
+    x.className = "show";
+    setTimeout(() => {
+      x.className = x.className.replace("show", "");
+    }, 5000);
   }
 });
 

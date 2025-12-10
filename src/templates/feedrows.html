@@ -14,9 +14,28 @@
   <div class="divy2"> {{row[5]}}</div>
   <div class="divy4">Rate: {{row[4]}}/5</div>
   {%if row[2] == session["user_id"]%}
-  <div class="divy3"> <button type = "button" class = "invisibutton" onclick = "openForm3({{ row[1] }})"><div><i class="bi bi-three-dots"></i></div> </button></div>
+  <div class="divy3"> <button type = "button" class = "invisibutton" onclick = "openF({{ row[1] }})"><div><i class="bi bi-three-dots"></i></div> </button></div>
   {%endif%}   
-  <div class="edit-popup" id="myForm3-{{ row[1] }}" >  
+  <div class="edit-list" id ="myF-{{row[1]}}" >
+    <ul style="list-style-type: none;">
+     <li>
+      <div class = "mrgnforedit">
+     <form action="postdelete" method="post">   
+       <input type="hidden" name="postid" value = {{ row[1] }}></input>     
+       <input type="submit" value="Delete"  onclick="return confirm('Are you sure you want to delete this post?')" class= "butonedit">
+     </form>
+    </div></li>
+    <div class = "mrgnforedit">
+     <li><button class= "butonedit"type = "button" onclick = "openForm3({{ row[1] }})">Edit </button></li>
+       </div>
+     <div class = "mrgnforedit">
+     <li><button class= "butonedit"type = "button"  onclick = "closeF({{ row[1] }})"> Close</button></li>
+     </div>
+    </ul>
+  </div>
+
+
+  <div class="edit-popup"  id="myForm3-{{ row[1] }}">  
     
      <form action="postedit" method="post">
       <h6 class = "postedittext">Edit Post</h6>
@@ -26,6 +45,7 @@
       <option value={{catrow[1]}}>{{catrow[0]}}</option>
      {% endfor %}
       </select>
+      
        <input  type="hidden" name="postid" value = {{ row[1] }}></input>
        <input class = "uno" type="text" name="Offeredit" placeholder="Edit Offer" value = {{ row [8] }}>
        <input class = "uno" type="text" name="Swapedit" placeholder="Edit Swap" value={{ row [9] }}>
@@ -34,12 +54,7 @@
       </div>
      </form>
   
-    <div class = "mrgn3">
-     <form action="postdelete" method="post">   
-       <input type="hidden" name="postid" value = {{ row[1] }}></input>     
-       <input type="submit" value="Delete"  onclick="return confirm('Are you sure you want to delete this post?')" class= "butonedit">
-     </form>
-    </div>
+    
      <div class = "mrgn2">
        <button type="button" class="btn cancel" onclick="closeForm3({{ row[1] }})">Close</button>
      </div>
@@ -74,13 +89,20 @@
 {% endfor %}
 </div>
 <script>
+  function openF(postid) {
+  document.getElementById("myF-" + postid).style.display = "block";
+}
+function closeF(postid) {
+  document.getElementById("myF-" + postid).style.display = "none";
+}
 function openForm3(postid) {
   document.getElementById("myForm3-" + postid).style.display = "block";
+   document.getElementById("myF-" + postid).style.display = "none";
 }
 function closeForm3(postid) {
   document.getElementById("myForm3-" + postid).style.display = "none";
 }
-  
+
 // Simple message poster function for feed page
 function messagePoster(button) {
     const posterId = button.getAttribute('data-poster-id');
@@ -99,7 +121,15 @@ function messagePoster(button) {
 
 // Make it available globally (just in case)
 window.messagePoster = messagePoster;
-
+window.addEventListener("DOMContentLoaded", () => {
+  const x = document.getElementById("snackbar");
+  if (x.textContent.trim() !== "") {
+    x.className = "show";
+    setTimeout(() => {
+      x.className = x.className.replace("show", "");
+    }, 3000);
+  }
+});
 </script>
 
 

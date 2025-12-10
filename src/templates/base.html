@@ -24,7 +24,13 @@
 <body>
 
 <div class="page-wrapper d-flex vh-100">
-    
+    <div id="snackbar">
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      {{ messages[0] }}
+    {% endif %}
+  {% endwith %}
+</div>
     <nav class="sidebar d-flex flex-column p-4 offcanvas-lg offcanvas-start" tabindex="-1" id="sidebarNav">
         
         <!-- Offcanvas header (visible on mobile only) -->

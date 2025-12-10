@@ -32,6 +32,22 @@
  
  font-size: 12px;
 }
+.rdivcancel {
+  background-color: #F3EBDF;
+  border-radius: 25px;
+    border-width: 2px; 
+    border-width: thin; 
+    border-style: solid;
+  
+   position: relative;
+
+  padding-top: 10px;
+  padding-right: 25px;
+  padding-bottom: 25px;
+  padding-left: 40px;
+ 
+ font-size: 12px;
+}
 /* alignment for cards*/
 .container {
   display: flex;
@@ -298,6 +314,7 @@ cursor: pointer;
  color: white;
 
 }
+
 i.bi.bi-star-fill{
 color: rgb(255, 239, 9);
 }
@@ -374,6 +391,25 @@ color: rgb(255, 239, 9);
     padding: 0;
     box-sizing: border-box; 
 }
+.edit-list {
+    display: none; 
+    color: #000000;
+    border-style: solid;
+    border-color:#000000;
+    border-radius: 20%;
+    border-width: 2px;
+    position: relative; /* Changed from absolute to fixed */
+  transform: translate(400%, 50%);
+  
+    width: 104px;
+    height: 130px;
+    background: #ffffff;
+    
+    z-index: 2;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box; 
+}
 .form-popup-for-myswap-reviews {
     display: none; 
     position: fixed; /* Changed from absolute to fixed */
@@ -438,6 +474,7 @@ color: rgb(255, 239, 9);
   background-color: #9B4F3B;
   transform: none
 }
+
 /* post form container*/
 .divc {
     position: relative;
@@ -505,17 +542,24 @@ color: rgb(255, 239, 9);
 
 .mrgn2 {
     margin-left: 50px;
-    margin-top: -50px;
+    margin-top: -20px;
 }
 .mrgnformyswapprofile {
+   
     margin-left: 50px;
     margin-top: 70px;
 }
 .mrgn3 {
     position: relative;
     left: 50%;
-   
+    
     transform: translate(32%, 70%);
+}
+.mrgnforedit {
+    position: relative;
+    left: 50%;
+    margin: 10px;
+    transform: translate(-131%, 10%);
 }
 .mrgn4 {
     position: relative;
@@ -608,7 +652,7 @@ position: absolute;
 
   display: flex;
 width: 200px;
-height: 37px;
+height: 27px;
 justify-content: center;
 align-items: center;
 flex-shrink: 0;

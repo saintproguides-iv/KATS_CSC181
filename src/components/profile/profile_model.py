@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template,url_for, render_template, request,redirect,session,flash
 import psycopg2
 from dotenv import load_dotenv
+from config import get_db_connection
 from supabase import create_client
 from werkzeug.utils import secure_filename
 import os
@@ -12,18 +13,11 @@ supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
 
 UPLOAD_FOLDER = os.path.join(os.path.dirname(__file__), "..", "static", "uploads")
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-def get_conn():
-    conn = psycopg2.connect(database=os.getenv("DB_NAME"),
-                           user=os.getenv("DB_USER"),
-                           password=os.getenv("DB_PASSWORD"),
-                           host=os.getenv("DB_HOST"), 
-                           port=os.getenv("DB_PORT"))
-    return conn
+
 
 def get_profile():
-    conn = get_conn()
+    conn = get_db_connection()
     cur = conn.cursor()
-    msg = 'sos'
     ProfileID = request.args.get('ProfileID', session["user_id"], type=int)
     cur.execute('''select profile_pic from user_profile WHERE id = %s''', ([ProfileID]))
     prof_pic = cur.fetchone()[0]
@@ -69,7 +63,9 @@ def get_profile():
       INNER JOIN user_profile u on r.firstrater = u.id or r.secondrater = u.id
       INNER JOIN swaps s on r.rate_swap_id = s.id
        INNER JOIN feed_block f on r.firstrater = f.poster_id or r.secondrater = f.poster_id
-      WHERE u.id = %s and ((f.poster_id = s.offerer_id or f.poster_id = s.requester_id) and (f.post_offer = s.offer_text AND post_swap = s.swap_for_text))''', ([ProfileID]))
+      WHERE u.id = %s and ((f.poster_id = s.offerer_id or f.poster_id = s.requester_id) and (f.post_offer = s.offer_text AND post_swap = s.swap_for_text))
+      ORDER BY r.rate_swap_id DESC
+      ''', ([ProfileID]))
     reviewblock = cur.fetchall()
     query = '''select feed_block.*, categories.categories from feed_block left join categories ON feed_block.post_categ_id = categories.id  WHERE poster_id = %s ORDER BY feed_block.post_id DESC''' 
     cur.execute(query, ([ProfileID]))
@@ -84,7 +80,7 @@ def get_profile():
     conn.close()
     return ProfileID,prof_pic,bio,cover_pic,name,interests,data,categories,ints,reviewblock,rating,cat_rates
 def update_cover(covpic_file):
-    conn = get_conn()
+    conn = get_db_connection()
     cur = conn.cursor()
     print("here")
     
@@ -120,7 +116,7 @@ def update_cover(covpic_file):
             cur.execute(query
             ,
             (cover_photo_url, session["user_id"] ))
-            msg = ("Image gotten! Uploading.")
+            msg = ("Image updated!")
             
             conn.commit()
             conn.close()
@@ -130,7 +126,7 @@ def update_cover(covpic_file):
              return msg
             
 def update_profile(profpic_file):
-    conn = get_conn()
+    conn = get_db_connection()
     cur = conn.cursor()
     
     
@@ -173,7 +169,7 @@ def update_profile(profpic_file):
             ,
             (prof_photo_url, session["user_id"] ))
             
-            msg =("Image gotten! Uploading.")
+            msg =("Image updating!")
             conn.commit()
             conn.close()
             return msg
@@ -183,7 +179,7 @@ def update_profile(profpic_file):
             return msg
 
 def update_bio(bio, interests):
-    conn = get_conn()
+    conn = get_db_connection()
     cur = conn.cursor()
     
     cur.execute("""

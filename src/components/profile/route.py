@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template,url_for, render_template, request,redirect,session
+from flask import Blueprint, render_template,url_for, render_template, request,redirect,session,flash
 import psycopg2
 from dotenv import load_dotenv
 from supabase import create_client
@@ -30,13 +30,15 @@ def create():
 def cover_update():
     covpic_file = request.files.get("coverPhotoUpload")
     msg = profile_model.update_cover(covpic_file)
-    return redirect(url_for('profile.profile_page', msg=msg)) 
+    flash(msg)
+    return redirect(url_for('profile.profile_page')) 
 
 @profile_bp.route("/update_profile", methods=['POST'])
 def profile_update():
     profpic_file = request.files.get("profilePictureUpload")
     msg = profile_model.update_profile(profpic_file)
-    return redirect(url_for('profile.profile_page', msg=msg)) 
+    flash(msg)
+    return redirect(url_for('profile.profile_page')) 
 
 @profile_bp.route("/update_bio", methods=['POST'])
 def bioupdate():
@@ -51,11 +53,13 @@ def postupdate():
     Offeredit = request.form['Offeredit']
     Categedit = request.form['categoriesedit']
     postid = request.form['postid']
-    feed_model.updatepost(Offeredit, Swapedit, Categedit,postid)
+    msg = feed_model.updatepost(Offeredit, Swapedit, Categedit,postid)
+    flash(msg)
     return redirect(url_for('profile.profile_page'))
 @profile_bp.route("/postdelete", methods=['POST'])
 def postdelete():
     postid = request.form['postid']
     print(postid)
-    feed_model.deletepost(postid)
+    msg = feed_model.deletepost(postid)
+    flash(msg)
     return redirect(url_for('profile.profile_page'))

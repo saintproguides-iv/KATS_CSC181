@@ -60,7 +60,26 @@ def createpost(category, offer, swap):
      prof_pic = cur.fetchone()
      cur.execute('''select name from user_profile WHERE id = %s''', ([session["user_id"]]))
      name = cur.fetchone()[0]
-     msg2 = ''
+     cur.execute('''select TRIM_SCALE(AVG(rate)) as full_rating1
+                  FROM ratings
+                  WHERE secondrater = %s ''', ([session["user_id"]]))
+     rating1 = cur.fetchone()[0]
+     cur.execute('''select TRIM_SCALE(AVG(rate2)) as full_rating2
+                  FROM ratings
+                  WHERE firstrater = %s ''', ([session["user_id"]]))
+     rating2 = cur.fetchone()[0]
+     if rating1 is None:
+        rating1 = 0 
+        dividend = 1
+        rating = rating2
+     elif rating2 is None: 
+        rating2 = 0 
+        dividend = 1
+        rating = rating1
+     else: 
+        dividend = 2
+        ratingwhole = (rating1 + rating2)
+        rating = ratingwhole / dividend
      
      if not offer or not swap or not category:
           msg2 = "Required fields missing"
@@ -68,10 +87,10 @@ def createpost(category, offer, swap):
             query = '''INSERT INTO feed_block (post_pic, poster_id, post_name, post_rating, post_categ_id, post_offer, post_swap) VALUES (%s, %s, %s,%s, %s,%s, %s)'''
             cur.execute(query
             ,
-            (prof_pic,session["user_id"],name,3,category, offer, swap))
+            (prof_pic,session["user_id"],name,rating,category, offer, swap))
      conn.commit()
      conn.close()
-     print("Insert successful!")
+     msg2 = ("Insert successful!")
      return msg2
 def updatepost(Offeredit, Swapedit, Categedit,postid):
     conn = get_conn()
@@ -83,6 +102,8 @@ def updatepost(Offeredit, Swapedit, Categedit,postid):
     conn.commit()
     cur.close()
     conn.close()
+    msg2 = ("Update successful!")
+    return msg2
     
 def deletepost(postid):
     conn = get_conn()
@@ -91,3 +112,5 @@ def deletepost(postid):
     conn.commit()
     cur.close()
     conn.close()
+    msg2 = ("Delete successful!")
+    return msg2
