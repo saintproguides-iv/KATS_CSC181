@@ -13,9 +13,10 @@ profile_bp = Blueprint(
 )
 
 @profile_bp.route('/')
-def profile_page():    
+def profile_page():  
+    msg = request.args.get('msg')  
     ProfileID, prof_pic,bio,cover_pic,name,interests,data,categories,ints,reviewblock,rating,cat_rates= profile_model.get_profile()
-    return render_template('profile.html', active_page='profile',cat_rates=cat_rates,rating=rating,reviewblock=reviewblock,ProfileID = ProfileID,ints=ints,bio=bio,name=name,categories=categories, prof_pic=prof_pic, cover_pic=cover_pic, data=data, interests=interests)
+    return render_template('profile.html', active_page='profile',msg=msg,cat_rates=cat_rates,rating=rating,reviewblock=reviewblock,ProfileID = ProfileID,ints=ints,bio=bio,name=name,categories=categories, prof_pic=prof_pic, cover_pic=cover_pic, data=data, interests=interests)
 @profile_bp.route("/post_skill", methods=['POST'])
 def create():
     category = request.form['categories']
@@ -28,14 +29,14 @@ def create():
 @profile_bp.route("/update_cover", methods=['POST'])
 def cover_update():
     covpic_file = request.files.get("coverPhotoUpload")
-    profile_model.update_cover(covpic_file)
-    return redirect(url_for('profile.profile_page')) 
+    msg = profile_model.update_cover(covpic_file)
+    return redirect(url_for('profile.profile_page', msg=msg)) 
 
 @profile_bp.route("/update_profile", methods=['POST'])
 def profile_update():
     profpic_file = request.files.get("profilePictureUpload")
-    flash_message=profile_model.update_profile(profpic_file)
-    return redirect(url_for('profile.profile_page')) 
+    msg = profile_model.update_profile(profpic_file)
+    return redirect(url_for('profile.profile_page', msg=msg)) 
 
 @profile_bp.route("/update_bio", methods=['POST'])
 def bioupdate():

@@ -7,7 +7,7 @@ Profile
 {% endblock %}
 
 {% block page_content %}
-<div id="snackbar">Uploading..</div>
+<div id="snackbar">{{msg}}</div>
 <div class="profile-section">
     <div class="cover-photo-container">
         <img src={{cover_pic}}  alt="Cover Photo" id="coverPhotoPreview">
@@ -124,12 +124,17 @@ Profile
                             <small class="text-muted">No skills added yet.</small>
                         {% endfor %}
                         
-                    </div>
-                    <div>
+                    {%if cat_rates%}
+                    <h6 class="mt-4 mb-2">Individual Skill Ratings:</h6>
                     {%for ct in cat_rates%}
-                     <small c>{{ct[0]}}</small><small >{{ct[1]}}</small>
+                   <small class="badge bg-primary-subtle text-primary-emphasis rounded-pill p-2">{{ct[0]}}</small><div class = "ratingcateg"><small>{{ct[1]}}<i class="bi bi-star-fill"></i></small></div> 
                     {%endfor%}
+                    {%else%}
+                    <h6 class="mt-4 mb-2">No skill ratings yet.</h6>
+                    {%endif%}
+                        
                     </div>
+                   
                 </div>
             </div>
 

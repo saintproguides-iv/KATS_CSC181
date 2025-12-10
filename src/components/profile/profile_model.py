@@ -23,6 +23,7 @@ def get_conn():
 def get_profile():
     conn = get_conn()
     cur = conn.cursor()
+    msg = 'sos'
     ProfileID = request.args.get('ProfileID', session["user_id"], type=int)
     cur.execute('''select profile_pic from user_profile WHERE id = %s''', ([ProfileID]))
     prof_pic = cur.fetchone()[0]
@@ -96,10 +97,10 @@ def update_cover(covpic_file):
             ext_without_dot = 'jpg'
         allowed_extensions = ['jpg', 'jpeg', 'png']
         if ext_without_dot not in allowed_extensions:
-            flash("Invalid file type. Only image files (JPG, JPEG, PNG) are allowed.")
+            msg = ("Invalid file type. Only image files (JPG, JPEG, PNG) are allowed.")
             cur.close()
             conn.close()
-            return redirect(url_for('profile.profile_page')) 
+            return msg
         
         content_type = f"image/{ext_without_dot}"
         unique_filename = f"cover_{session['user_id']}_{filename}"
@@ -119,11 +120,14 @@ def update_cover(covpic_file):
             cur.execute(query
             ,
             (cover_photo_url, session["user_id"] ))
+            msg = ("Image gotten! Uploading.")
+            
             conn.commit()
             conn.close()
+            return msg
         except Exception as e:
-            print(f"Error uploading cover photo: {e}")
-            flash("Failed to upload cover photo.")
+             msg = (f"Error uploading cover photo: {e}")
+             return msg
             
 def update_profile(profpic_file):
     conn = get_conn()
@@ -139,10 +143,10 @@ def update_profile(profpic_file):
             ext_without_dot = 'jpg'
         allowed_extensions = ['jpg', 'jpeg', 'png']
         if ext_without_dot not in allowed_extensions:
-            flash("Invalid file type. Only image files (JPG, JPEG, PNG) are allowed.")
+            msg = ("Invalid file type. Only image files (JPG, JPEG, PNG) are allowed.")
             cur.close()
             conn.close()
-            return redirect(url_for('profile.profile_page')) 
+            return msg
         
         content_type = f"image/{ext_without_dot}"
         unique_filename = f"cover_{session['user_id']}_{filename}"
@@ -168,16 +172,15 @@ def update_profile(profpic_file):
             cur.execute(twoquery
             ,
             (prof_photo_url, session["user_id"] ))
-            flash_message=True
-           
+            
+            msg =("Image gotten! Uploading.")
             conn.commit()
             conn.close()
-            return flash_message
+            return msg
         except Exception as e:
-            print(f"Error uploading cover photo: {e}")
-            flash("Failed to upload cover photo.")
-            flash_message=False
-            return flash_message
+            msg =(f"Error uploading cover photo: {e}")
+        
+            return msg
 
 def update_bio(bio, interests):
     conn = get_conn()
