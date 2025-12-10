@@ -8,7 +8,7 @@ My Swap
 
 {% block page_content %}
 
-<div class="container-fluid py-4 myswap-top-padding"> 
+<div class="container-fluid py-4 myswap-top-padding px-4"> 
 <div id="snackbar">Cancelling...</div>
     <div class="swap-tabs mb-4">
         {% set statuses = [
@@ -44,7 +44,7 @@ My Swap
             {% endif %}
             
             {% if current_status in ['Incoming Request', 'Sent Request'] and index == 3 %}
-                 {% set col_width = 'col-4' %}
+                 {% set col_width = 'col-3' %}
             {% endif %}
             
             <div class="{{ col_width }} text-center list-header-text">{{ header }}</div>
@@ -205,7 +205,7 @@ My Swap
               
                 
                 {% if current_status in ['Incoming Request', 'Sent Request', 'Active'] %}
-                    {% set action_col_class = 'col-4' if current_status in ['Incoming Request', 'Sent Request'] else 'col-2' %}
+                    {% set action_col_class = 'col-3' if current_status in ['Incoming Request', 'Sent Request'] else 'col-2' %}
                     <div class="{{ action_col_class }} p-2 d-flex align-items-center justify-content-center">
                         
                         {% if current_status == 'Incoming Request' %}

@@ -20,7 +20,7 @@
     --color-dev-bg: #F3EBDF;          /* Developer card background */
 }
 
-   header {
+header {
   background-color: #F3EBDF !important;
   border-bottom: 2px solid #3E0703 !important;
   padding: 10px 20px;
@@ -35,7 +35,7 @@ body {
 
 /* --- Sidebar --- */
 .sidebar {
-    width: 293px;
+    width: 240px;
     height: 100vh;
     flex-direction: column;
     justify-content: flex-start;
@@ -98,8 +98,14 @@ body {
 }
 
 /* --- Main Content --- */
+
+.main-content {
+  padding-left: rem;
+  padding-right: 1.5rem;
+}
+
 .main-content-wrapper {
-    width: 100%;
+    width: 90%;
     background-color: #fdfbf7;
     /* overflow-y: auto;
     height: 100vh; */
@@ -117,6 +123,7 @@ body {
     color: #a04040;
     font-weight: 600;
     flex: 1;
+    font-size: 35px;
 }
 
 .notification-icon {
@@ -263,13 +270,15 @@ body {
         background-color: #3E0703;
     }
     .main-content-wrapper {
-        margin-left: 293px; /* Pushes content away from fixed sidebar */
+        margin-left: 220px; /* Pushes content away from fixed sidebar */
     }
 
     /* 3. Position the fixed header exactly next to the fixed sidebar */
     .main-content-wrapper header.fixed-top {
-        left: 293px; /* Header starts where the sidebar ends */
-        width: calc(100% - 293px); /* Header fills the remaining space */
+        left: 240px; /* Header starts where the sidebar ends */
+        width: calc(100% - 240px); /* Header fills the remaining space */
+        padding: 6px 30px;          /* was 10px 20px or similar */
+        min-height: 52px;
     }
 
     /* Re-apply padding for desktop view */
@@ -281,7 +290,7 @@ body {
 /* For medium screens (md) and down */
 @media (max-width: 991.98px) {
     .main-content {
-        margin-left: 0;
+        margin-left: 15px;
         width: 100%;
     }
 }
