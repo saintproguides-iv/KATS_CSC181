@@ -46,7 +46,7 @@ def get_profile():
     else: 
         dividend = 2
         ratingwhole = (rating1 + rating2)
-        rating = round(ratingwhole / dividend)
+        rating = round(ratingwhole / dividend, 2)
     cur.execute(''' SELECT categories, AVG(CAST(rating AS FLOAT))
                  FROM c_rating_bucket
                  INNER JOIN categories ON categories.id =  c_rating_bucket.c_id 
@@ -54,6 +54,8 @@ def get_profile():
                  WHERE p_rated = %s
                  GROUP BY categories''', ([ProfileID]))
     cat_rates=cur.fetchall()
+
+    
     cur.execute('''select interests from user_profile WHERE id = %s''', ([ProfileID]))
     row = cur.fetchone()
     t = row[0] if row else None

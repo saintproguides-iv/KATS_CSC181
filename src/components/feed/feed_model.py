@@ -79,7 +79,7 @@ def createpost(category, offer, swap):
      else: 
         dividend = 2
         ratingwhole = (rating1 + rating2)
-        rating = ratingwhole / dividend
+        rating =  round(ratingwhole / dividend, 2)
      
      if not offer or not swap or not category:
           msg2 = "Required fields missing"

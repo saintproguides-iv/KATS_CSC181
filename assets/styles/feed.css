@@ -513,16 +513,18 @@ color: rgb(255, 239, 9);
 }
 .form-popup1 {
     display: none; 
-    position: absolute; 
+    /* Fixing the position to be centered on the screen */
+    position: fixed; /* Use fixed for proper overlay behavior */
     top: 50%;
     left: 50%;
-    transform: translate(-10%, -10%);
-    width: 500px;
-    height: 300px;
-    border-radius: 50px;
-    border: 4px solid #000;
-    background: #E0DCD1;
-    z-index: 2;
+    transform: translate(-50%, -50%); /* Center horizontally and vertically */
+    z-index: 1000; /* High z-index to layer over the main page */
+    
+    /* Remove unnecessary styles, as the content container (.edit-bio-modal-new) handles the rest */
+    width: auto;
+    height: auto;
+    border: none;
+    background: transparent;
     margin: 0;
     padding: 0;
     box-sizing: border-box; 

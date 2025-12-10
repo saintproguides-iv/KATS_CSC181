@@ -53,39 +53,54 @@ Profile
     </div>
 </div>
 
-    <div class="profile-info px-4">
-        <div class="profile-picture-container">
-        <img src={{prof_pic}}  alt="Profile Picture" id="profilePicturePreview">
-        
-        {%if ProfileID == session["user_id"]%}
-            <button onclick="openForm2()" class="profile-edit-btn profile-picture-edit"> <i class="bi bi-camera-fill"></i></button>
-                
-               
-            <div id = "myForm2" class="form-popup2">
-                <h2 style =" margin-left:135px;">Update Profile Photo</h2>
-               <label for="profilePictureUpload">
-                <form action="{{ url_for('profile.profile_update') }}" method="post" enctype="multipart/form-data" >
-                
-                 <input type="file" id="profilePictureUpload" name="profilePictureUpload" accept="image/png, image/jpeg, image/jpg" class="d-none" hidden required > </input>
-                 <div class = "cover-icon">
-                      <img class="profile_holder" src="{{ url_for('static', filename='images/uploadpic.svg') }}" alt="Upload Icon"style="width:124px;height:124px;margin-left:235px;" />
-                 </div>
-                 <div class = "preview-profile">
-                  <img id="preview_profile" class="preview_photo"style="width:124px;height:124px;margin-left:235px;border-radius:50%;display:none" >
-                 </div>
-                 <div class = "mrgn">
-                    <button type="submit"  class= "buton"  >Update</button>
-                 </div>
-                <div class = "mrgn2">
-                     <button type="button" class="btn cancel" onclick="closeForm2()" style="margin-top:10px;">Close</button>
-                </div>
-             
-                </form>
-           </label>
+  <div class="profile-info px-4">
+    <div class="profile-picture-container">
+
+        <img src="{{ prof_pic }}" alt="Profile Picture" id="profilePicturePreview">
+
+        {% if ProfileID == session["user_id"] %}
+        <button onclick="openForm2()" class="profile-edit-btn profile-picture-edit">
+            <i class="bi bi-camera-fill"></i>
+        </button>
+
+        <div id="myForm2" class="form-popup2 update-cover-modal">
+
+            <div class="modal-header-red">
+                <h2>Update Profile Photo</h2>
             </div>
-            
-        {%endif%}
+
+            <div class="modal-body-cream">
+
+                <form action="{{ url_for('profile.profile_update') }}"
+                      method="post" enctype="multipart/form-data">
+
+                    <label for="profilePictureUpload" class="upload-wrapper">
+                        <input type="file" id="profilePictureUpload" name="profilePictureUpload"
+                               accept="image/png, image/jpeg, image/jpg"
+                               class="d-none" required>
+
+                        <div class="upload-box profile-upload-box">
+                            <img src="{{ url_for('static', filename='images/uploadpic.svg') }}"
+                                 class="upload-icon profile-upload-icon">
+
+                            <img id="preview_profile" class="preview-img profile-preview-img" style="display:none;">
+                        </div>
+                    </label>
+
+                    <div class="btn-row">
+                        <button type="button" class="modal-btn cancel" onclick="closeForm2()">Cancel</button>
+                        <button type="submit" class="modal-btn save" onclick="showtoast()">Save</button>
+                    </div>
+
+                </form>
+
+            </div>
+
         </div>
+        {% endif %}
+
+    </div>
+
         <div class="user-details py-3">
             <h2 class="mb-0">{{ name }}</h2>
             <div class="user-rating text-warning">
@@ -113,21 +128,29 @@ Profile
                             {%endif%}
                         </div>
                         <div class="form-popup1" id="myForm1" > 
-                        <form   action="update_bio" method="post" >
-                        <input class = "uno1" type="text" placeholder="Bio Update: " name="bioupdate" value={{ bio }} required>
-                        <div class="wo">
-                         {% for row in ints%}
-                         <label class="interests" ><input type="checkbox" name="interests" value={{row[0]}} {% if row[0] in interests %}checked{% endif %}> {{row[0]}}</label>
-                         {%endfor%}
-                         <div class = "mrgn">
-                          <button type="submit"  class= "butonclone">Post</button>
-                         </div>
-                         <div class = "mrgn2">
-                          <button type="button" class="btn cancel" id = "btncanceledit" onclick="closeForm1()">Close</button>
-                         </div>
-                        </div>
-                        </form>
-                        </div>
+    <form action="update_bio" method="post" class="edit-bio-modal-new">
+        <div class="edit-bio-header-new">
+            Edit Bio
+        </div>
+        <div class="edit-bio-body-new">
+            <textarea class="edit-bio-textarea-new" name="bioupdate" placeholder="Write your bio here..." required>{{ bio }}</textarea>
+            
+            <div class="edit-bio-tags-new">
+                {% for row in ints %}
+                <label class="edit-bio-tag-new">
+                    <input type="checkbox" name="interests" value="{{ row[0] }}" {% if row[0] in interests %}checked{% endif %}>
+                    <span>{{ row[0] }}</span>
+                </label>
+                {% endfor %}
+            </div>
+            
+            <div class="edit-bio-actions-new">
+                <button type="button" class="edit-bio-btn-new cancel-new" onclick="closeForm1()">Cancel</button>
+                <button type="submit" class="edit-bio-btn-new save-new">Save</button>
+            </div>
+        </div>
+    </form>
+</div>
                         <div class="bio-content" id="bioContent">
                             {{ bio | default('This user has not set a bio yet.') }}
                         </div>
@@ -399,19 +422,20 @@ function openForm4() {
 function closeForm4() {
   document.getElementById("myForm4").style.display = "none";
 }
+const profileModal = document.getElementById('myForm2');
 
-const profileInput = document.getElementById('profilePictureUpload');
-const profilePreview = document.getElementById('preview_profile');
+if (profileModal) {
+    const input = profileModal.querySelector('#profilePictureUpload');
+    const preview = profileModal.querySelector('#preview_profile');
+    const icon = profileModal.querySelector('.profile-upload-icon');
 
-if (profileInput && profilePreview) {
-    profileInput.addEventListener('change', (event) => {
-      const file = event.target.files[0];
-      if (file) {
-        profilePreview.src = URL.createObjectURL(file);
-
-        document.querySelector('.profile_holder').style.display = "none";
-        profilePreview.style.display = "block";
-      }
+    input.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            preview.src = URL.createObjectURL(file);
+            preview.style.display = "block";
+            icon.style.display = "none";
+        }
     });
 }
 const coverInput = document.getElementById('coverPhotoUpload');
