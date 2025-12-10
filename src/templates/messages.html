@@ -59,11 +59,11 @@ Messages
                     <div class="d-flex align-items-center flex-grow-1">
                         <img id ="activeChatUserImage" src="" 
                         class="rounded-circle me-3"
-                        style="width: 42px; height: 42px; object-fit: cover;"
+                        style="width: 42px; height: 42px; object-fit: cover; "
                         >
                         <div>    
-                            <h5 id="activeChatUserName" class="mb-0"></h5>
-                            <small id="activeChatStatus" class="text-muted">Online</small>
+                            <h5 id="activeChatUserName" class="chatter"></h5>
+                            <small id="activeChatStatus" class="onliners">Online</small>
                         </div>
                     </div>    
                 </div>
@@ -85,7 +85,7 @@ Messages
                                   placeholder="Type a message..." 
                                   id="messageInput"
                                   rows="1"
-                                  style="resize: none; max-height: 120px;"
+                                  style="resize: none; max-height: 120px; background-color: #D4CCCC ;"
                                   maxlength="1000"></textarea>
                         <button class="btn btn-primary" type="button" id="sendMessageBtn">
                             <i class="bi bi-send"></i>
@@ -180,7 +180,7 @@ Messages
 </template>
 
 <template id="conversationTemplate">
-    <div class="conversation-item p-3 border-bottom" data-user-id="">
+    <div class="conversation-item p-3 border-bottoms" data-user-id="">
         <div class="d-flex align-items-center">
             <div class="position-relative">
                 <img src="" alt="Profile" class="rounded-circle me-3" style="width: 50px; height: 50px;" 
