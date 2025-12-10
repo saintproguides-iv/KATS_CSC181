@@ -10,32 +10,48 @@ Profile
 
 <div class="profile-section">
     <div class="cover-photo-container">
-        <img src={{cover_pic}}  alt="Cover Photo" id="coverPhotoPreview">
-        {%if ProfileID == session["user_id"]%}
-        
-            <button onclick="openForm4()" class="profile-edit-btn profile-picture-edit"> <i class="bi bi-camera-fill"></i></button>
-            <div id = "myForm4" class="form-popup2">
-            <h2 style =" margin-left:135px;">Update Cover Photo</h2>
-            <label for="coverPhotoUpload">
-            <form action="{{ url_for('profile.cover_update') }}" method="post" enctype="multipart/form-data" >
-             <input type="file" id="coverPhotoUpload" name="coverPhotoUpload"  accept="image/png, image/jpeg, image/jpg"  class="d-none" required>
-              <div class = "cover-icon">
-                      <img class="cover_holder" src="{{ url_for('static', filename='images/uploadpic.svg') }}" alt="Upload Icon"style="width:124px;height:124px;margin-left:235px;" />
-                 </div>
-                 <div class = "preview-cover">
-                  <img id="preview_cover" class="preview_photo"style="width:300px;height:124px;margin-left:155px;display:none" >
-                 </div>
-                 <div class = "mrgn">
-                    <button type="submit"  class= "buton"  onclick="showtoast()">Update</button>
-                 </div>
-                <div class = "mrgn2">
-                     <button type="button" class="btn cancel" onclick="closeForm4()" style="margin-top:10px;">Close</button>
-                </div>
-            </form>
+        <img src="{{ cover_pic }}" alt="Cover Photo" id="coverPhotoPreview">
+
+        {% if ProfileID == session["user_id"] %}
+        <button onclick="openForm4()" class="profile-edit-btn profile-picture-edit">
+            <i class="bi bi-camera-fill"></i>
+        </button>
+
+        <div id="myForm4" class="form-popup2 update-cover-modal">
+
+   
+            <div class="modal-header-red">
+                <h2>Update Cover Photo</h2>
+            </div>
+            <div class="modal-body-cream">
+
+                <form action="{{ url_for('profile.cover_update') }}"
+                      method="post" enctype="multipart/form-data">
+
+                    <label for="coverPhotoUpload" class="upload-wrapper">
+                        <input type="file" id="coverPhotoUpload" name="coverPhotoUpload"
+                               accept="image/png, image/jpeg, image/jpg"
+                               class="d-none" required>
+
+                        <div class="upload-box">
+                            <img src="{{ url_for('static', filename='images/uploadpic.svg') }}"
+                                 class="upload-icon">
+
+                            <img id="preview_cover" class="preview-img" style="display:none;">
+                        </div>
+                    </label>
+
+                    <div class="btn-row">
+                        <button type="button" class="modal-btn cancel" onclick="closeForm4()">Cancel</button>
+                        <button type="submit" class="modal-btn save" onclick="showtoast()">Save</button>
+                    </div>
+                </form>
+
+            </div>
         </div>
-         </label>
-        {%endif%}
+        {% endif %}
     </div>
+</div>
 
     <div class="profile-info px-4">
         <div class="profile-picture-container">
@@ -400,18 +416,24 @@ if (profileInput && profilePreview) {
 }
 const coverInput = document.getElementById('coverPhotoUpload');
 const coverPreview = document.getElementById('preview_cover');
+document.addEventListener("DOMContentLoaded", () => {
+    const coverInput = document.getElementById("coverPhotoUpload");
+    const coverPreview = document.getElementById("preview_cover");
+    const coverHolder = document.querySelector(".upload-icon"); 
 
-if (coverInput && coverPreview) {
-    coverInput.addEventListener('change', (event) => {
-      const file = event.target.files[0];
-      if (file) {
-        coverPreview.src = URL.createObjectURL(file);
+    if (coverInput && coverPreview && coverHolder) {
+        coverInput.addEventListener("change", (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                coverPreview.src = URL.createObjectURL(file);
 
-        document.querySelector('.cover_holder').style.display = "none";
-        coverPreview.style.display = "block";
-      }
-    });
-}
+                coverHolder.style.display = "none";
+
+                coverPreview.style.display = "block";
+            }
+        });
+    }
+});
 window.addEventListener("DOMContentLoaded", () => {
   const x = document.getElementById("snackbar");
   if (x.textContent.trim() !== "") {
