@@ -19,15 +19,15 @@ Dashboard
             <div class="card stat-card js-clickable-card" data-href="{{ url_for('myswap.myswap_page') }}">
                 <div class="card-body">
                     <p class="card-title-text">Active Swaps</p>
-                    <h1 class="card-number">1</h1> <!-- Placeholder for demo purpose in sprint. Will add data after the MySwap implementation-->
+                    <h1 class="card-number">{{ swap_counts.active_swaps }}</h1>
                 </div>
             </div>
         </div>
         <div class="col-lg-4 col-md-6">
             <div class="card stat-card js-clickable-card" data-href="{{ url_for('myswap.myswap_page') }}">
                 <div class="card-body">
-                    <p class="card-title-text">Pending Request</p>
-                    <h1 class="card-number">2</h1> <!-- Placeholder for demo purpose in sprint. Will add data after the MySwap implementation-->
+                    <p class="card-title-text">Incoming Request</p>
+                    <h1 class="card-number">{{ swap_counts.incoming_requests }}</h1>
                 </div>
             </div>
         </div>
@@ -35,7 +35,7 @@ Dashboard
             <div class="card stat-card">
                 <div class="card-body">
                     <p class="card-title-text">Completed Task</p>
-                    <h1 class="card-number">3</h1> <!-- Placeholder for demo purpose in sprint. Will add data after the MySwap implementation-->
+                    <h1 class="card-number">{{ swap_counts.completed_tasks }}</h1>
                 </div>
             </div>
         </div>
@@ -43,7 +43,7 @@ Dashboard
             <div class="card stat-card">
                 <div class="card-body">
                     <p class="card-title-text">Sent Request</p>
-                    <h1 class="card-number">1</h1> <!-- Placeholder for demo purpose in sprint. Will add data after the MySwap implementation-->
+                    <h1 class="card-number">{{ swap_counts.sent_requests }}</h1>
                 </div>
             </div>
         </div>
@@ -63,7 +63,7 @@ Dashboard
             <div class="card stat-card">
                 <div class="card-body">
                     <p class="card-title-text">Cancelled Task</p>
-                    <h1 class="card-number">1</h1> <!-- Placeholder for demo purpose in sprint. Will add data after the MySwap implementation-->
+                    <h1 class="card-number">{{ swap_counts.cancelled_tasks }}</h1>
                 </div>
             </div>
         </div>

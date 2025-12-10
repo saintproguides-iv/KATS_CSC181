@@ -54,7 +54,21 @@ My Swap
 
     <div class="swap-list">
         {% for swap in swaps %}
+            {% set target_status = swap.status|lower|replace('_', '-') %}
+                        {% if target_status == 'incoming-request' %}
+                {% set target_status = 'sent-request' if swap.is_user_requester else 'incoming-request' %}
+
+            {% endif %}
+            {% if current_status == 'All Swaps' %}
+                <a href="{{ url_for('myswap.myswap_page', status=target_status) }}"
+                   class="swap-item-link text-decoration-none text-dark w-100 d-block mb-3" 
+                   style="cursor: pointer;">
+
             <div class="swap-item d-flex align-items-stretch mb-3">
+            {% else %}
+                <div class="swap-item-link text-dark w-100 d-block mb-3">
+                    <div class="swap-item d-flex align-items-stretch mb-3">
+            {% endif %}
                 
                 <div class="col-3 p-2"> 
                     <div class="swap-user-card">{{ swap.other_user_name }}</div>
@@ -206,7 +220,7 @@ My Swap
                                                 
                         {% elif current_status == 'Sent Request' %}
                             <form method="POST" action="{{ url_for('myswap.swap_action', swap_id=swap.id, action='cancel') }}">
-                                <button type="submit" class="btn btn-sm action-cancel"  onclick="return confirm('Are you sure you want to cancel?')">Cancel</button>
+                                <button type="submit" class="btn action-cancel"  onclick="return confirm('Are you sure you want to cancel?')">Cancel</button>
                             </form>
                         
                         {% elif current_status == 'Active' %}
@@ -239,11 +253,14 @@ My Swap
                                             <form id="cancelform" method="POST" action="{{ url_for('myswap.swap_action', swap_id=swap.id, action='cancel') }}">
                                                 <button type="submit" 
                                                    
-                                                        class="dropdown-item dropdown-item-cancel"
+                                                        class="dropdown-item dropdown-item-cancel py-1 px-2 {% if completion_started %}disabled text-muted{% endif %}"
+                                                        
                                                         onclick="return confirm('Are you sure you want to cancel?')"
                                          
                                                         {% if completion_started %}
                                                             disabled title="Cancellation blocked: Verification process has started."
+                                                        {% else %}
+                                                            title="Cancel this swap."
                                                         {% endif %}>
                                                     Cancel Swap
                                                 </button>
@@ -256,8 +273,19 @@ My Swap
                     </div>
                 {% endif %}
 
-            </div>
-        <div class="modal fade" id="photoVerificationModal{{ swap.id }}" tabindex="-1" aria-labelledby="photoVerificationModalLabel{{ swap.id }}" aria-hidden="true">
+            </div> <!-- end of the wrapper -->
+            {% if current_status == 'All Swaps' %}
+                </a>
+            {% else %}
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="text-center p-5 text-muted">No swaps found for the **{{ current_status }}** status.</div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="modal fade" id="photoVerificationModal" tabindex="-1" aria-labelledby="photoVerificationModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -314,11 +342,8 @@ My Swap
         </div>
     </div>
 </div>
-        {% else %}
-            <div class="text-center p-5 text-muted">No swaps found for the **{{ current_status }}** status.</div>
-        {% endfor %}
-    </div>
-</div>
+      
+
 
 
 
