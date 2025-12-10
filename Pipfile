@@ -11,9 +11,9 @@ supabase = "*"
 google-auth-oauthlib = "*"
 cachecontrol = "*"
 psycopg2 = "*"
+flask-socketio = "*"
 
 [dev-packages]
 
 [requires]
 python_version = "3.14"
-

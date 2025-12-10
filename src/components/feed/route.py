@@ -20,10 +20,9 @@ def feed_page():
                            host=os.getenv("DB_HOST"), 
                            port=os.getenv("DB_PORT"))
     cur = conn.cursor()
-
     user_id = session["user_id"]
-
-    cur.execute('''select profile_pic from user_profile WHERE id = %s''', ([user_id]))
+    
+    cur.execute('''select profile_pic from user_profile WHERE id = %s''', ([session["user_id"]]))
     prof_pic = cur.fetchone()
     cur.execute('''select name from user_profile WHERE id = %s''', ([user_id]))
     name = cur.fetchone()[0]
@@ -94,7 +93,7 @@ def feed_page():
     conn.close()
     profile_pic_data = prof_pic[0] if prof_pic else None
     
-    return render_template('feed.html', active_page='feed',name=name, items=items_on_page, profpic=profile_pic_data, categories = categories, total_pages = total_pages, page=page)
+    return render_template('feed.html', active_page='feed',name=name, items=items_on_page, profpic=profile_pic_data, categories = categories, total_pages = total_pages, page=page , current_user={'id': user_id}) 
 @feed_bp.route("/post_skill", methods=['POST'])
 def create():
     category = request.form['categories']

@@ -1,16 +1,17 @@
 from flask import Flask
 from dotenv import load_dotenv 
 from supabase import create_client
-
+from flask_socketio import SocketIO
 import os
 
-
-supabase = None #making it a global variable
+#Global Variables
+socketio = None 
+supabase = None 
 
 def create_app():
     """Application factory function."""
 
-    global supabase
+    global SocketIO, supabase
     load_dotenv()
     
     
@@ -30,6 +31,9 @@ def create_app():
     supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
     print("Supabase connected successfully!")
 
+    socketio = SocketIO(app, cors_allowed_origins="*")
+    print("Flask-socketio connected successfully!")
+
     # --- Import Blueprints ---
     from .routes import main_bp
     from .components.auth.routes import auth_bp
@@ -39,7 +43,10 @@ def create_app():
     from .components.messages.route import messages_bp  
     from .components.profile.route import profile_bp
     from .components.settings.route import settings_bp
-    
+
+    from .components.messages.route import register_socket_handlers
+    register_socket_handlers(socketio)
+
     # --- Register Blueprints ---
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp, url_prefix='/auth')
@@ -50,6 +57,7 @@ def create_app():
     app.register_blueprint(profile_bp, url_prefix='/profile')
     app.register_blueprint(settings_bp, url_prefix='/settings')
 
-
+    #something so socketio can be accessed and store instances of flask
+    app.extensions['socketio'] = socketio
 
     return app
