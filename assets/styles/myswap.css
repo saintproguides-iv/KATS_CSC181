@@ -119,6 +119,10 @@
 }
 .action-cancel {
     background-color: #999;
+    padding: 0.2rem 0.8rem;
+    font-size: 15px;
+    font-weight: 500;
+    min-width: 170px;
 }
 .status-incoming_request {
     background-color: #4682B4;
@@ -200,7 +204,7 @@
 
 /* Sspacing for the main content area */
 .main-content {
-    padding-left: 15px !important;
+    padding-left: 30px !important;
     padding-right: 15px !important;
 }
 
