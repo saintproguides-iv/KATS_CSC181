@@ -81,10 +81,32 @@ def send_swap_request():
     if not post_id or not offerer_id or user_id == offerer_id:
         flash("Invalid request. You cannot swap with yourself or the post is missing data.")
         return redirect(url_for('feed.feed_page'))
+    
+    if user_id == offerer_id:
+        flash("You cannot swap with your own post.", "warning")
+        return redirect(url_for('feed.feed_page'))
 
+    conn = config.get_db_connection()
+    cur = conn.cursor()
+    try:
+        # Block duplicate request *for this user + post* if not cancelled
+        cur.execute("""
+            SELECT 1 FROM swaps
+            WHERE post_id = %s
+              AND requester_id = %s
+              AND status IN ('incoming_request', 'active', 'completed')
+            LIMIT 1
+        """, (post_id, user_id))
+        if cur.fetchone():
+            flash("You have already requested this post.", "warning")
+            return redirect(url_for('feed.feed_page'))
+
+    finally:
+        cur.close()
+        conn.close()
     try:
         # Fetch the offer/swap text using the Model
-        post_details = my_swap_models.fetch_post_details(post_id)
+        post_details = my_swap_models.fetch_post_details (post_id)
 
         if not post_details:
             flash("Error: The requested post no longer exists.")
@@ -93,7 +115,7 @@ def send_swap_request():
         offer_text, swap_for_text,category_post = post_details
 
         # Insert the new record into the swaps table using the Model
-        my_swap_models.create_pending_swap(offerer_id, user_id, offer_text, swap_for_text,category_post)
+        my_swap_models.create_pending_swap(offerer_id, user_id, offer_text, swap_for_text,post_id,category_post)
         
         flash("Swap request sent successfully! Awaiting approval.")
         
@@ -113,7 +135,8 @@ def swap_action(swap_id, action):
         new_status, error_message = my_swap_models.perform_swap_action(swap_id, action, user_id)
 
         if error_message:
-            return error_message, 403 # Use 403 Forbidden for permission issues
+            flash(error_message, "warning")
+            return redirect(url_for('myswap.myswap_page', status='active'))
 
         if new_status == 'active' or new_status == 'completed':
             return redirect(url_for('myswap.myswap_page', status='active'))
@@ -126,7 +149,7 @@ def swap_action(swap_id, action):
     
 
 def allowed_file(filename):
-    # Example: Allow JPG, JPEG, PNG
+    # Allow JPG, JPEG, PNG
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in {'png', 'jpg', 'jpeg'}
 
 @myswap_bp.route('/complete_with_photo/<int:swap_id>', methods=['POST'])
@@ -159,15 +182,9 @@ def complete_with_photo(swap_id):
         flash("Invalid file type. Only JPG, PNG allowed.")
         return redirect(url_for('myswap.myswap_page', status='active'))
     
-    # --- IMPORTANT: Placeholder for File Saving ---
-    # You must implement secure file storage here (e.g., using os, werkzeug.utils)
-    # unique_filename = secure_filename(file.filename)
-    # file_path = f"/uploads/proof/{unique_filename}" 
-    # file.save(os.path.join(UPLOAD_FOLDER, unique_filename))
-    
     file_path = f"path/to/uploaded/{swap_id}_{user_id}.jpg" # Placeholder path
 
-    # 2. Record proof in DB
+    # Record proof in DB
     try:
         # Call the new model function (must be defined in my_swap_models.py)
         new_status, error_message = my_swap_models.record_photo_proof(swap_id, user_id, file_path)

@@ -5,7 +5,6 @@ import config
 def fetch_swaps_data(user_id, status_filter=None, is_outgoing=None):
     """
     Fetches swap transactions for the current user from PostgreSQL.
-    
     Returns a list of dictionaries containing swap data.
     """
     conn = None
@@ -25,8 +24,8 @@ def fetch_swaps_data(user_id, status_filter=None, is_outgoing=None):
                 s.cancellation_feedback,
                 s.offerer_id,
                 s.requester_id,
-                s.offerer_verified_photo,    -- NEW FIELD (Assumed)
-                s.requester_verified_photo,  -- NEW FIELD (Assumed)
+                s.offerer_verified_photo,    
+                s.requester_verified_photo,  
                 s.category_post,
                 rt.*,
                 CASE
@@ -104,7 +103,7 @@ def record_photo_proof(swap_id, user_id, file_path):
         conn = config.get_db_connection()
         cur = conn.cursor()
         
-        # 1. Fetch current status and IDs
+        # Fetch current status and IDs
         cur.execute("""
             SELECT status, offerer_id, requester_id, offerer_verified_photo, requester_verified_photo 
             FROM swaps WHERE id = %s
@@ -118,7 +117,7 @@ def record_photo_proof(swap_id, user_id, file_path):
             
         current_db_status, offerer_id, requester_id, offerer_done, requester_done = swap
 
-        # 2. Determine which flag/path to update
+        # Determine which flag/path to update
         if user_id == offerer_id and not offerer_done:
             update_field = 'offerer'
             offerer_done = True
@@ -135,7 +134,7 @@ def record_photo_proof(swap_id, user_id, file_path):
         else:
             return None, "You have already submitted photo proof for this swap."
 
-        # 3. Perform the update (set flag and path)
+        # Perform the update (set flag and path)
         cur.execute(f"""
             UPDATE swaps SET 
                 {update_field}_verified_photo = TRUE, 
@@ -145,7 +144,7 @@ def record_photo_proof(swap_id, user_id, file_path):
         
         conn.commit()
 
-        # 4. Check for final completion
+        # Check for final completion
         if offerer_done and requester_done:
             # Final step: Set status to completed
             cur.execute("UPDATE swaps SET status = 'completed' WHERE id = %s", (swap_id,))
@@ -206,7 +205,8 @@ def perform_swap_action(swap_id, action, user_id):
                 offerer_id, 
                 requester_id,
                 offerer_verified_photo,     
-                requester_verified_photo    
+                requester_verified_photo,
+                post_id
             FROM swaps WHERE id = %s
         """, (swap_id,))
         swap = cur.fetchone()
@@ -214,7 +214,7 @@ def perform_swap_action(swap_id, action, user_id):
         if not swap:
             return None, "Swap not found"
             
-        current_db_status, offerer_id, requester_id, offerer_verified_photo, requester_verified_photo = swap
+        current_db_status, offerer_id, requester_id, offerer_verified_photo, requester_verified_photo, post_id = swap
         new_status = None
         feedback = None 
 
@@ -222,6 +222,17 @@ def perform_swap_action(swap_id, action, user_id):
         if current_db_status == 'incoming_request':
             if action == 'accept' and user_id == offerer_id:
                 new_status = 'active'
+
+                # Auto-decline all other pending requests for the same post
+                cur.execute("""
+                    UPDATE swaps
+                    SET status = 'cancelled',
+                        cancellation_feedback = 'Declined: Another request was accepted by the owner.'
+                    WHERE post_id = %s
+                      AND id <> %s
+                      AND status = 'incoming_request';
+                """, (post_id, swap_id))
+
             elif action == 'decline' and user_id == offerer_id:
                 new_status = 'cancelled'
                 feedback = "Declined by recipient." 
@@ -234,7 +245,7 @@ def perform_swap_action(swap_id, action, user_id):
             
             partner_verified = False
             
-            # Check if the *partner* has verified their part of the swap.
+            # Check if the partner has verified their part of the swap.
             # This logic safely handles None/NULL values by only checking if the value is explicitly True.
             if user_id == offerer_id:
                 # I am the offerer, checking if the requester has verified
@@ -279,7 +290,7 @@ def perform_swap_action(swap_id, action, user_id):
         if conn:
             conn.close()
             
-    return None, "Invalid action or state."
+    # return None, "Invalid action or state."
 
 def fetch_post_details(post_id: int):
     """
@@ -306,7 +317,7 @@ def fetch_post_details(post_id: int):
             conn.close()
 
 
-def create_pending_swap(offerer_id: int, requester_id: int, offer_text: str, swap_for_text: str, category_post: int) -> bool:
+def create_pending_swap(offerer_id: int, requester_id: int, offer_text: str, swap_for_text: str, post_id: int, category_post: int) -> bool:
     """
     Inserts a new swap request into the swaps table with status 'incoming_request'.
     Returns True on successful commit.
@@ -317,9 +328,9 @@ def create_pending_swap(offerer_id: int, requester_id: int, offer_text: str, swa
         cur = conn.cursor()
 
         cur.execute("""
-            INSERT INTO swaps (offerer_id, requester_id, status, offer_text, swap_for_text, category_post)
-            VALUES (%s, %s, 'incoming_request', %s, %s,%s);
-        """, (offerer_id, requester_id, offer_text, swap_for_text, category_post))
+            INSERT INTO swaps (offerer_id, requester_id, status, offer_text, swap_for_text,post_id,category_post)
+            VALUES (%s, %s, 'incoming_request',%s,%s, %s, %s);
+        """, (offerer_id, requester_id, offer_text, swap_for_text, post_id,category_post))
         
         conn.commit()
         return True
@@ -327,6 +338,47 @@ def create_pending_swap(offerer_id: int, requester_id: int, offer_text: str, swa
     except psycopg2.Error as e:
         if conn:
             conn.rollback() # Rollback if the insert failed
+        raise e
+    finally:
+        if conn:
+            conn.close()
+
+def fetch_swap_counts(user_id):
+    """
+    Fetches counts for Active, Pending Request (Incoming), Completed, Sent Request (Outgoing), and Cancelled swaps.
+    Returns a dictionary of counts.
+    """
+    conn = None
+
+    try:
+        conn = config.get_db_connection()
+        cur = conn.cursor()
+        cur.execute("""
+
+            SELECT
+                COALESCE(SUM(CASE WHEN s.status = 'active' THEN 1 ELSE 0 END), 0) AS active_swaps,
+                COALESCE(SUM(CASE WHEN s.status = 'incoming_request' AND s.offerer_id = %s THEN 1 ELSE 0 END), 0) AS incoming_requests,
+                COALESCE(SUM(CASE WHEN s.status = 'completed' THEN 1 ELSE 0 END), 0) AS completed_tasks,
+                COALESCE(SUM(CASE WHEN s.status = 'incoming_request' AND s.requester_id = %s THEN 1 ELSE 0 END), 0) AS sent_requests,
+                COALESCE(SUM(CASE WHEN s.status = 'cancelled' THEN 1 ELSE 0 END), 0) AS cancelled_tasks
+            FROM swaps s
+            WHERE (s.offerer_id = %s OR s.requester_id = %s);
+        """, (user_id, user_id, user_id, user_id))
+
+        counts = cur.fetchone()
+        if counts:
+            columns = [desc[0] for desc in cur.description]
+            return dict(zip(columns, counts))
+        else:
+            return {
+                'active_swaps': 0, 
+                'incoming_requests': 0, 
+                'completed_tasks': 0, 
+                'sent_requests': 0, 
+                'cancelled_tasks': 0
+            }
+
+    except psycopg2.Error as e:
         raise e
     finally:
         if conn:
