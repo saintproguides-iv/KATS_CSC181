@@ -109,6 +109,14 @@ My Swap
                                     {% else %}
                                         Incoming Request
                                     {% endif %}
+
+                                {% elif swap.status == 'active' %}
+                                    {# same rule as Active tab #}
+                                    {% if completion_count == 1 %}
+                                        Pending Completion
+                                    {% else %}
+                                        Active
+                                    {% endif %}
                                     
                                 {% else %}
                                     {{ swap.status|title|replace('_', ' ') }}
