@@ -367,7 +367,7 @@ function renderConversations(conversationsList) {
         `;
         return;
     }
-    
+
     conversationsList.forEach(conversation => {
         const template = templates.conversation.content.cloneNode(true);
         const convElement = template.querySelector('.conversation-item');
@@ -412,7 +412,12 @@ function renderConversations(conversationsList) {
         convElement.addEventListener('click', () => {
             selectConversation(conversation);
         });
-        
+        const statusDot = convElement.querySelector('.rounded-circle[class*="position-absolute"]');
+        if (statusDot) {
+        // Replace the wrong class with the right one
+        statusDot.classList.remove('translate-middle');
+        statusDot.classList.add('translate-middle-y');
+    }
         elements.conversationsList.appendChild(convElement);
     });
     
@@ -542,6 +547,8 @@ async function loadMessages(otherUserId, limit = 1000, offset = 0) {
         
         const messages = await response.json();
         console.log('Loaded messages:', messages.length, 'messages');
+
+        elements.messagesContainer.innerHTML = '';
         
         // Mark messages as processed using just the ID (to match renderSingleMessage logic)
         messages.forEach(message => {
