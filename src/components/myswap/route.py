@@ -115,7 +115,7 @@ def send_swap_request():
         offer_text, swap_for_text,category_post = post_details
 
         # Insert the new record into the swaps table using the Model
-        my_swap_models.create_pending_swap(offerer_id, user_id, offer_text, swap_for_text, post_id,category_post)
+        my_swap_models.create_pending_swap(offerer_id, user_id, offer_text, swap_for_text,post_id,category_post)
         
         flash("Swap request sent successfully! Awaiting approval.")
         

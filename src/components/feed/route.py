@@ -13,6 +13,7 @@ feed_bp = Blueprint(
 
 @feed_bp.route('/', methods=['POST', 'GET'])
 def feed_page():
+    name,items_on_page,profile_pic_data,categories,total_pages,page=feed_model.get_feed()
     conn = psycopg2.connect(database=os.getenv("DB_NAME"),
                            user=os.getenv("DB_USER"),
                            password=os.getenv("DB_PASSWORD"),

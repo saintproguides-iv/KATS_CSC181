@@ -1,5 +1,6 @@
 from flask import Blueprint, render_template, session, redirect, url_for
 from ..myswap import my_swap_models
+from . import dashboard_model
 
 dashboard_bp = Blueprint(
     'dashboard', 
@@ -11,14 +12,13 @@ dashboard_bp = Blueprint(
 def dashboard_page():
     user_id = session.get("user_id")
     username = session.get("username")
-
+    rating = dashboard_model.get_rating()
     if not user_id:
         return redirect(url_for('auth.login')) 
-
+       
     swap_counts = {}
     try:
         swap_counts = my_swap_models.fetch_swap_counts(user_id)
-        user_rating = "4 / 5" 
 
     except Exception as e:
         print(f"Error fetching dashboard counts: {e}")
@@ -33,8 +33,8 @@ def dashboard_page():
         user_rating = "N/A"
 
     return render_template('dashboard.html', 
+                           rating=rating,
                            username=username,
                            active_page='dashboard',
-                           swap_counts=swap_counts,
-                           user_rating=user_rating
+                           swap_counts=swap_counts
                           )

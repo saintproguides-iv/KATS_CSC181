@@ -24,8 +24,8 @@ def fetch_swaps_data(user_id, status_filter=None, is_outgoing=None):
                 s.cancellation_feedback,
                 s.offerer_id,
                 s.requester_id,
-                s.offerer_verified_photo,    -- NEW FIELD (Assumed)
-                s.requester_verified_photo,  -- NEW FIELD (Assumed)
+                s.offerer_verified_photo,    
+                s.requester_verified_photo,  
                 s.category_post,
                 rt.*,
                 CASE
@@ -317,7 +317,7 @@ def fetch_post_details(post_id: int):
             conn.close()
 
 
-def create_pending_swap(offerer_id: int, requester_id: int, offer_text: str, swap_for_text: str, category_post: int) -> bool:
+def create_pending_swap(offerer_id: int, requester_id: int, offer_text: str, swap_for_text: str, post_id: int, category_post: int) -> bool:
     """
     Inserts a new swap request into the swaps table with status 'incoming_request'.
     Returns True on successful commit.
@@ -328,9 +328,9 @@ def create_pending_swap(offerer_id: int, requester_id: int, offer_text: str, swa
         cur = conn.cursor()
 
         cur.execute("""
-            INSERT INTO swaps (offerer_id, requester_id, status, offer_text, swap_for_text, category_post)
-            VALUES (%s, %s, 'incoming_request', %s, %s,%s);
-        """, (offerer_id, requester_id, offer_text, swap_for_text, category_post))
+            INSERT INTO swaps (offerer_id, requester_id, status, offer_text, swap_for_text,post_id,category_post)
+            VALUES (%s, %s, 'incoming_request',%s,%s, %s, %s);
+        """, (offerer_id, requester_id, offer_text, swap_for_text, post_id,category_post))
         
         conn.commit()
         return True
