@@ -176,11 +176,17 @@ function handleNotificationClick(notification) {
             break;
 
         case 'swap_accepted':
-        case 'swap_declined':
-        case 'swap_cancelled':
             // Redirect to active swaps
             window.location.href = `/myswap/active`;
             break;
+        case 'swap_declined':
+            window.location.href = `/myswap/sent-request`;
+            break;
+
+        case 'swap_cancelled':
+            window.location.href = '/myswap/cancelled';
+            break;
+
         case 'swap_completed':
             // Redirect to completed swaps
             window.location.href = `/myswap/completed`;
