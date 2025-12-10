@@ -19,7 +19,7 @@
 
 .conversation-item.active {
     background-color: #e3f2fd;
-    border-left-color: #0d6efd;
+    border-left-color: #3e0703;
 }
 
 .message {
@@ -42,7 +42,7 @@
 }
 
 .own-message .message-bubble {
-    background: linear-gradient(135deg, #0d6efd, #0b5ed7);
+    background: linear-gradient(135deg,#a96d67 );
     color: white;
     border-bottom-right-radius: 5px;
 }
@@ -66,6 +66,25 @@
 
 }
 
+
+#newMessageBtn {
+    background-color: #3E0703 !important;
+    border-color: #3E0703 !important;
+
+}
+
+#startNewConversationBtn {
+    background-color: #3E0703 !important;
+    border-color: #3E0703 !important;
+
+}
+
+#sendMessageBtn {
+    background-color: #3E0703 !important;
+    border-color: #3E0703 !important;
+
+}
+
 /* Ensure the top button section is always visible */
 .col-md-4 .p-3.border-bottom.bg-light {
     flex-shrink: 0;
@@ -84,6 +103,9 @@
 .messaging-container {
     height: calc(100vh - 100px) !important;
 }
+
+
+
 
 /* Ensure buttons render normally */
 #newMessageBtn,
