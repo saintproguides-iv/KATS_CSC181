@@ -36,6 +36,5 @@ def dashboard_page():
                            rating=rating,
                            username=username,
                            active_page='dashboard',
-                           swap_counts=swap_counts,
-                           user_rating=user_rating
+                           swap_counts=swap_counts
                           )

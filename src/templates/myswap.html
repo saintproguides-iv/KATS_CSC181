@@ -269,23 +269,7 @@ My Swap
                                     </ul>
                                 </div>
                             </div>
-                        {% endif %}
-                    </div>
-                {% endif %}
-
-            </div> <!-- end of the wrapper -->
-            {% if current_status == 'All Swaps' %}
-                </a>
-            {% else %}
-                </div>
-            {% endif %}
-        {% else %}
-            <div class="text-center p-5 text-muted">No swaps found for the **{{ current_status }}** status.</div>
-        {% endfor %}
-    </div>
-</div>
-
-<div class="modal fade" id="photoVerificationModal" tabindex="-1" aria-labelledby="photoVerificationModalLabel" aria-hidden="true">
+                            <div class="modal fade" id="photoVerificationModal{{ swap.id }}" tabindex="-1" aria-labelledby="photoVerificationModalLabel{{ swap.id }}" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -342,6 +326,24 @@ My Swap
         </div>
     </div>
 </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+            </div> <!-- end of the wrapper -->
+            {% if current_status == 'All Swaps' %}
+                </a>
+            {% else %}
+                </div>
+            {% endif %}
+    
+        {% else %}
+            <div class="text-center p-5 text-muted">No swaps found for the **{{ current_status }}** status.</div>
+        {% endfor %}
+    </div>
+</div>
+
+
       
 
 
