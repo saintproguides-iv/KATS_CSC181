@@ -10,7 +10,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-# ========== POSTGRESQL CONNECTION ==========
+#  POSTGRESQL CONNECTION
 def get_db_connection():
     """Get PostgreSQL connection"""
     try:
@@ -26,7 +26,7 @@ def get_db_connection():
         print(f"Database connection error: {e}")
         raise
 
-# ========== DATABASE HELPER ==========
+# DATABASE HELPER 
 @contextmanager
 def get_db_cursor(dict_cursor=False):
     """Context manager for database cursor"""
@@ -46,7 +46,7 @@ def get_db_cursor(dict_cursor=False):
         cursor.close()
         conn.close()
 
-# ========== BLUEPRINT DEFINITION ==========
+#  BLUEPRINT DEFINITION 
 messages_bp = Blueprint(
     'messages',
     __name__,
@@ -54,13 +54,13 @@ messages_bp = Blueprint(
     url_prefix='/messages'  # Added URL prefix
 )
 
-# ========== SOCKETIO HELPER ==========
+#  SOCKETIO HELPER 
 def get_socketio_instance():
     """Get socketio instance from app context"""
     from flask import current_app
     return current_app.extensions.get('socketio')
 
-# ========== SIMPLE USER MANAGEMENT ==========
+# SIMPLE USER MANAGEMENT 
 def get_current_user_id():
     """Get user ID from session or query parameter"""
     # From session
@@ -78,21 +78,21 @@ def get_current_user_id():
     
     return None
 
-# ========== UNIFIED MESSAGE SENDING FUNCTION ==========
+#  UNIFIED MESSAGE SENDING FUNCTION
 def send_message_via_socket(user_id, receiver_id, message_text):
-    """Unified function to send messages via SocketIO - FIXED VERSION"""
+    """Unified function to send messages via SocketIO """
     try:
         # Convert to int
         receiver_id = int(receiver_id)
         
-        print(f"DEBUG SEND: User {user_id} sending to {receiver_id}: '{message_text}'")
+        
         
         # Create message in database
         with get_db_cursor(dict_cursor=True) as cursor:
             cursor.callproc('create_message', [user_id, receiver_id, message_text])
             message_id = cursor.fetchone()[0]
             
-            print(f"DEBUG SEND: Message created with ID: {message_id}")
+            
             
             # Get the NEWLY CREATED message details
             cursor.execute("""
@@ -115,9 +115,9 @@ def send_message_via_socket(user_id, receiver_id, message_text):
                 print(f"ERROR: Could not fetch newly created message {message_id}")
                 return None
             
-            print(f"DEBUG SEND: Retrieved message data: {dict(message_data)}")
+           
             
-            # Build the payload - CRITICAL: Use correct field names
+            # Build the payload for messaging
             message_payload = {
                 'id': str(message_data['message_id']),  # Frontend expects string
                 'sender_id': int(message_data['sender_id']),
@@ -129,7 +129,7 @@ def send_message_via_socket(user_id, receiver_id, message_text):
                 'sender_name': message_data['sender_name']
             }
             
-            print(f"DEBUG SEND: Payload to send: {message_payload}")
+            
             
             # Get socketio instance
             socketio = get_socketio_instance()
@@ -141,11 +141,6 @@ def send_message_via_socket(user_id, receiver_id, message_text):
             user1_id, user2_id = sorted([user_id, receiver_id])
             conversation_id = f"conversation_{user1_id}_{user2_id}"
             
-            print(f"DEBUG SEND: Emitting to rooms:")
-            print(f"  - Conversation room: {conversation_id}")
-            print(f"  - Sender room: user_{user_id}")
-            print(f"  - Receiver room: user_{receiver_id}")
-            
             # Emit to conversation room
             socketio.emit('new_message', message_payload, room=conversation_id)
             
@@ -155,7 +150,7 @@ def send_message_via_socket(user_id, receiver_id, message_text):
             # Send notification to receiver
             socketio.emit('new_message_notification', message_payload, room=f"user_{receiver_id}")
             
-            print(f"DEBUG SEND: Emit completed successfully")
+            
             
             return message_payload
     
@@ -184,7 +179,7 @@ def messages_page():
                            poster_id=poster_id,
                            post_name=post_name)
 
-# ========== API ROUTES ==========
+# API ROUTES
 @messages_bp.route('/api/conversations')
 def get_conversations_api():
     """Get all conversations for current user"""
@@ -385,7 +380,7 @@ def get_public_user_info(user_id):
         print(f"Error in get_public_user_info: {e}")
         return None
 
-# ========== SOCKETIO EVENT HANDLERS ==========
+# SOCKETIO EVENT HANDLERS 
 def register_socket_handlers(socketio):
     """Register all SocketIO event handlers"""
     

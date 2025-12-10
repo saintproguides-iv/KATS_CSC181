@@ -87,9 +87,8 @@ function initMessagingApp() {
     fetchConversations();
 }
 
-/**
- * Reveal an element and its ancestors (remove d-none, inline display:none, visibility:hidden)
- * and log computed styles for diagnosis.
+/* Reveal an element and its ancestors (remove d-none, inline display:none, visibility:hidden)
+  and log computed styles for diagnosis.
  */
 function revealElementAndAncestors(el) {
     if (!el) return;
@@ -99,20 +98,6 @@ function revealElementAndAncestors(el) {
         path.push(node);
         node = node.parentElement;
     }
-
-    // Log computed styles from target up to body for diagnosis
-    console.groupCollapsed('Header visibility diagnostic');
-    path.slice(0, 8).forEach((n, idx) => {
-        const cs = window.getComputedStyle(n);
-        console.log(`#${idx} ${n.tagName.toLowerCase()}${n.id ? '#'+n.id : ''}${n.className ? '.'+n.className.split(' ').join('.') : ''}`, {
-            display: cs.display,
-            visibility: cs.visibility,
-            opacity: cs.opacity,
-            height: n.offsetHeight,
-            inlineStyle: n.getAttribute('style'),
-            classes: n.className
-        });
-    });
 
     // Remove common hide classes and inline hiding
     path.forEach(n => {
@@ -163,7 +148,7 @@ function ensureChatHeaderIsVisible() {
     }
 
     const header = candidates[0];
-    console.log('ensureChatHeaderIsVisible: header found ->', header);
+    
 
     // Reveal header and ancestors
     revealElementAndAncestors(header);
