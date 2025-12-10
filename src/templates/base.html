@@ -154,12 +154,60 @@
             </form>
         </div>
 
+    <div class="modal fade" id="confirmGetOfferModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content confirm-modal">
+            <div class="confirm-modal-header">
+                <h5 class="confirm-modal-title">Get Confirmation</h5>
+            </div>
+            <div class="confirm-modal-body">
+                <p class="confirm-modal-text">
+                Are you sure you want<br>to get this offer?
+                </p>
+                <div class="confirm-modal-actions">
+                <button type="button" class="btn confirm-btn-yes" id="confirmGetOfferYes">
+                    Yes
+                </button>
+                <button type="button" class="btn confirm-btn-no" data-bs-dismiss="modal">
+                    No
+                </button>
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+
+
         {% block page_content %}{% endblock %}
 
     </main>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const confirmModal = document.getElementById('confirmGetOfferModal');
+  const confirmYesBtn = document.getElementById('confirmGetOfferYes');
+  let pendingForm = null;
+
+  document.querySelectorAll('.btn-get-offer').forEach(btn => {
+    btn.addEventListener('click', () => {
+      pendingForm = btn.closest('.send-swap-form');
+    });
+  });
+
+  confirmYesBtn.addEventListener('click', () => {
+    if (pendingForm) {
+      pendingForm.submit();
+    }
+  });
+
+  confirmModal.addEventListener('hidden.bs.modal', () => {
+    pendingForm = null;
+  });
+});
+</script>
 
 {% block extra_scripts %}{% endblock %}
 </body>
