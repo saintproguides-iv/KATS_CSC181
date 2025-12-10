@@ -51,7 +51,11 @@ Dashboard
             <div class="card stat-card">
                 <div class="card-body">
                     <p class="card-title-text">Rating:</p>
-                    <h1 class="card-number">4 / 5</h1> <!-- Placeholder for demo purpose in sprint. Will add data after the MySwap implementation-->
+                    {%if rating == None %}
+                    <h1 class="card-number">N/A</h1>
+                    {% else %}
+                    <h1 class="card-number">{{ rating }} / 5</h1>
+                    {%endif%} <!-- Placeholder for demo purpose in sprint. Will add data after the MySwap implementation-->
                 </div>
             </div>
         </div>
