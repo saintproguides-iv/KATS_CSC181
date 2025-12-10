@@ -1,6 +1,7 @@
 import psycopg2
 import config 
 
+     
 def fetch_swaps_data(user_id, status_filter=None, is_outgoing=None):
     """
     Fetches swap transactions for the current user from PostgreSQL.
@@ -12,7 +13,7 @@ def fetch_swaps_data(user_id, status_filter=None, is_outgoing=None):
     try:
         conn = config.get_db_connection()
         cur = conn.cursor()
-        
+
         # Base Query: Gets all swaps the user is involved in
         base_query = """
             SELECT 
@@ -23,22 +24,37 @@ def fetch_swaps_data(user_id, status_filter=None, is_outgoing=None):
                 s.cancellation_feedback,
                 s.offerer_id,
                 s.requester_id,
-                s.offerer_verified_photo,
-                s.requester_verified_photo,
+                s.offerer_verified_photo,    -- NEW FIELD (Assumed)
+                s.requester_verified_photo,  -- NEW FIELD (Assumed)
+                s.category_post,
+                rt.*,
                 CASE
-                    WHEN s.offerer_id = %s THEN r.name  -- If I am the offerer, show the requester's name
-                    ELSE o.name                         -- If I am the requester, show the offerer's name
+                    WHEN s.offerer_id = %s THEN r.name -- If I am the offerer, show the requester's name
+                    ELSE o.name                   -- If I am the requester, show the offerer's name
                 END AS other_user_name,
+                CASE
+				    WHEN s.offerer_id = %s THEN r.profile_pic 
+                    ELSE o.profile_pic
+				END AS other_user_profile,
+                CASE
+				    WHEN s.offerer_id = %s THEN o.id
+                    ELSE r.id
+				END AS my_user_id,
+                CASE
+				    WHEN s.offerer_id = %s THEN r.id
+                    ELSE o.id
+				END AS other_user_id,
                 (s.requester_id = %s) AS is_user_requester,
                 (s.offerer_id = %s) AS is_user_offerer
             FROM swaps s
             JOIN user_profile o ON s.offerer_id = o.id
             JOIN user_profile r ON s.requester_id = r.id
+            LEFT JOIN ratings rt ON s.id = rt.rate_swap_id 
             WHERE (s.offerer_id = %s OR s.requester_id = %s)
         """
         
-        params = [user_id] * 5
-
+        params = [user_id] * 8
+       
         # Status Filtering
         if status_filter:
             base_query += " AND s.status = %s"
@@ -58,7 +74,7 @@ def fetch_swaps_data(user_id, status_filter=None, is_outgoing=None):
         base_query += " ORDER BY s.id DESC"
 
         cur.execute(base_query, tuple(params))
-        
+          
         columns = [desc[0] for desc in cur.description]
         # Calculate completion count for the front-end display (X/2)
         swaps_list = []
@@ -68,7 +84,7 @@ def fetch_swaps_data(user_id, status_filter=None, is_outgoing=None):
             swap['completion_count'] = (1 if swap['offerer_verified_photo'] else 0) + \
                                       (1 if swap['requester_verified_photo'] else 0)
             swaps_list.append(swap)
-        
+    
     except psycopg2.Error as e:
         # Re-raise the exception to be handled by the controller/route function
         raise e
@@ -77,7 +93,6 @@ def fetch_swaps_data(user_id, status_filter=None, is_outgoing=None):
             conn.close()
             
     return swaps_list
-
 def record_photo_proof(swap_id, user_id, file_path):
     """
     Records the photo path, sets the user's verification flag, and finalizes if possible.
@@ -95,6 +110,8 @@ def record_photo_proof(swap_id, user_id, file_path):
         """, (swap_id,))
         swap = cur.fetchone()
         
+        
+
         if not swap or swap[0] != 'active':
             return None, "Swap is not active or does not exist."
             
@@ -104,9 +121,16 @@ def record_photo_proof(swap_id, user_id, file_path):
         if user_id == offerer_id and not offerer_done:
             update_field = 'offerer'
             offerer_done = True
+        
+            
         elif user_id == requester_id and not requester_done:
+            
             update_field = 'requester'
             requester_done = True
+          
+            
+            
+           
         else:
             return None, "You have already submitted photo proof for this swap."
 
@@ -135,7 +159,35 @@ def record_photo_proof(swap_id, user_id, file_path):
         raise e
     finally:
         if conn: conn.close()
-
+def give_feedback(rater_id,rate_swap_id, rating,cat, add_comm,other_id,offerer):
+    conn = config.get_db_connection()
+    cur = conn.cursor()
+    cur.execute('''SELECT rate_swap_id FROM ratings WHERE rate_swap_id = %s''', (rate_swap_id, ))
+    idexis = cur.fetchone()
+    if idexis:
+        cur.execute('''UPDATE ratings SET rate2 = %s, secondrater = %s WHERE rate_swap_id = %s ''', (rating,rater_id,rate_swap_id))
+        cur.execute('''UPDATE ratings SET sname = (SELECT u.name 
+        FROM user_profile AS u
+        WHERE u.id = ratings.secondrater AND ratings.secondrater = %s), 
+        secondraterfb = %s  
+        WHERE rate_swap_id = %s''', (rater_id, add_comm,rate_swap_id))
+        if other_id == offerer:
+         cur.execute('''INSERT INTO c_rating_bucket(p_rated,c_id,rating) VALUES(%s,%s,%s) ''',(other_id,cat,rating))
+        conn.commit()
+        conn.close()
+    else:
+        query = '''INSERT INTO ratings (firstrater,rate_swap_id, rate, firstraterfb) VALUES (%s, %s, %s,%s)'''
+        cur.execute(query,(rater_id,rate_swap_id, rating, add_comm))
+        conn.commit()
+        cur.execute('''UPDATE ratings 
+        SET fname = (SELECT u.name 
+        FROM user_profile AS u
+        WHERE u.id = ratings.firstrater AND ratings.firstrater = %s)
+		WHERE rate_swap_id = %s ''',(rater_id, rate_swap_id))
+        if other_id == offerer:
+         cur.execute('''INSERT INTO c_rating_bucket(p_rated,c_id,rating) VALUES(%s,%s,%s) ''',(other_id,cat,rating))
+        conn.commit()
+        conn.close()
 def perform_swap_action(swap_id, action, user_id):
     """
     Handles all status updates for a swap transaction.
@@ -251,7 +303,7 @@ def fetch_post_details(post_id: int):
         cur = conn.cursor()
 
         cur.execute("""
-            SELECT post_offer, post_swap 
+            SELECT post_offer, post_swap, post_categ_id 
             FROM feed_block 
             WHERE post_id = %s;
         """, (post_id,))
@@ -265,7 +317,7 @@ def fetch_post_details(post_id: int):
             conn.close()
 
 
-def create_pending_swap(offerer_id: int, requester_id: int, offer_text: str, swap_for_text: str, post_id: int) -> bool:
+def create_pending_swap(offerer_id: int, requester_id: int, offer_text: str, swap_for_text: str, category_post: int) -> bool:
     """
     Inserts a new swap request into the swaps table with status 'incoming_request'.
     Returns True on successful commit.
@@ -276,9 +328,9 @@ def create_pending_swap(offerer_id: int, requester_id: int, offer_text: str, swa
         cur = conn.cursor()
 
         cur.execute("""
-            INSERT INTO swaps (offerer_id, requester_id, status, offer_text, swap_for_text, post_id)
-            VALUES (%s, %s, 'incoming_request', %s, %s, %s);
-        """, (offerer_id, requester_id, offer_text, swap_for_text, post_id))
+            INSERT INTO swaps (offerer_id, requester_id, status, offer_text, swap_for_text, category_post)
+            VALUES (%s, %s, 'incoming_request', %s, %s,%s);
+        """, (offerer_id, requester_id, offer_text, swap_for_text, category_post))
         
         conn.commit()
         return True

@@ -20,7 +20,7 @@ def myswap_page(status):
 
     normalized_status = status.replace('-', ' ')
     db_status_filter = normalized_status.lower() 
-    
+
     swaps_list = []
     
     try:
@@ -36,7 +36,7 @@ def myswap_page(status):
             
         elif db_status_filter == 'completed':
             swaps_list = my_swap_models.fetch_swaps_data(user_id, status_filter='completed')
-            column_headers = ['User', 'Transaction', 'Status']
+            column_headers = ['User', 'Transaction', 'Status', "Feedback"]
             current_status = 'Completed'
 
         elif db_status_filter == 'incoming request':
@@ -106,16 +106,16 @@ def send_swap_request():
         conn.close()
     try:
         # Fetch the offer/swap text using the Model
-        post_details = my_swap_models.fetch_post_details(post_id)
+        post_details = my_swap_models.fetch_post_details (post_id)
 
         if not post_details:
             flash("Error: The requested post no longer exists.")
             return redirect(url_for('feed.feed_page'))
             
-        offer_text, swap_for_text = post_details
+        offer_text, swap_for_text,category_post = post_details
 
         # Insert the new record into the swaps table using the Model
-        my_swap_models.create_pending_swap(offerer_id, user_id, offer_text, swap_for_text, post_id)
+        my_swap_models.create_pending_swap(offerer_id, user_id, offer_text, swap_for_text, post_id,category_post)
         
         flash("Swap request sent successfully! Awaiting approval.")
         
@@ -155,8 +155,18 @@ def allowed_file(filename):
 @myswap_bp.route('/complete_with_photo/<int:swap_id>', methods=['POST'])
 def complete_with_photo(swap_id):
     user_id = session.get("user_id")
+   
     if not user_id:
         return redirect(url_for('auth.login')) 
+
+    rater_id = request.form['rater_id']
+    rate_swap_id = request.form['rate_swap_id']
+    rating = request.form['rating']
+    cat = request.form['cat']
+    other_id = request.form['other_id']
+    add_comm = request.form['additional_comments']
+    offerer = request.form['offerer']
+    my_swap_models.give_feedback(rater_id,rate_swap_id, rating, cat,add_comm, other_id,offerer)
     
     if 'photo_file' not in request.files:
         flash("No photo file uploaded. Please try again.")
@@ -178,6 +188,7 @@ def complete_with_photo(swap_id):
     try:
         # Call the new model function (must be defined in my_swap_models.py)
         new_status, error_message = my_swap_models.record_photo_proof(swap_id, user_id, file_path)
+        
         
         if error_message:
             flash(f"Error: {error_message}")

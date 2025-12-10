@@ -15,7 +15,7 @@
 <label for="cars"></label>
 <div class="cars2">
 <form method="POST" action="{{ url_for('feed.feed_page') }}" id="filterForm">
-  <!-- Categories dropdown -->
+  <!-- Categories_dropdown -->
   <select name="categories" id="categories" class="cars" onchange="this.form.submit()">
     <option value="" >All Categories</option>
     {% for row in categories %}
@@ -66,4 +66,6 @@
     </li>
   </ul>
 </nav>
+
+
 {% endblock %}
