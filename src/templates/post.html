@@ -1,25 +1,30 @@
 
 <div class="form-popup" id="myForm" >  
-  <form  class="form-container" action="post_skill" method="post" >
-    <img class = "circo2" src= {{profpic}} style="width:84px;height:84px;"></img>
-    <h6 class = "tres">{{name}}</h6>
-    <h1 class = "dos">Create a Post</h1>
+<form class="form-container" action="post_skill" method="post">
+    <h1 class="dos">Create a Post</h1>
+
+    <img class="circo2" src="{{profpic}}" style="width:84px;height:84px;"></img>
+    <h6 class="tres">{{name}}</h6>
     <select name="categories" id="categories" class="quatro">
-
-     {% for row in categories%}
-    <option value={{row[1]}}>{{row[0]}}</option>
-    {% endfor %}
+        {% for row in categories%}
+        <option value="{{row[1]}}">{{row[0]}}</option>
+        {% endfor %}
     </select>
-    <input class = "uno" type="text" placeholder="Offer: " name="offer" required>
-    <input class = "uno" type="text" placeholder="Swap for: " name="swap" required>
-<div class = "mrgn">
-    <button type="submit"  class= "buton">Post</button>
-</div>
-<div class = "mrgn2">
-    <button type="button" class="btn cancel" onclick="closeForm()">Close</button>
-</div>
 
-  </form>
+    <div class="input-content-wrapper"> 
+        <input class="uno" type="text" placeholder="Offer: " name="offer" required>
+        <input class="uno" type="text" placeholder="Swap for: " name="swap" required>
+        
+        <div class="mrgn-group">
+            <div class="mrgn2">
+                <button type="button" class="btn cancel" onclick="closeForm()">Cancel</button>
+            </div>
+            <div class="mrgn">
+                <button type="submit" class="buton">Post</button>
+            </div>
+        </div>
+    </div>
+    </form>
 </div>
 
 <div class = "divc" >

@@ -34,7 +34,7 @@ Profile
                                class="d-none" required>
 
                         <div class="upload-box">
-                            <img src="{{ url_for('static', filename='images/uploadpic.svg') }}"
+                            <img src="{{ url_for('static', filename='images/uploadbg.svg') }}"
                                  class="upload-icon">
 
                             <img id="preview_cover" class="preview-img" style="display:none;">
@@ -435,26 +435,23 @@ if (profileModal) {
             icon.style.display = "none";
         }
     });
-}
-const coverInput = document.getElementById('coverPhotoUpload');
-const coverPreview = document.getElementById('preview_cover');
-document.addEventListener("DOMContentLoaded", () => {
+  }
+
+  // COVER PREVIEW
     const coverInput = document.getElementById("coverPhotoUpload");
     const coverPreview = document.getElementById("preview_cover");
-    const coverHolder = document.querySelector(".upload-icon"); 
+    const coverIcon = document.querySelector("#myForm4 .upload-icon");
 
-    if (coverInput && coverPreview && coverHolder) {
-        coverInput.addEventListener("change", (event) => {
-            const file = event.target.files[0];
-            if (file) {
-                coverPreview.src = URL.createObjectURL(file);
+  if (coverInput && coverPreview && coverIcon) {
+    coverInput.addEventListener("change", (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
 
-                coverHolder.style.display = "none";
-
-                coverPreview.style.display = "block";
-            }
-        });
-    }
+      coverPreview.src = URL.createObjectURL(file);
+      coverPreview.style.display = "block";
+      coverIcon.style.display = "none";
+    });
+  }
 });
 window.addEventListener("DOMContentLoaded", () => {
   const x = document.getElementById("snackbar");
