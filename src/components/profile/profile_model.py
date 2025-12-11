@@ -171,7 +171,7 @@ def update_profile(profpic_file):
             ,
             (prof_photo_url, session["user_id"] ))
             
-            msg =("Image updating!")
+            msg =("Image updated!")
             conn.commit()
             conn.close()
             return msg
