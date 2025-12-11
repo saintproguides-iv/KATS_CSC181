@@ -232,31 +232,41 @@ Profile
                                             </div>
                                         </ul>
                                        </div>
-                                      <div class="edit-popup" id="myForm3-{{ row[1] }}" >  
-    
-                                     <form action="{{ url_for('profile.postupdate') }}" method="post">
-                                      
-                                   
-                                     <h6 class = "postedittext">Edit Post</h6>
-                                     
-                                       <select name="categoriesedit" id="categories" class="quatro">
+                                     <div class="form-popup" id="myForm3-{{ row[1] }}">  
+    <form class="form-container" action="postupdate" method="post">
+        
+        <h1 class="dos">Edit Post</h1> 
+        <img class="circo2" src="{{profpic}}" style="width:60px;height:60px;"></img>
+        <h6 class="tres">{{name}}</h6>
+        <input type="hidden" name="postid" value="{{ row[1] }}"></input>
+        <input type="hidden" name="postid" value="{{ row[1] }}"></input>
 
-                                     {% for catrow in categories%}
-                                     <option value={{catrow[1]}}>{{catrow[0]}}</option>
-                                     {% endfor %}
-                                      </select>
-                                     <input  type="hidden" name="postid" value = {{ row[1] }}></input>
-                                     <input class = "uno" type="text" name="Offeredit" placeholder="Edit Offer" value = {{ row [8] }}>
-                                     <input class = "uno" type="text" name="Swapedit" placeholder="Edit Swap" value = {{ row [9] }}>
-                                      <div class= "mrgn4" >
-                                     <input type="submit" value="Update"  onclick="return confirm('Are you sure you want to update this post?')" class= "butonedit">
-                                     </div>
-                                     </form>
+        <select name="categoriesedit" id="categories" class="quatro edit-quatro">
+            {% for catrow in categories%}
+            <option value="{{catrow[1]}}">{{catrow[0]}}</option>
+            {% endfor %}
+        </select>
+        
+        <div class="input-content-wrapper-edit">
+            
+            <input class="uno edit-uno" type="text" name="Offeredit" placeholder="Offer:" value="{{ row [8] }}">
+            
+            <input class="uno edit-uno" type="text" name="Swapedit" placeholder="Swap for:" value="{{ row [9] }}">
+            
+            <div class="mrgn-group">
+                <div class="mrgn2">
+                    <button type="button" class="btn cancel" onclick="closeForm3({{ row[1] }})">Cancel</button>
+                </div>
+                <div class="mrgn">
+                    <button type="submit" class="buton">Post</button>
+                </div>
+            </div>
+        </div>
+    </form>
+
   
                                       
-                                     <div class = "mrgn2">
-                                        <button type="button" class="btn cancel" onclick="closeForm3({{ row[1] }})">Close</button>
-                                     </div>
+                                   
                                      </div>
       
       
@@ -452,7 +462,7 @@ if (profileModal) {
       coverIcon.style.display = "none";
     });
   }
-});
+
 window.addEventListener("DOMContentLoaded", () => {
   const x = document.getElementById("snackbar");
   if (x.textContent.trim() !== "") {
