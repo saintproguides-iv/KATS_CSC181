@@ -74,11 +74,7 @@ My Swap
                     <div class="swap-user-card"><img src="{{ swap.other_user_profile }}"
                             alt="{{ swap.other_user_name }}"
                             class="swap-avatar">{{ swap.other_user_name }}</div>
-                {% if current_status == 'All Swaps' %}
-                     <div class="swap-user-card">{{ swap.other_user_name }}</div>
-                {%else%}
-                     <div class="swap-user-card" ><a  href="{{url_for('profile.profile_page', ProfileID = swap.other_user_id )}}" style="text-decoration: none;color: black;">{{ swap.other_user_name }}</a></div>
-                {%endif%}
+               
                 </div>
 
                 
@@ -117,6 +113,13 @@ My Swap
                                         Sent Request
                                     {% else %}
                                         Incoming Request
+                                    {% endif %}
+
+                                {% elif swap.status == 'active' %}
+                                    {% if completion_count == 1 %}
+                                        Pending Completion
+                                    {% else %}
+                                        Active
                                     {% endif %}
                                     
                                 {% else %}
@@ -311,7 +314,7 @@ My Swap
                     <input type="hidden" name = "offerer" id = "rate_offerrer{{ swap.id }}" value="{{ swap.offerer_id }}"></input>
                     
                     <div class="ratingdiv">
-                    {%for i in range(5)%}
+                    {%for i in range(1,6)%}
                     <div class="rating">
                         <input type="radio" id="rating{{ swap.id }}-{{i}}" name="rating" value="{{i}}">
                         <label class="rating" for="rating{{ swap.id }}-{{i}}">{{i}}</label>
