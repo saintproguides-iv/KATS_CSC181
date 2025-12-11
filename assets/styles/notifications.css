@@ -48,6 +48,7 @@
     transition: 0.2s ease;
     cursor: pointer;
     border-radius: 35px !important;
+    border: 2px solid #602625;
    
 }
 

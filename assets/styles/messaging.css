@@ -50,7 +50,7 @@
 }
 
 .other-message .message-bubble {
-    background-color: #f1f3f5;
+    background-color: #ffffff;
     color: #212529;
     border-bottom-left-radius: 5px;
 }
@@ -86,8 +86,8 @@ This is the sidebar/list of conversations */
 
 /* rounded corners for header */
 .p-3.border-bottom.d-flex.align-items-center.bg-light{
-    border-top-left-radius: 50px !important;
-     border-top-right-radius: 50px !important;
+    border-top-left-radius: 15px ;
+     border-top-right-radius: 15px ;
 
 }
 
@@ -101,6 +101,9 @@ This is the sidebar/list of conversations */
 /*text color for headers*/
 .chatter, .onliners{
    color: #fefefe !important;
+}
+.border-white{
+    background-color: green;
 }
 
 .bg-white {
@@ -208,7 +211,7 @@ This is the sidebar/list of conversations */
     }
     
     .col-md-4.border-end {
-        border-right: none !important;
+        
         border-bottom: 1px solid #dee2e6;
     }
 }
@@ -292,37 +295,32 @@ This is the sidebar/list of conversations */
 }
 
 #conversationHeader {
-  border-radius: 25px 24px 0 0;    /* top-right only */
+ 
   background-color: #3E0703 !important;
   color: #ffffff !important;
-  border-bottom: 1px solid #F3EBDF;
+  
 }
 #activeConversation .text-muted.mt-1.d-block {
   color: #ffffff !important;
 }
 .message-time span {
-    color: #3b0000 !important;
+    color: #ffffff ;
 }
-
+.other-message span{
+    color: black;
+}
 /* 3. Also check the color for the time in the conversation sidebar previews */
 .conversation-time {
     color: #420000 !important;
 }
 
-.text-muted {
-    --bs-text-opacity: 1;
-    color: #FFFFFF !important; 
-}
+
 .conversation-username {
     color: #FFFFFF !important;
 }
 
-/* Color definitions used for reference */
-/* Dark Maroon/Primary: #3E0703 */
-/* Light Tan/Secondary (Inactive BG): #F3EBDF */ 
-/* White/Light (Active/Hover BG): #FFFFFF */ 
 
-/* 1. Set the default background color for the inactive conversation item */
+/* Set the default background color for the inactive conversation item */
 .conversation-item {
     cursor: pointer;
     transition: background-color 0.2s ease;
@@ -333,7 +331,7 @@ This is the sidebar/list of conversations */
     background-color: #F3EBDF; 
 }
 
-/* 2. Set the active/hover state to the lighter, purer white background for contrast */
+/* Set the active/hover state to the lighter, purer white background for contrast */
 .conversation-item:hover,
 .conversation-item.active {
     /* Use pure white for hover/active */
@@ -342,15 +340,14 @@ This is the sidebar/list of conversations */
     border-left-color: #3E0703; 
 }
 
-/* 3. Ensure the text inside the item is visible. 
-   Since the background is light, the text should be dark. */
+/* Ensure the text inside the item is visible. */
 .conversation-item .conversation-username,
 .conversation-item .text-muted {
-    /* Assuming you want the text dark here, not white */
+    
     color: #212529 !important; 
 }
 
-/* 4. Overriding the white text set globally for the active item's text */
+/* Overriding the white text set globally for the active item's text */
 .conversation-item.active .conversation-username,
 .conversation-item.active .text-muted {
     /* Text remains dark even when active (if active background is white) */
@@ -370,6 +367,9 @@ This is the sidebar/list of conversations */
 #messagesContainer .text-center.text-muted.small {
     /* Set the color to your primary maroon */
     color: #3E0703 !important;
+
+
+
 }
 .col-md-4.border-end {
     display: flex;
@@ -379,7 +379,8 @@ This is the sidebar/list of conversations */
     overflow: hidden;
     border-right: 2px solid #3E0703 !important; /* Keep the maroon border */
     
-    /* FIX: Set the background color to white */
+    
+    /* Set the background color to white */
     background-color: #FFF9E8 !important; 
 }
 
@@ -402,4 +403,9 @@ This is the sidebar/list of conversations */
 /* placeholder text color */
 #conversationSearch::placeholder {
   color: #A57C72;                        /* softer maroon */
+}
+
+.modal-header{
+    background-color: #3e0703 !important;
+    color:white;
 }
