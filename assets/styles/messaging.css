@@ -1,7 +1,5 @@
 /* Messaging Container */
 .messaging-container {
-    border: 2px solid #3E0703 ;
-    border-radius: 10px;
     overflow: hidden;
     background-color: #F3EBDF;
 }
@@ -66,7 +64,6 @@ This is the sidebar/list of conversations */
     height: 100%;
     max-height: 100%;
     overflow: hidden;
-    border-right: 2px solid #3E0703 !important;
     
 
 }
@@ -91,14 +88,17 @@ This is the sidebar/list of conversations */
 
 /* rounded corners for header */
 .p-3.border-bottom.d-flex.align-items-center.bg-light{
-    border-bottom-left-radius: 0px !important;
-    border-bottom-right-radius: 0px !important;
+    border-top-left-radius: 50px !important;
+     border-top-right-radius: 50px !important;
+
 }
 
 /* color for conversation */
 .bg-light-subtle {
     background-color: #F3EBDF !important;
 }
+
+
 
 /*text color for headers*/
 .chatter, .onliners{
@@ -247,6 +247,8 @@ This is the sidebar/list of conversations */
     flex-direction: column;
     height: 100%;
     min-height: 0; /* CRITICAL: allow children to shrink */
+    background-color: #FFFFFF !important;
+
 }
 
 /* Make active conversation fill available height */
@@ -255,8 +257,11 @@ This is the sidebar/list of conversations */
     flex-direction: column;
     height: 100%;
     min-height: 0;
-    border-left: 2px solid #3E0703 !important;
+    
+   
 }
+
+
 /* Make messages area the only scrollable area */
 #messagesContainer {
     flex: 1;
