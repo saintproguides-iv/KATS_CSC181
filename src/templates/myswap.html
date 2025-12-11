@@ -145,73 +145,85 @@ My Swap
                 {% endif %}
                  {% if current_status == 'Completed' %}
                     <div class="col-2 p-2">
-                        <div>
-                        {%if swap.my_user_id == swap.firstrater and swap.rate2 %}
-                         <p>You were rated: {{ swap.rate2 }}<i class="bi bi-star-fill"></i></p>
-                        {%elif swap.my_user_id == swap.secondrater and swap.rate%}
-                         <p>You were rated: {{ swap.rate }}<i class="bi bi-star-fill"></i></p>
-                         {%else%}
-                         <p>You are not rated yet.</p>
-                        {%endif%}
-                        
-                        </div>
-                        <div><button type = "button"  onclick = "openForm3({{swap.id}})">Check review of you</div>
-                    </div>
-                 <div class="form-popup-for-myswap-reviews" id="myForm3-{{swap.id}}">
-                    <div class = "reviewcontainer" >
-                        {%if swap.my_user_id == swap.firstrater%}
-                         
-                       
-                         <img src = "{{ swap.other_user_profile}}" style="width:84px;height:84px;border-radius: 50%;margin-top:10px;"></img>
-                         <p>Rated by: <b>{{ swap.other_user_name}}</b></p>
-                        
-                         
-         
-                        {% elif swap.my_user_id == swap.secondrater%}
-               
-                        
-                         <img src = "{{ swap.other_user_profile}}" style="width:84px;height:84px;border-radius: 50%;margin-top:10px;"></img>
-                         <p>Rated by: <b>{{ swap.other_user_name }}</b></p>
-                         
-                        
-                        {%else%}
-               
-                         <p>No review for you yet.</p>
-                         
-                        {%endif%}
-                      
-                      
-                    </div>
-                    <div class = "onthetask">
-                        
-                       {%if swap.my_user_id == swap.offerer_id%}
-                        <p>On the task: 
-                            <div class = "rdiv3">{{ swap.offer_text}}</div></p>
-                        {%else%}
-                        <p>On the task: <div class = "rdiv3">{{ swap.swap_for_text}}</div></p>
-                        {%endif%}
-                      {%if swap.my_user_id == swap.firstrater%}
-                        <p>Comments: 
-                            <div class = "rdiv3">
-                                {{ swap.secondraterfb}}
-                                </div>
-                            </p>
-                      {% elif swap.my_user_id == swap.secondrater%}
-                       <p>Comments: 
-                        <div class = "rdiv3">
-                        {{ swap.firstraterfb}}
-                        </div>
-                    </p>
-                      {%endif%}
-                    </div>
-                    <div class = "mrgnformyswapprofile">
-                     <button type="button" class="btn cancel" onclick="closeForm3({{swap.id}})" style="margin-top:-110px;">Close</button>
-                     </div>
-                      
- 
-                 </div>
-                    
-                   
+    <div>
+        {% if swap.my_user_id == swap.firstrater and swap.rate2 %}
+            <p>You were rated: {{ swap.rate2 }}<i class="bi bi-star-fill"></i></p>
+        {% elif swap.my_user_id == swap.secondrater and swap.rate %}
+            <p>You were rated: {{ swap.rate }}<i class="bi bi-star-fill"></i></p>
+        {% else %}
+            <p>You are not rated yet.</p>
+        {% endif %}
+    </div>
+    <div>
+        <button type="button" onclick="openForm3({{swap.id}})">Check review of you</button>
+    </div>
+</div>
+
+<div class="form-popup-for-myswap-reviews" id="myForm3-{{swap.id}}">
+    <!-- Maroon Header -->
+    <div style="background-color: #4B0D0D; color: white; padding: 10px; text-align: center; font-weight: bold; 
+            border-top-left-radius: 50px; border-top-right-radius: 50px;">
+      Your Swap Review
+    </div>
+
+        
+    
+
+    <div class="reviewcontainer"> 
+    <img src="{{ swap.other_user_profile }}" 
+         style="width:84px;height:84px;border-radius: 50%;margin-top:10px;">
+</div>
+
+<div style="text-align: center;">
+
+    {% if swap.my_user_id == swap.firstrater and swap.rate2 %}
+        <p>Rated by: <b>{{ swap.other_user_name }}</b></p> 
+        <p>{{ swap.rate2 }}<i class="bi bi-star-fill"></i></p>
+    {% else %}
+        <p>Rated by: <b>{{ swap.other_user_name }}</b></p>
+        <p>{{ swap.rate }}<i class="bi bi-star-fill"></i></p>
+    {% endif %}
+
+    <!-- RECT ANGLE CONTAINER -->
+    <div style="
+        background-color:#F3EBDF;
+        padding:20px;              /* increased padding */
+        border-radius:12px;
+        margin-top:15px;
+        width:90%;                /* was 85% */
+        margin-left:auto;
+        margin-right:auto;
+        text-align:left;
+        border:1px solid #000;
+    ">
+    <!-- On the Task -->
+    {% if swap.my_user_id == swap.offerer_id %}
+        <p><b>On the task:</b></p>
+        <div>{{ swap.offer_text }}</div>
+    {% else %}
+        <p><b>On the task:</b></p>
+        <div>{{ swap.swap_for_text }}</div>
+    {% endif %}
+
+    <br>
+
+    <!-- Feedback -->
+    {% if swap.my_user_id == swap.firstrater %}
+        <p><b>Feedback:</b></p>
+        <div>{{ swap.secondraterfb }}</div>
+    {% elif swap.my_user_id == swap.secondrater %}
+        <p><b>Feedback:</b></p>
+        <div>{{ swap.firstraterfb }}</div>
+    {% endif %}
+</div>
+</div>
+
+<button type="button" class="btn cancel" onclick="closeForm3({{swap.id}})" 
+    style="float: right; border-radius: 30%; width: 60px; height: 40px; text-align: center; line-height: 40px; margin-right: 30px; margin-top: 10px;">
+    Close
+</button>
+
+    
                 {% endif %}
                
               
@@ -281,7 +293,7 @@ My Swap
                                     </ul>
                                 </div>
                             </div>
-                            <div class="modal fade" id="photoVerificationModal{{ swap.id }}" tabindex="-1" aria-labelledby="photoVerificationModalLabel{{ swap.id }}" aria-hidden="true">
+<div class="modal fade" id="photoVerificationModal{{ swap.id }}" tabindex="-1" aria-labelledby="photoVerificationModalLabel{{ swap.id }}" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header"style="background-color: #3E0703;">

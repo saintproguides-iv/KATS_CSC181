@@ -6,29 +6,15 @@
   justify-content: center; 
   align-items: center;    
   flex-wrap: wrap;
-  column-gap: 50px;
+  column-gap: 5px;
   
   
 }
 
-.onthetask {
-  margin-left: 10px
-  
-  
-}
+ 
 .rdiv3 {
   background-color: #F3EBDF;
   border-radius: 25px;
-    border-width: 2px; 
-    border-width: thin; 
-    border-style: solid;
-  
-   position: relative;
-
-  padding-top: 10px;
-  padding-right: 25px;
-  padding-bottom: 25px;
-  padding-left: 40px;
  
  font-size: 12px;
 }
@@ -503,20 +489,23 @@ color: rgb(255, 239, 9);
     box-sizing: border-box; 
 }
 .form-popup-for-myswap-reviews {
-    display: none; 
-    position: fixed; /* Changed from absolute to fixed */
+     display: none; 
+    position: fixed;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width:414px;
-    height: 400px;
-    border-radius: 50px; 
-    border: 4px solid #000;
-    background: #E0DCD1;
+    width: 414px;
+    height: 490px;
+    border-radius: 50px;
+    
+    /* Make background fully non-transparent */
+    background: #F8EFD8; /* removed EB */
+    
+    border: 4px solid #4B0D0D;
     z-index: 2;
     margin: 0;
     padding: 0;
-    box-sizing: border-box; 
+    box-sizing: border-box;
 }
 .form-popup1 {
     display: none; 
@@ -881,6 +870,7 @@ margin-right: 16px;
   from {bottom: 30px; opacity: 1;}
   to {bottom: 0; opacity: 0;}
 }
+
 
 /* --------------------------------------------------------------------------------------------------- */
 /* 1. OVERHAUL: .form-popup (Main Modal Wrapper) */
