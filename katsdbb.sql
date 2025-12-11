@@ -285,3 +285,18 @@ BEGIN
     RETURN v_updated_count;
 END;
 $$ LANGUAGE plpgsql;
+
+----- End of messaging system SQL setup -------------------
+
+--Notifications Table--
+CREATE TABLE notifications (
+    id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL REFERENCES user_profile(id) ON DELETE CASCADE,
+    sender_id INT NOT NULL REFERENCES user_profile(id) ON DELETE CASCADE,
+    post_id INT REFERENCES feed_block(post_id) ON DELETE CASCADE,
+    message TEXT NOT NULL,
+    notification_type VARCHAR(50) NOT NULL, -- 'get_request', 'swap_accepted', etc.
+    is_read BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    sender_profile_pic TEXT
+);
