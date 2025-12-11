@@ -85,7 +85,7 @@
 
     <div>
         <div class = "div5">
-            <button type="button"  class = "div5 message-btn" data-poster-id="{{ row[2] }}" data-user-name="{{ row[3] }}" {% if current_user.id == row[2] %}disabled{% endif %} onclick="messagePoster(this)" >Message</button>
+            <button type="button"  class = "div5 message-btn" data-poster-id="{{ row[2] }}" data-user-name="{{ row[3] }}" {% if current_user.id == row[2] %}disabled style="color: #2e4045;"{% endif %} onclick="messagePoster(this)" >Message</button>
         </div>
 
         <div >
@@ -94,7 +94,7 @@
                 <input type="hidden" name="offerer_id" value="{{ row[2] }}"> 
                 <button type="button" class="div6 btn-get-offer" data-bs-toggle="modal"
                         data-bs-target="#confirmGetOfferModal"
-                        {% if current_user.id == row[2] %}disabled style="color: #2e4045;background-color: #c9c3c3ff;"{% endif %}>Get</button>
+                        {% if current_user.id == row[2] %}disabled style="color: #2e4045;"{% endif %}>Get</button>
             </form>
         </div>
     </div>   
