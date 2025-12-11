@@ -43,6 +43,7 @@ def create_app():
     from .components.messages.route import messages_bp  
     from .components.profile.route import profile_bp
     from .components.settings.route import settings_bp
+    from .components.notifications.route import notifications_bp
 
     from .components.messages.route import register_socket_handlers
     register_socket_handlers(socketio)
@@ -56,6 +57,7 @@ def create_app():
     app.register_blueprint(messages_bp, url_prefix='/messages')
     app.register_blueprint(profile_bp, url_prefix='/profile')
     app.register_blueprint(settings_bp, url_prefix='/settings')
+    app.register_blueprint(notifications_bp, url_prefix= '/notifications')
 
     #something so socketio can be accessed and store instances of flask
     app.extensions['socketio'] = socketio

@@ -1,0 +1,121 @@
+.notification-panel {
+    
+    background-color:  #FFF9E8;
+    width: 280px;
+    max-height: auto !important;
+    border-radius: 15px;
+    border: 4px solid #602625;
+    
+}
+
+.dropdown-menu.notification-panel {
+    margin-top: 10px !important;
+}
+
+.notification-list {
+    
+    height: 400px;
+    flex: 1;
+    overflow-y: auto;
+    padding-right: 10px; 
+    
+    
+}
+
+/* Custom scrollbar for Webkit browsers */
+.notification-list::-webkit-scrollbar {
+    width: 6px;
+    
+}
+
+.notification-list::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.notification-list::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+}
+
+.notification-list::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+
+.notification-item {
+    background: #F3EBDF;
+    transition: 0.2s ease;
+    cursor: pointer;
+    border-radius: 35px !important;
+   
+}
+
+.notification-item.unread {
+    background: #F8EFD8;
+}
+.notification-item.read {
+    background: #F3EBDF;
+}
+
+.notification-item.allbtn{
+    background: #F3EBDF;
+}
+
+.notification-item:hover {
+    background: #F3EBDF;
+}
+
+.notif-avatar {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+
+/* Notification Tabs */
+
+.notification-tabs {
+    display: flex;
+    gap: 10px;           
+}
+
+.allbtn, .readbtn, .unreadbtn {
+    flex: 1;             
+    border-radius: 20px;
+    /* background: #F3EBDF; */
+    /* border: none !important;  */
+    color: #4B0D0D;
+    border: 2px solid #602625;
+}
+.readbtn{
+    background: #F3EBDF;
+    /* color: white; */
+}
+.unreadbtn{
+    background: #F5ECD394;
+    border: 2px solid #602625;
+}
+.allbtn{
+    background: #B78263s;
+    color: #4B0D0D;
+    
+}
+
+.allbtn:hover, .readbtn:hover, .unreadbtn:hover {
+    background: #602625;
+    color: #F3EBDF;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    border: 2px solid #602625;
+}
+
+/* Active state for tab buttons */
+.allbtn.active, .readbtn.active, .unreadbtn.active {
+    background: #602625;
+    color: #F3EBDF;
+    font-weight: bold;
+}
+
+
