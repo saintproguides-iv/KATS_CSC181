@@ -284,8 +284,8 @@ My Swap
                             <div class="modal fade" id="photoVerificationModal{{ swap.id }}" tabindex="-1" aria-labelledby="photoVerificationModalLabel{{ swap.id }}" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="photoVerificationModalLabel{{ swap.id }}">Completion Form</h5>
+            <div class="modal-header"style="background-color: #3E0703;">
+                <h5 class="modal-title" style=" color:white;" id="photoVerificationModalLabel{{ swap.id }}">Completion Form</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form  method="POST" id="photoUploadForm{{ swap.id }}" enctype="multipart/form-data">
@@ -332,7 +332,7 @@ My Swap
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-primary" data-swap-id="{{ swap.id }}">Complete</button>
+                    <button type="submit" class="btn btn-primary" style="background-color: #3E0703;border: none; " data-swap-id="{{ swap.id }}">Complete</button>
                 </div>
             </form>
         </div>
