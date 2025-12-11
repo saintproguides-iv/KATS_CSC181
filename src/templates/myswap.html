@@ -69,11 +69,16 @@ My Swap
                 <div class="swap-item-link text-dark w-100 d-block mb-3">
                     <div class="swap-item d-flex align-items-stretch mb-3">
             {% endif %}
-                
+               
                 <div class="col-3 p-2"> 
                     <div class="swap-user-card"><img src="{{ swap.other_user_profile }}"
                             alt="{{ swap.other_user_name }}"
                             class="swap-avatar">{{ swap.other_user_name }}</div>
+                {% if current_status == 'All Swaps' %}
+                     <div class="swap-user-card">{{ swap.other_user_name }}</div>
+                {%else%}
+                     <div class="swap-user-card" ><a  href="{{url_for('profile.profile_page', ProfileID = swap.other_user_id )}}" style="text-decoration: none;color: black;">{{ swap.other_user_name }}</a></div>
+                {%endif%}
                 </div>
 
                 
@@ -112,14 +117,6 @@ My Swap
                                         Sent Request
                                     {% else %}
                                         Incoming Request
-                                    {% endif %}
-
-                                {% elif swap.status == 'active' %}
-                                    {# same rule as Active tab #}
-                                    {% if completion_count == 1 %}
-                                        Pending Completion
-                                    {% else %}
-                                        Active
                                     {% endif %}
                                     
                                 {% else %}
