@@ -102,6 +102,9 @@ This is the sidebar/list of conversations */
 .chatter, .onliners{
    color: #fefefe !important;
 }
+.border-white{
+    background-color: green;
+}
 
 .bg-white {
     background-color: #3E0703 !important;
@@ -208,7 +211,7 @@ This is the sidebar/list of conversations */
     }
     
     .col-md-4.border-end {
-        border-right: none !important;
+        
         border-bottom: 1px solid #dee2e6;
     }
 }
@@ -292,10 +295,10 @@ This is the sidebar/list of conversations */
 }
 
 #conversationHeader {
-  border-radius: 25px 24px 0 0;    /* top-right only */
+ 
   background-color: #3E0703 !important;
   color: #ffffff !important;
-  border-bottom: 1px solid #F3EBDF;
+  
 }
 #activeConversation .text-muted.mt-1.d-block {
   color: #ffffff !important;
@@ -364,6 +367,9 @@ This is the sidebar/list of conversations */
 #messagesContainer .text-center.text-muted.small {
     /* Set the color to your primary maroon */
     color: #3E0703 !important;
+
+
+
 }
 .col-md-4.border-end {
     display: flex;
@@ -371,7 +377,6 @@ This is the sidebar/list of conversations */
     height: 100%;
     max-height: 100%;
     overflow: hidden;
-    border-top-right-radius: 15px;
     border-right: 2px solid #3E0703 !important; /* Keep the maroon border */
     
     /* Set the background color to white */
@@ -397,4 +402,9 @@ This is the sidebar/list of conversations */
 /* placeholder text color */
 #conversationSearch::placeholder {
   color: #A57C72;                        /* softer maroon */
+}
+
+.modal-header{
+    background-color: #3e0703 !important;
+    color:white;
 }
