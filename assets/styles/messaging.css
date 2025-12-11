@@ -379,6 +379,7 @@ This is the sidebar/list of conversations */
     overflow: hidden;
     border-right: 2px solid #3E0703 !important; /* Keep the maroon border */
     
+    
     /* Set the background color to white */
     background-color: #FFF9E8 !important; 
 }
