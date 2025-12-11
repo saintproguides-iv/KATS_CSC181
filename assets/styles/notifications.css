@@ -1,6 +1,6 @@
 .notification-panel {
     
-    background-color:  #D9D9D9;
+    background-color:  #FFF9E8;
     width: 280px;
     max-height: auto !important;
     border-radius: 15px;
@@ -52,7 +52,14 @@
 }
 
 .notification-item.unread {
-    background: #BCD0B5;
+    background: #F8EFD8;
+}
+.notification-item.read {
+    background: #F3EBDF;
+}
+
+.notification-item.allbtn{
+    background: #F3EBDF;
 }
 
 .notification-item:hover {
@@ -77,9 +84,23 @@
 .allbtn, .readbtn, .unreadbtn {
     flex: 1;             
     border-radius: 20px;
-    background: #F3EBDF;
-    border: none !important; 
+    /* background: #F3EBDF; */
+    /* border: none !important;  */
     color: #4B0D0D;
+    border: 2px solid #602625;
+}
+.readbtn{
+    background: #F3EBDF;
+    /* color: white; */
+}
+.unreadbtn{
+    background: #F5ECD394;
+    border: 2px solid #602625;
+}
+.allbtn{
+    background: #B78263s;
+    color: #4B0D0D;
+    
 }
 
 .allbtn:hover, .readbtn:hover, .unreadbtn:hover {
@@ -87,6 +108,7 @@
     color: #F3EBDF;
     transform: translateY(-1px);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    border: 2px solid #602625;
 }
 
 /* Active state for tab buttons */
