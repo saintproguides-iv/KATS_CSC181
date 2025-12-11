@@ -1,9 +1,15 @@
 .notification-panel {
+    
     background-color:  #D9D9D9;
-    width: 300px;
+    width: 280px;
     max-height: auto !important;
     border-radius: 15px;
     border: 4px solid #602625;
+    
+}
+
+.dropdown-menu.notification-panel {
+    margin-top: 10px !important;
 }
 
 .notification-list {
@@ -11,11 +17,15 @@
     height: 400px;
     flex: 1;
     overflow-y: auto;
+    padding-right: 10px; 
+    
+    
 }
 
 /* Custom scrollbar for Webkit browsers */
 .notification-list::-webkit-scrollbar {
     width: 6px;
+    
 }
 
 .notification-list::-webkit-scrollbar-track {
@@ -37,10 +47,12 @@
     background: #F3EBDF;
     transition: 0.2s ease;
     cursor: pointer;
+    border-radius: 35px !important;
+   
 }
 
 .notification-item.unread {
-    background: #F3EBDF;
+    background: #BCD0B5;
 }
 
 .notification-item:hover {
@@ -65,5 +77,23 @@
 .allbtn, .readbtn, .unreadbtn {
     flex: 1;             
     border-radius: 20px;
+    background: #F3EBDF;
+    border: none !important; 
+    color: #4B0D0D;
 }
+
+.allbtn:hover, .readbtn:hover, .unreadbtn:hover {
+    background: #602625;
+    color: #F3EBDF;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Active state for tab buttons */
+.allbtn.active, .readbtn.active, .unreadbtn.active {
+    background: #602625;
+    color: #F3EBDF;
+    font-weight: bold;
+}
+
 
