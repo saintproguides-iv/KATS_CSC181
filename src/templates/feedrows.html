@@ -12,7 +12,11 @@
   <div><a class="invisibutton2" href="{{url_for('profile.profile_page', ProfileID = row[2] )}}"><img class = "circol" src= {{ row[0] }} style="width:64px;height:64px;"></a></div>
   <div class="divy"><a href="{{url_for('profile.profile_page', ProfileID = row[2] )}}"> {{row[3]}}</a></div>
   <div class="divy2"> {{row[5]}}</div>
+  {%if row[4] == None%}
+  <div class="divy4">Rate: None</div>
+  {%else%}
   <div class="divy4">Rate: {{row[4]}}/5</div>
+  {%endif%}
   {%if row[2] == session["user_id"]%}
   <div class="divy3"> <button type = "button" class = "invisibutton" onclick = "openF({{ row[1] }})"><div><i class="bi bi-three-dots"></i></div> </button></div>
   {%endif%}   
@@ -90,7 +94,7 @@
                 <input type="hidden" name="offerer_id" value="{{ row[2] }}"> 
                 <button type="button" class="div6 btn-get-offer" data-bs-toggle="modal"
                         data-bs-target="#confirmGetOfferModal"
-                        {% if current_user.id == row[2] %}disabled{% endif %}>Get</button>
+                        {% if current_user.id == row[2] %}disabled style="color: #2e4045;background-color: #c9c3c3ff;"{% endif %}>Get</button>
             </form>
         </div>
     </div>   
