@@ -59,24 +59,24 @@ My Swap
                 {% set target_status = 'sent-request' if swap.is_user_requester else 'incoming-request' %}
 
             {% endif %}
-            {% if current_status == 'All Swaps' %}
+          {% if current_status == 'All Swaps' %}
                 <a href="{{ url_for('myswap.myswap_page', status=target_status) }}"
                    class="swap-item-link text-decoration-none text-dark w-100 d-block mb-3" 
                    style="cursor: pointer;">
 
             <div class="swap-item d-flex align-items-stretch mb-3">
             {% else %}
-             <a href="{{ url_for('profile.profile_page', ProfileID=swap.other_user_id) }}"
-                            class="text-decoration-none text-dark">
                 <div class="swap-item-link text-dark w-100 d-block mb-3">
                     <div class="swap-item d-flex align-items-stretch mb-3">
             {% endif %}
-               
+                
                 <div class="col-3 p-2"> 
                     <div class="swap-user-card"><img src="{{ swap.other_user_profile }}"
                             alt="{{ swap.other_user_name }}"
                             class="swap-avatar">{{ swap.other_user_name }}</div>
                 </div>
+
+                
 
                 <div class="{% if current_status == 'Cancelled' %}col-4{% else %}col-5{% endif %} p-2">
                     <div class="swap-transaction-card">
@@ -284,8 +284,8 @@ My Swap
                             <div class="modal fade" id="photoVerificationModal{{ swap.id }}" tabindex="-1" aria-labelledby="photoVerificationModalLabel{{ swap.id }}" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="photoVerificationModalLabel{{ swap.id }}">Completion Form</h5>
+            <div class="modal-header"style="background-color: #3E0703;">
+                <h5 class="modal-title" style=" color:white;" id="photoVerificationModalLabel{{ swap.id }}">Completion Form</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form  method="POST" id="photoUploadForm{{ swap.id }}" enctype="multipart/form-data">
@@ -332,7 +332,7 @@ My Swap
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-primary" data-swap-id="{{ swap.id }}">Complete</button>
+                    <button type="submit" class="btn btn-primary" style="background-color: #3E0703;border: none; " data-swap-id="{{ swap.id }}">Complete</button>
                 </div>
             </form>
         </div>

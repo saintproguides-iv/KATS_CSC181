@@ -232,37 +232,7 @@ Profile
                                             </div>
                                         </ul>
                                        </div>
-                                     <div class="form-popup" id="myForm3-{{ row[1] }}">  
-    <form class="form-container" action="postupdate" method="post">
-        
-        <h1 class="dos">Edit Post</h1> 
-        <img class="circo2" src="{{row[0]}}" style="width:60px;height:60px;"></img>
-        <h6 class="tres">{{name}}</h6>
-        <input type="hidden" name="postid" value="{{ row[1] }}"></input>
-        <input type="hidden" name="postid" value="{{ row[1] }}"></input>
-
-        <select name="categoriesedit" id="categories" class="quatro edit-quatro">
-            {% for catrow in categories%}
-            <option value="{{catrow[1]}}">{{catrow[0]}}</option>
-            {% endfor %}
-        </select>
-        
-        <div class="input-content-wrapper-edit">
-            
-            <input class="uno edit-uno" type="text" name="Offeredit" placeholder="Offer:" value="{{ row [8] }}">
-            
-            <input class="uno edit-uno" type="text" name="Swapedit" placeholder="Swap for:" value="{{ row [9] }}">
-            
-            <div class="mrgn-group">
-                <div class="mrgn2">
-                    <button type="button" class="btn cancel" onclick="closeForm3({{ row[1] }})">Cancel</button>
-                </div>
-                <div class="mrgn">
-                    <button type="submit" class="buton">Post</button>
-                </div>
-            </div>
-        </div>
-    </form>
+                                    
 
   
                                       
@@ -383,7 +353,37 @@ Profile
         </div>
     </div>
 </div>
+ <div class="form-popup" id="myForm3-{{ row[1] }}">  
+    <form class="form-container" action="postupdate" method="post">
+        
+        <h1 class="dos">Edit Post</h1> 
+        <img class="circo2" src="{{row[0]}}" style="width:60px;height:60px;"></img>
+        <h6 class="tres">{{name}}</h6>
+        <input type="hidden" name="postid" value="{{ row[1] }}"></input>
+        <input type="hidden" name="postid" value="{{ row[1] }}"></input>
 
+        <select name="categoriesedit" id="categories" class="quatro edit-quatro">
+            {% for catrow in categories%}
+            <option value="{{catrow[1]}}">{{catrow[0]}}</option>
+            {% endfor %}
+        </select>
+        
+        <div class="input-content-wrapper-edit">
+            
+            <input class="uno edit-uno" type="text" name="Offeredit" placeholder="Offer:" value="{{ row [8] }}">
+            
+            <input class="uno edit-uno" type="text" name="Swapedit" placeholder="Swap for:" value="{{ row [9] }}">
+            
+            <div class="mrgn-group">
+                <div class="mrgn2">
+                    <button type="button" class="btn cancel" onclick="closeForm3({{ row[1] }})">Cancel</button>
+                </div>
+                <div class="mrgn">
+                    <button type="submit" class="buton">Post</button>
+                </div>
+            </div>
+        </div>
+    </form>
 <script>
 function openForm() {
   document.getElementById("myForm").style.display = "block";
