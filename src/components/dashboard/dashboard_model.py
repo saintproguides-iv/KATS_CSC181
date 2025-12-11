@@ -1,18 +1,10 @@
 from flask import Blueprint, render_template, session, redirect, url_for
 import os
+from config import get_db_connection
 import psycopg2
 from psycopg2.extras import RealDictCursor
 
 
-def get_db_connection():
-    """Establishes a connection to the PostgreSQL database."""
-    return psycopg2.connect(
-        dbname=os.getenv("DB_NAME"),
-        user=os.getenv("DB_USER"),
-        password=os.getenv("DB_PASSWORD"),
-        host=os.getenv("DB_HOST"),
-        port=os.getenv("DB_PORT")
-    )
 def get_rating():
     conn = get_db_connection()
     cur = conn.cursor()

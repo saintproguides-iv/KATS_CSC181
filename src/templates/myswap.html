@@ -8,7 +8,7 @@ My Swap
 
 {% block page_content %}
 
-<div class="container-fluid py-4 myswap-top-padding"> 
+<div class="container-fluid py-4 myswap-top-padding px-4"> 
 <div id="snackbar">Cancelling...</div>
     <div class="swap-tabs mb-4">
         {% set statuses = [
@@ -44,7 +44,7 @@ My Swap
             {% endif %}
             
             {% if current_status in ['Incoming Request', 'Sent Request'] and index == 3 %}
-                 {% set col_width = 'col-4' %}
+                 {% set col_width = 'col-3' %}
             {% endif %}
             
             <div class="{{ col_width }} text-center list-header-text">{{ header }}</div>
@@ -66,12 +66,16 @@ My Swap
 
             <div class="swap-item d-flex align-items-stretch mb-3">
             {% else %}
+             <a href="{{ url_for('profile.profile_page', ProfileID=swap.other_user_id) }}"
+                            class="text-decoration-none text-dark">
                 <div class="swap-item-link text-dark w-100 d-block mb-3">
                     <div class="swap-item d-flex align-items-stretch mb-3">
             {% endif %}
-                
+               
                 <div class="col-3 p-2"> 
-                    <div class="swap-user-card">{{ swap.other_user_name }}</div>
+                    <div class="swap-user-card"><img src="{{ swap.other_user_profile }}"
+                            alt="{{ swap.other_user_name }}"
+                            class="swap-avatar">{{ swap.other_user_name }}</div>
                 </div>
 
                 <div class="{% if current_status == 'Cancelled' %}col-4{% else %}col-5{% endif %} p-2">
@@ -108,6 +112,14 @@ My Swap
                                         Sent Request
                                     {% else %}
                                         Incoming Request
+                                    {% endif %}
+
+                                {% elif swap.status == 'active' %}
+                                    {# same rule as Active tab #}
+                                    {% if completion_count == 1 %}
+                                        Pending Completion
+                                    {% else %}
+                                        Active
                                     {% endif %}
                                     
                                 {% else %}
@@ -205,7 +217,7 @@ My Swap
               
                 
                 {% if current_status in ['Incoming Request', 'Sent Request', 'Active'] %}
-                    {% set action_col_class = 'col-4' if current_status in ['Incoming Request', 'Sent Request'] else 'col-2' %}
+                    {% set action_col_class = 'col-3' if current_status in ['Incoming Request', 'Sent Request'] else 'col-2' %}
                     <div class="{{ action_col_class }} p-2 d-flex align-items-center justify-content-center">
                         
                         {% if current_status == 'Incoming Request' %}
@@ -360,14 +372,7 @@ document.getElementById("myForm3-" + postid).style.display = "block";
 function closeForm3(postid) {
   document.getElementById("myForm3-" + postid).style.display = "none";
 }
-const form = document.getElementById("cancelform");
-form.addEventListener("submit", (event) => {
-var x = document.getElementById("snackbar");
-      x.className = "show";
-      setTimeout(function() {
-        x.className = x.className.replace("show", "");
-      }, 5000);
-});
+
     // NEW JS: Photo Preview Logic
     document.addEventListener('DOMContentLoaded', () => {
     // Photo preview logic
@@ -404,7 +409,15 @@ var x = document.getElementById("snackbar");
         });
     });
 });
-
+window.addEventListener("DOMContentLoaded", () => {
+  const x = document.getElementById("snackbar");
+  if (x.textContent.trim() !== "") {
+    x.className = "show";
+    setTimeout(() => {
+      x.className = x.className.replace("show", "");
+    }, 5000);
+  }
+});
 </script>
 
 {% endblock %}

@@ -7,69 +7,100 @@ Profile
 {% endblock %}
 
 {% block page_content %}
-<div id="snackbar">{{msg}}</div>
+
 <div class="profile-section">
     <div class="cover-photo-container">
-        <img src={{cover_pic}}  alt="Cover Photo" id="coverPhotoPreview">
-        {%if ProfileID == session["user_id"]%}
-        
-            <button onclick="openForm4()" class="profile-edit-btn profile-picture-edit"> <i class="bi bi-camera-fill"></i></button>
-            <div id = "myForm4" class="form-popup2">
-            <h2 style =" margin-left:135px;">Update Cover Photo</h2>
-            <label for="coverPhotoUpload">
-            <form action="{{ url_for('profile.cover_update') }}" method="post" enctype="multipart/form-data" >
-             <input type="file" id="coverPhotoUpload" name="coverPhotoUpload"  accept="image/png, image/jpeg, image/jpg"  class="d-none" >
-              <div class = "cover-icon">
-                      <img class="cover_holder" src="{{ url_for('static', filename='images/uploadpic.svg') }}" alt="Upload Icon"style="width:124px;height:124px;margin-left:235px;" />
-                 </div>
-                 <div class = "preview-cover">
-                  <img id="preview_cover" class="preview_photo"style="width:300px;height:124px;margin-left:155px;display:none" >
-                 </div>
-                 <div class = "mrgn">
-                    <button type="submit"  class= "buton"  onclick="showtoast()">Update</button>
-                 </div>
-                <div class = "mrgn2">
-                     <button type="button" class="btn cancel" onclick="closeForm4()" style="margin-top:10px;">Close</button>
-                </div>
-            </form>
+        <img src="{{ cover_pic }}" alt="Cover Photo" id="coverPhotoPreview">
+
+        {% if ProfileID == session["user_id"] %}
+        <button onclick="openForm4()" class="profile-edit-btn profile-picture-edit">
+            <i class="bi bi-camera-fill"></i>
+        </button>
+
+        <div id="myForm4" class="form-popup2 update-cover-modal">
+
+   
+            <div class="modal-header-red">
+                <h2>Update Cover Photo</h2>
+            </div>
+            <div class="modal-body-cream">
+
+                <form action="{{ url_for('profile.cover_update') }}"
+                      method="post" enctype="multipart/form-data">
+
+                    <label for="coverPhotoUpload" class="upload-wrapper">
+                        <input type="file" id="coverPhotoUpload" name="coverPhotoUpload"
+                               accept="image/png, image/jpeg, image/jpg"
+                               class="d-none" required>
+
+                        <div class="upload-box">
+                            <img src="{{ url_for('static', filename='images/uploadbg.svg') }}"
+                                 class="upload-icon">
+
+                            <img id="preview_cover" class="preview-img" style="display:none;">
+                        </div>
+                    </label>
+
+                    <div class="btn-row">
+                        <button type="button" class="modal-btn cancel" onclick="closeForm4()">Cancel</button>
+                        <button type="submit" class="modal-btn save" onclick="showtoast()">Save</button>
+                    </div>
+                </form>
+
+            </div>
         </div>
-         </label>
-        {%endif%}
+        {% endif %}
+    </div>
+</div>
+
+  <div class="profile-info px-4">
+    <div class="profile-picture-container">
+
+        <img src="{{ prof_pic }}" alt="Profile Picture" id="profilePicturePreview">
+
+        {% if ProfileID == session["user_id"] %}
+        <button onclick="openForm2()" class="profile-edit-btn profile-picture-edit">
+            <i class="bi bi-camera-fill"></i>
+        </button>
+
+        <div id="myForm2" class="form-popup2 update-cover-modal">
+
+            <div class="modal-header-red">
+                <h2>Update Profile Photo</h2>
+            </div>
+
+            <div class="modal-body-cream">
+
+                <form action="{{ url_for('profile.profile_update') }}"
+                      method="post" enctype="multipart/form-data">
+
+                    <label for="profilePictureUpload" class="upload-wrapper">
+                        <input type="file" id="profilePictureUpload" name="profilePictureUpload"
+                               accept="image/png, image/jpeg, image/jpg"
+                               class="d-none" required>
+
+                        <div class="upload-box profile-upload-box">
+                            <img src="{{ url_for('static', filename='images/uploadpic.svg') }}"
+                                 class="upload-icon profile-upload-icon">
+
+                            <img id="preview_profile" class="preview-img profile-preview-img" style="display:none;">
+                        </div>
+                    </label>
+
+                    <div class="btn-row">
+                        <button type="button" class="modal-btn cancel" onclick="closeForm2()">Cancel</button>
+                        <button type="submit" class="modal-btn save" onclick="showtoast()">Save</button>
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+        {% endif %}
+
     </div>
 
-    <div class="profile-info px-4">
-        <div class="profile-picture-container">
-        <img src={{prof_pic}}  alt="Profile Picture" id="profilePicturePreview">
-        
-        {%if ProfileID == session["user_id"]%}
-            <button onclick="openForm2()" class="profile-edit-btn profile-picture-edit"> <i class="bi bi-camera-fill"></i></button>
-                
-               
-            <div id = "myForm2" class="form-popup2">
-                <h2 style =" margin-left:135px;">Update Profile Photo</h2>
-               <label for="profilePictureUpload">
-                <form action="{{ url_for('profile.profile_update') }}" method="post" enctype="multipart/form-data" >
-                
-                 <input type="file" id="profilePictureUpload" name="profilePictureUpload" accept="image/png, image/jpeg, image/jpg" class="d-none" hidden required > </input>
-                 <div class = "cover-icon">
-                      <img class="profile_holder" src="{{ url_for('static', filename='images/uploadpic.svg') }}" alt="Upload Icon"style="width:124px;height:124px;margin-left:235px;" />
-                 </div>
-                 <div class = "preview-profile">
-                  <img id="preview_profile" class="preview_photo"style="width:124px;height:124px;margin-left:235px;border-radius:50%;display:none" >
-                 </div>
-                 <div class = "mrgn">
-                    <button type="submit"  class= "buton"  >Update</button>
-                 </div>
-                <div class = "mrgn2">
-                     <button type="button" class="btn cancel" onclick="closeForm2()" style="margin-top:10px;">Close</button>
-                </div>
-             
-                </form>
-           </label>
-            </div>
-            
-        {%endif%}
-        </div>
         <div class="user-details py-3">
             <h2 class="mb-0">{{ name }}</h2>
             <div class="user-rating text-warning">
@@ -97,21 +128,29 @@ Profile
                             {%endif%}
                         </div>
                         <div class="form-popup1" id="myForm1" > 
-                        <form   action="update_bio" method="post" >
-                        <input class = "uno1" type="text" placeholder="Bio Update: " name="bioupdate" value={{ bio }} required>
-                        <div class="wo">
-                         {% for row in ints%}
-                         <label class="interests" ><input type="checkbox" name="interests" value={{row[0]}}> {{row[0]}}</label>
-                         {%endfor%}
-                         <div class = "mrgn">
-                          <button type="submit"  class= "butonclone">Post</button>
-                         </div>
-                         <div class = "mrgn2">
-                          <button type="button" class="btn cancel" id = "btncanceledit" onclick="closeForm1()">Close</button>
-                         </div>
-                        </div>
-                        </form>
-                        </div>
+    <form action="update_bio" method="post" class="edit-bio-modal-new">
+        <div class="edit-bio-header-new">
+            Edit Bio
+        </div>
+        <div class="edit-bio-body-new">
+            <textarea class="edit-bio-textarea-new" name="bioupdate" placeholder="Write your bio here..." required>{{ bio }}</textarea>
+            
+            <div class="edit-bio-tags-new">
+                {% for row in ints %}
+                <label class="edit-bio-tag-new">
+                    <input type="checkbox" name="interests" value="{{ row[0] }}" {% if row[0] in interests %}checked{% endif %}>
+                    <span>{{ row[0] }}</span>
+                </label>
+                {% endfor %}
+            </div>
+            
+            <div class="edit-bio-actions-new">
+                <button type="button" class="edit-bio-btn-new cancel-new" onclick="closeForm1()">Cancel</button>
+                <button type="submit" class="edit-bio-btn-new save-new">Save</button>
+            </div>
+        </div>
+    </form>
+</div>
                         <div class="bio-content" id="bioContent">
                             {{ bio | default('This user has not set a bio yet.') }}
                         </div>
@@ -173,36 +212,61 @@ Profile
                                        <div><img class = "circol" src= "{{ row[0] }}" style="width:64px;height:64px;"></div>
                                       <div class="divy"> {{ row[3] }} </div>
                                       <div class="divy2"> {{ row[5] }} </div>
-                                      {%if ProfileID == session["user_id"]%}
-                                      <div class="divy3"> <button type = "button" class = "invisibutton" onclick = "openForm3({{ row[1] }})"><div><i class="bi bi-three-dots"></i></div> </button></div>
-                                      {%endif%}
-                                      <div class="edit-popup" id="myForm3-{{ row[1] }}" >  
-    
-                                     <form action="{{ url_for('profile.postupdate') }}" method="post">
-                                     <h6 class = "postedittext">Edit Post</h6>
-                                       <select name="categoriesedit" id="categories" class="quatro">
-
-                                     {% for catrow in categories%}
-                                     <option value={{catrow[1]}}>{{catrow[0]}}</option>
-                                     {% endfor %}
-                                      </select>
-                                     <input  type="hidden" name="postid" value = {{ row[1] }}></input>
-                                     <input class = "uno" type="text" name="Offeredit" placeholder="Edit Offer" value = {{ row [8] }}>
-                                     <input class = "uno" type="text" name="Swapedit" placeholder="Edit Swap" value = {{ row [9] }}>
-                                      <div class= "mrgn4" >
-                                     <input type="submit" value="Update"  onclick="return confirm('Are you sure you want to update this post?')" class= "butonedit">
-                                     </div>
-                                     </form>
-  
-                                       <div class = "mrgn3">
-                                      <form action="{{ url_for('profile.postdelete') }}" method="post">   
-                                      <input type="hidden" name="postid" value = {{ row[1] }}></input>     
-                                      <input type="submit" value="Delete"  onclick="return confirm('Are you sure you want to delete this post?')" class= "butonedit">
+                                      {%if row[2] == session["user_id"]%}
+                                     <div class="divy3"> <button type = "button" class = "invisibutton" onclick = "openF({{ row[1] }})"><div><i class="bi bi-three-dots"></i></div> </button></div>
+                                      {%endif%}   
+                                        <div class="edit-list" id ="myF-{{row[1]}}" >
+                                      <ul style="list-style-type: none;">
+                                       <li>
+                                        <div class = "mrgnforedit">
+                                          <form action="postdelete" method="post">   
+                                           <input type="hidden" name="postid" value = {{ row[1] }}></input>     
+                                         <input type="submit" value="Delete"  onclick="return confirm('Are you sure you want to delete this post?')" class= "butonedit">
                                       </form>
+                                     </div></li>
+                                           <div class = "mrgnforedit">
+                                       <li><button class= "butonedit"type = "button" onclick = "openForm3({{ row[1] }})">Edit </button></li>
                                        </div>
-                                     <div class = "mrgn2">
-                                        <button type="button" class="btn cancel" onclick="closeForm3({{ row[1] }})">Close</button>
-                                     </div>
+                                       <div class = "mrgnforedit">
+                                           <li><button class= "butonedit"type = "button"  onclick = "closeF({{ row[1] }})"> Close</button></li>
+                                            </div>
+                                        </ul>
+                                       </div>
+                                     <div class="form-popup" id="myForm3-{{ row[1] }}">  
+    <form class="form-container" action="postupdate" method="post">
+        
+        <h1 class="dos">Edit Post</h1> 
+        <img class="circo2" src="{{row[0]}}" style="width:60px;height:60px;"></img>
+        <h6 class="tres">{{name}}</h6>
+        <input type="hidden" name="postid" value="{{ row[1] }}"></input>
+        <input type="hidden" name="postid" value="{{ row[1] }}"></input>
+
+        <select name="categoriesedit" id="categories" class="quatro edit-quatro">
+            {% for catrow in categories%}
+            <option value="{{catrow[1]}}">{{catrow[0]}}</option>
+            {% endfor %}
+        </select>
+        
+        <div class="input-content-wrapper-edit">
+            
+            <input class="uno edit-uno" type="text" name="Offeredit" placeholder="Offer:" value="{{ row [8] }}">
+            
+            <input class="uno edit-uno" type="text" name="Swapedit" placeholder="Swap for:" value="{{ row [9] }}">
+            
+            <div class="mrgn-group">
+                <div class="mrgn2">
+                    <button type="button" class="btn cancel" onclick="closeForm3({{ row[1] }})">Cancel</button>
+                </div>
+                <div class="mrgn">
+                    <button type="submit" class="buton">Post</button>
+                </div>
+            </div>
+        </div>
+    </form>
+
+  
+                                      
+                                   
                                      </div>
       
       
@@ -347,8 +411,15 @@ function openForm2() {
 function closeForm2() {
   document.getElementById("myForm2").style.display = "none";
 }
-function openForm3(post) {
-  document.getElementById("myForm3-" + post).style.display = "block";
+ function openF(postid) {
+  document.getElementById("myF-" + postid).style.display = "block";
+}
+function closeF(postid) {
+  document.getElementById("myF-" + postid).style.display = "none";
+}
+function openForm3(postid) {
+  document.getElementById("myForm3-" + postid).style.display = "block";
+   document.getElementById("myF-" + postid).style.display = "none";
 }
 function closeForm3(post) {
   document.getElementById("myForm3-" + post).style.display = "none";
@@ -359,47 +430,47 @@ function openForm4() {
 function closeForm4() {
   document.getElementById("myForm4").style.display = "none";
 }
+const profileModal = document.getElementById('myForm2');
 
-const profileInput = document.getElementById('profilePictureUpload');
-const profilePreview = document.getElementById('preview_profile');
+if (profileModal) {
+    const input = profileModal.querySelector('#profilePictureUpload');
+    const preview = profileModal.querySelector('#preview_profile');
+    const icon = profileModal.querySelector('.profile-upload-icon');
 
-if (profileInput && profilePreview) {
-    profileInput.addEventListener('change', (event) => {
+    input.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            preview.src = URL.createObjectURL(file);
+            preview.style.display = "block";
+            icon.style.display = "none";
+        }
+    });
+  }
+
+  // COVER PREVIEW
+    const coverInput = document.getElementById("coverPhotoUpload");
+    const coverPreview = document.getElementById("preview_cover");
+    const coverIcon = document.querySelector("#myForm4 .upload-icon");
+
+  if (coverInput && coverPreview && coverIcon) {
+    coverInput.addEventListener("change", (event) => {
       const file = event.target.files[0];
-      if (file) {
-        profilePreview.src = URL.createObjectURL(file);
+      if (!file) return;
 
-        document.querySelector('.profile_holder').style.display = "none";
-        profilePreview.style.display = "block";
-      }
+      coverPreview.src = URL.createObjectURL(file);
+      coverPreview.style.display = "block";
+      coverIcon.style.display = "none";
     });
-}
-const coverInput = document.getElementById('coverPhotoUpload');
-const coverPreview = document.getElementById('preview_cover');
+  }
 
-if (coverInput && coverPreview) {
-    coverInput.addEventListener('change', (event) => {
-      const file = event.target.files[0];
-      if (file) {
-        coverPreview.src = URL.createObjectURL(file);
 
-        document.querySelector('.cover_holder').style.display = "none";
-        coverPreview.style.display = "block";
-      }
-    });
-}
-["myForm2", "myForm4"].forEach(formId => {
-  const form = document.getElementById(formId);
-  if (form) {
-    form.addEventListener("submit", (event) => {
-    
-
-      var x = document.getElementById("snackbar");
-      x.className = "show";
-      setTimeout(function() {
-        x.className = x.className.replace("show", "");
-      }, 5000);
-    });
+window.addEventListener("DOMContentLoaded", () => {
+  const x = document.getElementById("snackbar");
+  if (x.textContent.trim() !== "") {
+    x.className = "show";
+    setTimeout(() => {
+      x.className = x.className.replace("show", "");
+    }, 5000);
   }
 });
 
