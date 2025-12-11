@@ -300,3 +300,31 @@ CREATE TABLE notifications (
     created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     sender_profile_pic TEXT
 );
+
+---test users for testing---
+INSERT INTO public.user_profile 
+    (google_sub, name, email, profile_pic, cover_photo, interests, bio_description) 
+        VALUES 
+            ('TEST_SUB_USER_X', 
+            'Test User X', 
+            'test.user.x@g.msuiit.edu.ph', 
+            'https://oigqnhdhwbhaufinzxic.supabase.co/storage/v1/object/public/uploads/test_profile.jpg',
+            'https://oigqnhdhwbhaufinzxic.supabase.co/storage/v1/object/public/uploads/cover_test.png',
+            'Coding, Art, Cooking',
+            'Test account for internal swap verification.',
+            )
+        RETURNING id, name; use this to get the user_id.
+
+
+INSERT INTO public.user_profile 
+    (google_sub, name, email, profile_pic, cover_photo, interests, bio_description) 
+        VALUES 
+            ('TEST_SUB_USER_IX', 
+            'Test User IX', 
+            'test.user.ix@g.msuiit.edu.ph', 
+            'https://oigqnhdhwbhaufinzxic.supabase.co/storage/v1/object/public/uploads/testtestphoto.jpg',
+            'https://oigqnhdhwbhaufinzxic.supabase.co/storage/v1/object/public/uploads/covercovertest.jpg',
+            'Coding, Art, Cooking',
+            'Test account for internal swap verification.',
+            )
+        RETURNING id, name; use this to get the user_id.
