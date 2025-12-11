@@ -413,16 +413,16 @@ def get_notifications():
             
             # Determine avatar URL
             if not sender_avatar:
-                avatar_url = "/static/images/default-avatar.png"
+                avatar_url = "/assets/images/image.png"
             elif sender_avatar.startswith('http://') or sender_avatar.startswith('https://'):
                 # Full URL from Google/Facebook
                 avatar_url = sender_avatar
-            elif '/' in sender_avatar or sender_avatar.endswith(('.jpg', '.jpeg', '.png', '.gif')):
+            elif '/' in sender_avatar or sender_avatar.endswith(('.jpg', '.jpeg', '.png')):
                 # Likely a file path
-                avatar_url = f"/static/images/{sender_avatar}"
+                avatar_url = f"/assets/images/{sender_avatar}"
             else:
                 # Default
-                avatar_url = "/static/images/default-avatar.png"
+                avatar_url = "/assets/images/image.png"
             
             formatted_notifications.append({
                 'id': notif[0],                    # n.id
