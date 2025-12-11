@@ -178,13 +178,13 @@ def create_swap_response_notification(swap_id, responder_id, action):
         
         # Create notification message
         if action == 'accepted':
-            message = f"{sender_name} accepted your swap request for: '{post_name}'"
+            message = f"{sender_name} accepted your swap request"
             notification_type = 'swap_accepted'
         elif action == 'declined':
-            message = f"{sender_name} declined your swap request for: '{post_name}'"
+            message = f"{sender_name} declined your swap request"
             notification_type = 'swap_declined'
         elif action == 'cancelled':
-            message = f"{sender_name} cancelled the swap for: '{post_name}'"
+            message = f"{sender_name} cancelled the swap"
             notification_type = 'swap_cancelled'
         else:
             cursor.close()
