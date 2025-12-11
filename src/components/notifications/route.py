@@ -83,7 +83,7 @@ def create_swap_notification(requester_id, post_id, offerer_id):  # FIXED: Remov
         offerer_name = offerer_result[0] if offerer_result else "User"
         
         # Create notification message
-        message = f"{requester_name} wants to swap for your post: '{post_name}'"
+        message = f"{requester_name} wants to swap for your post"
         
         # Insert notification WITH profile picture - FIXED: Added requester_profile_pic parameter
         cursor.execute("""
@@ -96,7 +96,7 @@ def create_swap_notification(requester_id, post_id, offerer_id):  # FIXED: Remov
         notification_id = cursor.fetchone()[0]
         
         # Create confirmation for requester 
-        confirmation_message = f"You requested to swap with {offerer_name} for: '{post_name}'"
+        confirmation_message = f"You requested to swap with {offerer_name} "
         cursor.execute("""
             INSERT INTO notifications 
             (user_id, sender_id, post_id, message, notification_type, is_read, sender_profile_pic)
@@ -260,7 +260,7 @@ def create_pending_completion_notification(swap_id, initiator_id):
         sender_profile_pic = result[0] if result else None
         
         # Create notification message
-        message = f"{initiator_name} marked swap for '{post_name}' as completed. Please confirm completion."
+        message = f"{initiator_name} marked swap as completed. Please confirm completion."
         notification_type = 'swap_pending_completion'
         
         # Insert notification
@@ -334,7 +334,7 @@ def create_swap_completion_notification(swap_id, completer_id):
         sender_profile_pic = result[0] if result else None
         
         # Create notification message
-        message = f"{sender_name} marked the swap for '{post_name}' as completed"
+        message = f"{sender_name} marked the swap as completed"
         notification_type = 'swap_completed'
         
         # Insert notification
