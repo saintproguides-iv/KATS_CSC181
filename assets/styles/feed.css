@@ -879,3 +879,281 @@ margin-right: 16px;
   from {bottom: 30px; opacity: 1;}
   to {bottom: 0; opacity: 0;}
 }
+
+/* --------------------------------------------------------------------------------------------------- */
+/* 1. OVERHAUL: .form-popup (Main Modal Wrapper) */
+/* --------------------------------------------------------------------------------------------------- */
+.form-popup {
+    display: none; 
+    position: fixed; 
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    max-width: 450px; 
+    height: auto; 
+    max-height: 90vh;
+    border-radius: 20px; 
+    border: none; 
+    background: transparent; 
+    z-index: 1000;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box; 
+    overflow: hidden;
+}
+
+/* --------------------------------------------------------------------------------------------------- */
+/* 2. NEW BLOCK: .form-container (Applies internal padding/background) */
+/* This handles the content background and relative positioning for absolute elements */
+/* --------------------------------------------------------------------------------------------------- */
+.form-container {
+    background: #fff5e8; /* Cream body background */
+    
+    /* Crucial Padding for input clearance and button space */
+    padding-top: 0px;    /* Relying on manual input margin, but keeping a bit of padding */
+    padding-bottom: 50px; /* Space for the bottom buttons */
+    padding-left: 0;
+    padding-right: 0;
+    position: relative; 
+    box-sizing: border-box;
+    border-radius: 0 0 20px 20px; 
+}
+
+/* --------------------------------------------------------------------------------------------------- */
+/* 3. NEW BLOCK: .mrgn-group (Wrapper for button alignment) */
+/* Use this if you added a wrapper around your .mrgn and .mrgn2 divs */
+/* --------------------------------------------------------------------------------------------------- */
+.mrgn-group {
+    display: flex;
+    justify-content: flex-end; 
+    gap: 15px; 
+    margin-right: 20px;
+    margin-top: 5px;
+    position: absolute; /* If used as the outer wrapper for both buttons */
+    bottom: 20px;
+    right: 20px;
+}
+
+/* --------------------------------------------------------------------------------------------------- */
+/* 4. OVERHAUL: .dos (Header Text) - Dark Maroon Bar */
+/* --------------------------------------------------------------------------------------------------- */
+.dos {
+    padding: 18px 24px;
+    text-align: center;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 22px;
+    background: #3e0703; /* Dark Maroon Header Color */
+    margin: 0; 
+    position: static; 
+    border-radius: 20px 20px 0 0; 
+}
+
+/* --------------------------------------------------------------------------------------------------- */
+/* 5. OVERHAUL: .circo2 (Profile Picture) - Corrected Top Position */
+/* --------------------------------------------------------------------------------------------------- */
+.circo2 {
+    position: absolute;
+    top: 80px; /* Aligned high enough to clear the first input */
+    left: 20px;
+    width: 60px !important;
+    height: 60px !important; 
+    border-radius: 50%;
+    margin: 0;
+    z-index: 10;
+}
+
+/* --------------------------------------------------------------------------------------------------- */
+/* 6. OVERHAUL: .tres (User Name) - Corrected Top Position */
+/* --------------------------------------------------------------------------------------------------- */
+.tres {
+    position: absolute;
+    top: 95px; /* Aligned with the profile picture center */
+    left: 90px;
+    font-weight: 600;
+    font-size: 20px;
+    color: #3e0703;
+    margin: 0;
+    z-index: 10;
+}
+
+/* --------------------------------------------------------------------------------------------------- */
+/* 7. OVERHAUL: .quatro (Category Dropdown) - Corrected Top Position and Width */
+/* --------------------------------------------------------------------------------------------------- */
+.quatro {
+    position: absolute;
+    top: 105px; /* Aligned with the name/profile elements */
+    /* right: 20px; */
+    z-index: 15;
+    
+    width: 200px; /* Reduced width to prevent name overlap */
+    height: 30px;
+    border-radius: 20px;
+    background: #4d1212; 
+    color: #FFF;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    border: none;
+    padding: 0 5px 0 15px; 
+    appearance: none; 
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    background-size: 16px;
+    /* margin: 0; */
+
+}
+
+/* --------------------------------------------------------------------------------------------------- */
+/* 8. OVERHAUL: .uno (Offer/Swap Inputs) - Sizing and Margin Fix */
+/* --------------------------------------------------------------------------------------------------- */
+.uno {
+    position: static; 
+    display: block; 
+    width: calc(100% - 40px);
+    
+    height: 100px; /* Height adjusted for multi-line look */
+    box-sizing: border-box;
+    overflow-y: auto; 
+    border-radius: 12px;
+    border: 1px solid #c8b9a7; 
+    padding: 15px;
+    font-size: 16px;
+    background: #fffdf7; 
+    color: #000000;
+    
+    /* Consolidate margin */
+    margin: 15px 20px 15px 20px; /* Default margin for all inputs */
+}
+
+/* CRUCIAL FIX: Target the FIRST input.uno and force it down to clear the absolute elements */
+.form-container input:nth-of-type(1).uno {
+    /* Manual margin to clear the profile/name/dropdown area (approx 95px) */
+    margin-top: 95px !important; 
+}
+
+/* Final input bottom margin for button clearance */
+.form-container input:last-of-type.uno {
+    /* If the buttons are absolutely positioned relative to .form-container, this margin should be removed or reduced */
+    margin-bottom: 15px; 
+}
+
+
+/* --------------------------------------------------------------------------------------------------- */
+/* 9. OVERHAUL: .mrgn & .mrgn2 (Button Wrappers) - ABSOLUTE POSITIONING */
+/* --------------------------------------------------------------------------------------------------- */
+.mrgn {
+    position: absolute;
+    bottom: 0px;
+    right: 0px;
+    margin: 0;
+    padding: 0;
+    z-index: 20;
+}
+
+.mrgn2 {
+    position: absolute;
+    bottom: 0px;
+    right: 115px; /* Position next to Post button */
+    margin: 0;
+    padding: 0;
+    z-index: 20;
+}
+
+/* --------------------------------------------------------------------------------------------------- */
+/* 10. OVERHAUL: .buton (POST Button) */
+/* --------------------------------------------------------------------------------------------------- */
+.buton {
+    width: 100px;
+    height: 36px;
+    border-radius: 10px;
+    color: #ffffff;
+    background: #4d1212; 
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1; 
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2); 
+}
+
+/* --------------------------------------------------------------------------------------------------- */
+/* 11. OVERHAUL: .btn.cancel (CANCEL/CLOSE Button) */
+/* --------------------------------------------------------------------------------------------------- */
+.btn.cancel {
+    width: 100px;
+    height: 36px;
+    border-radius: 10px;
+    background: #e3bda0; 
+    color: #4d1212; 
+    font-weight: 700;
+    font-size: 16px;
+    padding: 0;
+    line-height: 1;
+    border: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    display: flex; 
+    justify-content: center;
+    align-items: center;
+}
+
+/* --------------------------------------------------------------------------------------------------- */
+/* NEW BLOCK: .edit-content-wrapper (Manages top padding/flow for Edit Modal) */
+/* --------------------------------------------------------------------------------------------------- */
+.edit-content-wrapper {
+    /* Edit modal starts content immediately, no large space needed for profile pic */
+    padding-top: 20px; 
+    position: relative;
+}
+
+/* --------------------------------------------------------------------------------------------------- */
+/* OVERRIDE: .edit-quatro (Category Dropdown Position Adjustment) */
+/* In the edit modal, the dropdown should sit neatly on the input line. */
+/* --------------------------------------------------------------------------------------------------- */
+.quatro.edit-quatro {
+    position: absolute;
+    top: 165px; /* Position dropdown closer to the top of the content wrapper */
+    right: 25px;
+    margin: 0;
+    z-index: 15;
+}
+
+/* --------------------------------------------------------------------------------------------------- */
+/* OVERRIDE: .edit-uno (First Input Margin Adjustment) */
+/* --------------------------------------------------------------------------------------------------- */
+.uno.edit-uno:first-of-type {
+    margin-top: 50px !important; /* Forces the first input down to clear the absolute category dropdown */
+}
+
+/* --------------------------------------------------------------------------------------------------- */
+/* 3. NEW BLOCK: .mrgn-group (Wrapper for button alignment) */
+/* --------------------------------------------------------------------------------------------------- */
+.mrgn-group {
+    display: flex;
+    justify-content: flex-end; 
+    gap: 15px; 
+    
+    /* FIX: Set to absolute position relative to the nearest positioned parent (the form or content wrapper) */
+    position: absolute; 
+    bottom: 20px; /* Anchors the button group 20px from the bottom */
+    right: 20px; /* Aligns buttons with 20px space from the right edge */
+    
+    /* Remove unnecessary margins that conflict with absolute positioning */
+    margin-right: 0;
+    margin-top: 0;
+}
+.mrgn4 {
+    position: absolute !important; 
+    bottom: 20px !important;
+    right: 20px !important;
+    margin: 0 !important; /* Resetting conflicting margins */
+    padding: 0 !important;
+    transform: none !important;
+    z-index: 20;
+}
