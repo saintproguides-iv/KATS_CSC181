@@ -17,12 +17,12 @@
 }
 
 .conversation-item:hover {
-    background-color: #ffffff;
+    background-color: #660B05;
     border-left-color: #3e0703;
 }
 
 .conversation-item.active {
-    background-color: #ffffff;
+    background-color: #4B0D0D;
     border-left-color: #3e0703;
 }
 
@@ -46,8 +46,8 @@
 }
 
 .own-message .message-bubble {
-    background: linear-gradient(135deg,#ffffff );
-    color: rgb(0, 0, 0);
+    background: #3E0703;
+    color: rgb(255, 255, 255);
     border-bottom-right-radius: 5px;
 }
 
@@ -106,7 +106,7 @@ This is the sidebar/list of conversations */
 }
 
 .bg-white {
-    background-color: #D4CCCC !important;
+    background-color: #3E0703 !important;
 }
 
 /*bg for header*/
@@ -285,7 +285,118 @@ This is the sidebar/list of conversations */
     max-height: 40px !important;
     resize: none !important;
     overflow-y: auto !important;
+    border-radius: 10px;
 }
 
+#conversationHeader {
+  border-radius: 25px 24px 0 0;    /* top-right only */
+  background-color: #3E0703 !important;
+  color: #ffffff !important;
+  border-bottom: 1px solid #F3EBDF;
+}
+#activeConversation .text-muted.mt-1.d-block {
+  color: #ffffff !important;
+}
+.message-time span {
+    color: #3b0000 !important;
+}
 
+/* 3. Also check the color for the time in the conversation sidebar previews */
+.conversation-time {
+    color: #420000 !important;
+}
 
+.text-muted {
+    --bs-text-opacity: 1;
+    color: #FFFFFF !important; 
+}
+.conversation-username {
+    color: #FFFFFF !important;
+}
+
+/* Color definitions used for reference */
+/* Dark Maroon/Primary: #3E0703 */
+/* Light Tan/Secondary (Inactive BG): #F3EBDF */ 
+/* White/Light (Active/Hover BG): #FFFFFF */ 
+
+/* 1. Set the default background color for the inactive conversation item */
+.conversation-item {
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    border-left: 3px solid transparent;
+    border-bottom: 1px solid #eee; 
+    
+    /* FIX: Inactive background color (light maroon/tan) */
+    background-color: #F3EBDF; 
+}
+
+/* 2. Set the active/hover state to the lighter, purer white background for contrast */
+.conversation-item:hover,
+.conversation-item.active {
+    /* Use pure white for hover/active */
+    background-color: #ffffff75; 
+    /* Use Dark Maroon for border highlight */
+    border-left-color: #3E0703; 
+}
+
+/* 3. Ensure the text inside the item is visible. 
+   Since the background is light, the text should be dark. */
+.conversation-item .conversation-username,
+.conversation-item .text-muted {
+    /* Assuming you want the text dark here, not white */
+    color: #212529 !important; 
+}
+
+/* 4. Overriding the white text set globally for the active item's text */
+.conversation-item.active .conversation-username,
+.conversation-item.active .text-muted {
+    /* Text remains dark even when active (if active background is white) */
+    color: #212529 !important; 
+}
+#noConversationSelected p {
+    color: #3E0703 !important; 
+}
+#noConversationSelected .bi-chat-dots {
+    color: #3E0703 !important;
+}
+
+/* Target the H4 title inside the #noConversationSelected div */
+#noConversationSelected h4 {
+    color: #3E0703 !important;
+}
+#messagesContainer .text-center.text-muted.small {
+    /* Set the color to your primary maroon */
+    color: #3E0703 !important;
+}
+.col-md-4.border-end {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    max-height: 100%;
+    overflow: hidden;
+    border-right: 2px solid #3E0703 !important; /* Keep the maroon border */
+    
+    /* FIX: Set the background color to white */
+    background-color: #FFF9E8 !important; 
+}
+
+/* Ensure the NEW MESSAGE button container doesn't override the white, 
+   or if it was previously set to white/tan, reset it to white if needed. 
+   (Based on previous code, this was set to #F3EBDF, we'll reset it to white.) */
+.col-md-4 .p-3.border-bottom.bg-light {
+    background-color: #FFFFFF !important; /* Set the button container BG to white */
+}
+.col-md-4 .p-3.border-bottom.bg-light {
+    background-color: #FFF9E8  !important;
+}
+#messagesContainer .text-muted.small {
+  color: #ffffff !important;
+}
+#conversationSearch {
+  background-color: #fffaf2 !important;  /* cream */
+}
+
+/* placeholder text color */
+#conversationSearch::placeholder {
+  color: #A57C72;                        /* softer maroon */
+}

@@ -151,7 +151,6 @@ def swap_action(swap_id, action):
 def allowed_file(filename):
     # Allow JPG, JPEG, PNG
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in {'png', 'jpg', 'jpeg'}
-
 @myswap_bp.route('/complete_with_photo/<int:swap_id>', methods=['POST'])
 def complete_with_photo(swap_id):
     user_id = session.get("user_id")
@@ -161,12 +160,12 @@ def complete_with_photo(swap_id):
 
     rater_id = request.form['rater_id']
     rate_swap_id = request.form['rate_swap_id']
+    add_comm = request.form['additional_comments']
     rating = request.form['rating']
     cat = request.form['cat']
     other_id = request.form['other_id']
-    add_comm = request.form['additional_comments']
     offerer = request.form['offerer']
-    my_swap_models.give_feedback(rater_id,rate_swap_id, rating, cat,add_comm, other_id,offerer)
+    my_swap_models.give_feedback(rater_id, rate_swap_id, rating, cat, add_comm, other_id, offerer)
     
     if 'photo_file' not in request.files:
         flash("No photo file uploaded. Please try again.")

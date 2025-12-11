@@ -159,6 +159,8 @@ def record_photo_proof(swap_id, user_id, file_path):
         raise e
     finally:
         if conn: conn.close()
+
+       
 def give_feedback(rater_id,rate_swap_id, rating,cat, add_comm,other_id,offerer):
     conn = config.get_db_connection()
     cur = conn.cursor()

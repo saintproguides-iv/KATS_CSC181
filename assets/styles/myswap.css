@@ -73,6 +73,7 @@
 
 /* User Card */
 .swap-user-card {
+    
     background-color: #f7f7f7;
     border: 1px solid #ccc;
     font-weight: 600;
@@ -97,7 +98,26 @@
     text-align: center;
     border: none;
 }
+.swap-user-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 
+.swap-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #602625;
+}
+
+.swap-user-name {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .status-active {
     background-color: #556B2F;
 }
@@ -118,6 +138,10 @@
 }
 .action-cancel {
     background-color: #999;
+    padding: 0.2rem 0.8rem;
+    font-size: 15px;
+    font-weight: 500;
+    min-width: 170px;
 }
 .status-incoming_request {
     background-color: #4682B4;
@@ -199,7 +223,7 @@
 
 /* Sspacing for the main content area */
 .main-content {
-    padding-left: 15px !important;
+    padding-left: 30px !important;
     padding-right: 15px !important;
 }
 

@@ -11,7 +11,8 @@ dashboard_bp = Blueprint(
 @dashboard_bp.route('/', methods=['GET'])
 def dashboard_page():
     user_id = session.get("user_id")
-    username = session.get("username")
+    username = session.get("user_name")
+
     rating = dashboard_model.get_rating()
     if not user_id:
         return redirect(url_for('auth.login')) 
@@ -30,7 +31,7 @@ def dashboard_page():
             'sent_requests': 0, 
             'cancelled_tasks': 0
         }
-        user_rating = "N/A"
+     
 
     return render_template('dashboard.html', 
                            rating=rating,
