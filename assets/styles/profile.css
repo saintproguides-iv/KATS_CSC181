@@ -24,18 +24,18 @@
 }
 
 .edit-bio-header-new {
-    padding: 25px 24px 20px; /* Increased padding */
+    padding: 15px; /* Increased padding */
     text-align: center;
     color: #ffffff;
-    font-weight: 700;
-    font-size: 24px; /* Larger font size */
+    font-weight: 1000;
+    font-size: 25px; /* Larger font size */
     background: #4d1212; 
 }
 
 .edit-bio-body-new {
     /* Cream/Off-white body background */
     background: #FFFBF5; 
-    padding: 30px 40px; /* Increased padding to match the Figma spaciousness */
+    padding: 30px 40px 20px 40px; /* Increased padding to match the Figma spaciousness */
     border-radius: 0 0 20px 20px;
     border: 4px solid #4d1212;
 }
@@ -59,12 +59,12 @@
 
 
 .edit-bio-tags-new {
-    margin-top: 25px; 
+    margin-top: 20px; 
     display: flex;
     flex-wrap: wrap;
     gap: 7px; 
     justify-content: center;
-    padding-bottom: 25px; 
+    /* padding-bottom: 25px;  */
 }
 
 .edit-bio-tag-new {
@@ -104,13 +104,13 @@
     margin-top: 15px; 
     display: flex;
     justify-content: flex-end; 
-    gap: 15px;
+    gap: 10px;
 }
 
 .edit-bio-btn-new {
     min-width: 100px; /* Slightly wider buttons */
-    padding: 12px 20px; /* Increased padding */
-    border-radius: 8px; /* Slightly more rounded */
+    padding: 5px 10px; /* Increased padding */
+    border-radius: 10px; /* Slightly more rounded */
     border: none;
     font-weight: 700;
     font-size: 15px;
@@ -119,7 +119,7 @@
 }
 
 .edit-bio-btn-new.cancel-new {
-    background: transparent; /* Transparent background */
+    background: #EBD6C7; /* Transparent background */
     color: #4d1212; /* Dark maroon text */
     border: 2px solid #e3bda0; /* Light border for definition */
 }
@@ -238,8 +238,8 @@
     position: absolute;
 }
 #myForm2 .preview-img {
-    width: 130px;       /* adjust as needed */
-    height: 130px;
+    width: 150px;       /* adjust as needed */
+    height: 150px;
     border-radius: 50%; /* circular preview */
     object-fit: cover;
 }
@@ -360,11 +360,11 @@
  
 }
 .profile-picture-edit2 {
-    top: 487px;
+    /* top: 487px; */
     left: 400px;
     padding: 6px 9px; 
     position: absolute;
-    z-index: 120;
+    z-index: 1;
 
  
 }
@@ -546,8 +546,8 @@
 
 /* icon centered, smaller */
 .profile-upload-box .upload-icon {
-  width: 80px;
-  height: 80px;
+  width: 150px;
+  height: 150px;
   opacity: 0.9;
 }
 

@@ -180,7 +180,7 @@
     color: white;
 }
 .container .div3 {
-  background-color: #fdfdfd;
+  background-color: #f8f9fa;
   border-radius: 25px;
     border-width: 2px; 
     border-width: thin; 
@@ -400,7 +400,7 @@ color: rgb(255, 239, 9);
     width: 85%;
     height: 50px;
     border-radius: 50px;
-    background: #fdfdfd;
+    background: #f8f9fa;
     text-align: left;
     border: none;
     padding-left: 15px;
@@ -495,11 +495,11 @@ color: rgb(255, 239, 9);
     left: 50%;
     transform: translate(-50%, -50%);
     width: 414px;
-    height: 490px;
-    border-radius: 50px;
+    height: 460px;
+    border-radius: 20px;
     
     /* Make background fully non-transparent */
-    background: #F8EFD8; /* removed EB */
+    background: #fffaed; /* removed EB */
     
     border: 4px solid #4B0D0D;
     z-index: 2;
@@ -593,7 +593,7 @@ color: rgb(255, 239, 9);
     height: 85px;
     flex-shrink: 0;
     text-align: left;
-    background: #F5ECD3;
+    background: #f8f9fa;
  
 }
 
@@ -900,7 +900,7 @@ margin-right: 16px;
 /* This handles the content background and relative positioning for absolute elements */
 /* --------------------------------------------------------------------------------------------------- */
 .form-container {
-    background: #fff5e8; /* Cream body background */
+    background: #FFF9E8; /* Cream body background */
     
     /* Crucial Padding for input clearance and button space */
     padding-top: 0px;    /* Relying on manual input margin, but keeping a bit of padding */
@@ -1013,7 +1013,7 @@ margin-right: 16px;
     border: 1px solid #c8b9a7; 
     padding: 15px;
     font-size: 16px;
-    background: #fffdf7; 
+    background: #ffffff; 
     color: #000000;
     
     /* Consolidate margin */

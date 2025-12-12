@@ -24,7 +24,7 @@
     
     flex: 1;
     overflow-y: auto;
-    padding-right: 10px; 
+    padding-right: 5px; 
     min-height: 0;
     
     
@@ -47,12 +47,12 @@
 }
 
 .notification-list::-webkit-scrollbar-thumb:hover {
-    background: #555;
+    background: #7a3f3f;
 }
 
 .custom-notification-margin {
-    margin-left: 1rem !important;
-    margin-top: 1rem !important;
+    margin-left: 0.5rem !important;
+    margin-top: 0.5rem !important;
 }
 
 .notification-header{
@@ -64,13 +64,13 @@
     background: #F3EBDF;
     transition: 0.2s ease;
     cursor: pointer;
-    border-radius: 35px !important;
+    border-radius: 10px !important;
     border: 2px solid #602625;
    
 }
 
 .notification-item.unread {
-    background: #F8EFD8;
+    background: #f8efd8;
 }
 .notification-item.read {
     background: #FDF8EA;
@@ -81,7 +81,7 @@
 }
 
 .notification-item:hover {
-    background: #F3EBDF;
+    background: #fff0ca;
 }
 
 .notif-avatar {
@@ -89,6 +89,7 @@
     height: 45px;
     border-radius: 50%;
     object-fit: cover;
+    margin-right: 10px;
 }
 
 

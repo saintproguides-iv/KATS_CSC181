@@ -73,8 +73,9 @@ My Swap
                 <div class="col-3 p-2"> 
                     <div class="swap-user-card"><img src="{{ swap.other_user_profile }}"
                             alt="{{ swap.other_user_name }}"
-                            class="swap-avatar">{{ swap.other_user_name }}</div>
-               
+                            class="swap-avatar">
+                        <span class="swap-user-name-text">{{ swap.other_user_name }}</span>
+                    </div>
                 </div>
 
                 
@@ -144,7 +145,7 @@ My Swap
                     </div>
                 {% endif %}
                  {% if current_status == 'Completed' %}
-                    <div class="col-2 p-2">
+                    <div class="col-2 p-1">
     <div>
         {% if swap.my_user_id == swap.firstrater and swap.rate2 %}
             <p>You were rated: {{ swap.rate2 }}<i class="bi bi-star-fill"></i></p>
@@ -155,14 +156,25 @@ My Swap
         {% endif %}
     </div>
     <div>
-        <button type="button" onclick="openForm3({{swap.id}})">Check review of you</button>
+        <button type="button" onclick="openForm3({{swap.id}})" style="
+            background-color: #FFF9E8;
+            color: #3e0703;
+            border: 2px solid #3e0703;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 0px;
+            font-size: 12px;
+        ">
+        Check review of you</button>
     </div>
 </div>
 
 <div class="form-popup-for-myswap-reviews" id="myForm3-{{swap.id}}">
     <!-- Maroon Header -->
     <div style="background-color: #4B0D0D; color: white; padding: 10px; text-align: center; font-weight: bold; 
-            border-top-left-radius: 50px; border-top-right-radius: 50px;">
+                border-radius: 10px 10px 0 0;">
       Your Swap Review
     </div>
 
@@ -178,10 +190,10 @@ My Swap
 
     {% if swap.my_user_id == swap.firstrater and swap.rate2 %}
         <p>Rated by: <b>{{ swap.other_user_name }}</b></p> 
-        <p>{{ swap.rate2 }}<i class="bi bi-star-fill"></i></p>
+        <p class="p-0 m-0">{{ swap.rate2 }}<i class="bi bi-star-fill"></i></p>
     {% else %}
-        <p>Rated by: <b>{{ swap.other_user_name }}</b></p>
-        <p>{{ swap.rate }}<i class="bi bi-star-fill"></i></p>
+        <p class="mb-1">Rated by: <b>{{ swap.other_user_name }}</b></p>
+        <p class="p-0 m-0">{{ swap.rate }}<i class="bi bi-star-fill"></i></p>
     {% endif %}
 
     <!-- RECT ANGLE CONTAINER -->
@@ -189,7 +201,7 @@ My Swap
         background-color:#F3EBDF;
         padding:20px;              /* increased padding */
         border-radius:12px;
-        margin-top:15px;
+        margin-top:5px;
         width:90%;                /* was 85% */
         margin-left:auto;
         margin-right:auto;
@@ -219,7 +231,7 @@ My Swap
 </div>
 
 <button type="button" class="btn cancel" onclick="closeForm3({{swap.id}})" 
-    style="float: right; border-radius: 30%; width: 60px; height: 40px; text-align: center; line-height: 40px; margin-right: 30px; margin-top: 10px;">
+    style="float: right; border-radius: 15px; width: 80px; height: 40px; text-align: center; line-height: 40px; margin-right: 30px; margin-top: 10px;">
     Close
 </button>
 
@@ -296,7 +308,7 @@ My Swap
 <div class="modal fade" id="photoVerificationModal{{ swap.id }}" tabindex="-1" aria-labelledby="photoVerificationModalLabel{{ swap.id }}" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
-            <div class="modal-header"style="background-color: #3E0703;">
+            <div class="modal-header"style="background-color: #3E0703; margin-bottom: 30px;">
                 <h5 class="modal-title" style=" color:white;" id="photoVerificationModalLabel{{ swap.id }}">Completion Form</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>

@@ -58,7 +58,7 @@ function displayNotifications(notifications) {
     
     notifications.forEach(notif => {
         const notificationItem = document.createElement('div');
-        notificationItem.className = `notification-item ${notif.read ? 'read' : 'unread'} d-flex align-items-center p-2 rounded custom-notification-margin`;
+        notificationItem.className = `notification-item ${notif.read ? 'read' : 'unread'} d-flex align-items-start p-2 rounded custom-notification-margin`;
         notificationItem.style.cursor = 'pointer';
         notificationItem.dataset.id = notif.id;
         
@@ -89,7 +89,7 @@ function displayNotifications(notifications) {
         notificationItem.innerHTML = `
             <img src="${avatarUrl}" 
                  onerror="this.src='/static/images/default-avatar.png'"
-                 class="notif-avatar me-2" 
+                 class="notif-avatar me-1 mt-1" 
                  alt="${notif.sender_name}"
                  style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
             <div class="flex-grow-1">

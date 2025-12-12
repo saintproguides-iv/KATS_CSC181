@@ -73,10 +73,11 @@
 
 /* User Card */
 .swap-user-card {
-    
+    display: block;
     background-color: #f7f7f7;
     border: 1px solid #ccc;
     font-weight: 600;
+    align-items: center;
 }
 
 /* Transaction Card */
@@ -93,15 +94,13 @@
 /* ---Status Card ---*/
 /* ------------------*/
 .swap-status-card {
+    display: block;
+    overflow: hidden;
     color: #fff;
     font-weight: 700;
     text-align: center;
     border: none;
-}
-.swap-user-card {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+    padding: 18px 10px 15px;
 }
 
 .swap-avatar {
@@ -110,6 +109,8 @@
   border-radius: 50%;
   object-fit: cover;
   border: 2px solid #602625;
+  margin-right: 8px;
+  float: left;
 }
 
 .swap-user-name {
@@ -117,7 +118,13 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  display: inline-block;
+  /* margin-top: 5px; */
+  overflow-wrap: break-word;
+margin-top: 0 !important; 
+    padding-top: 0 !important;
 }
+
 .status-active {
     background-color: #556B2F;
 }
