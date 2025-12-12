@@ -726,24 +726,13 @@ function handleNewMessage(message) {
         }
 
         updateConversationPreview(message);
-        //Check if active conversation is temporary then update it
-        if (activeConversation && activeConversation.conversationId && 
-            activeConversation.conversationId.startsWith('temp_')) {
-            console.log('Temporary conversation has activity, fetching updated conversations list');
-            // Refresh conversations to get real conversation data from server
-            setTimeout(() => {
-                fetchConversations().then(() => {
-                    // After fetching, try to select the real conversation
-                    const realConv = conversations.find(c => 
-                        parseInt(c.other_user.id) === activeConversation.userId
-                    );
-                    if (realConv && !realConv.is_temporary) {
-                        console.log('Found real conversation, switching to it:', realConv);
-                        selectConversation(realConv);
-                    }
-                });
-            }, 1000);
-        }
+
+      //if temporary should update
+            const otherUserId = message.sender_id === currentUser ? message.receiver_id : message.sender_id;
+        setTimeout(() => {
+            checkAndUpdateTemporaryConversation(otherUserId);
+        }, 500);
+
     } else {
         updateConversationPreview(message);
         // Refresh conversations list to update unread count
@@ -884,7 +873,10 @@ async function startNewConversation(user) {
             last_message: {
                 text: ''
             },
-            unread_count: 0
+            unread_count: 0,
+            conversation_id: `temp_${user.id}_${currentUser}`,
+            is_temporary: true
+
         };
         
         // Add to conversations list if not already there
@@ -896,7 +888,27 @@ async function startNewConversation(user) {
         
         // Select the conversation
         await selectConversation(conversation);
-        
+        //for temporary conversation
+        checkAndUpdateTemporaryConversation(user.id);
+
+                // Set up periodic check for real conversation (every 2 seconds for 10 seconds)
+        let checkCount = 0;
+        const maxChecks = 5;
+        const checkInterval = setInterval(() => {
+            if (checkCount >= maxChecks) {
+                clearInterval(checkInterval);
+                return;
+            }
+            
+            // Only check if still in temporary conversation
+            if (activeConversation && activeConversation.conversationId.startsWith('temp_')) {
+                checkAndUpdateTemporaryConversation(user.id);
+            } else {
+                clearInterval(checkInterval); // Found real conversation
+            }
+            checkCount++;
+        }, 2000);
+
     } catch (error) {
         console.error('Error starting conversation:', error);
         showToast('Failed to start conversation: ' + error.message, 'danger');
@@ -904,6 +916,50 @@ async function startNewConversation(user) {
 }
 
 // UTILITY FUNCTIONS 
+
+// Add this function to check and update temporary conversations
+function checkAndUpdateTemporaryConversation(otherUserId) {
+    console.log('Checking if temporary conversation should update for user:', otherUserId);
+    
+    // Check if current conversation is temporary
+    if (activeConversation && activeConversation.conversationId && 
+        activeConversation.conversationId.startsWith('temp_')) {
+        
+        console.log('Active conversation is temporary, checking for real conversation...');
+        
+        // Fetch conversations to get real data
+        fetch('/messages/api/conversations')
+            .then(response => response.json())
+            .then(updatedConversations => {
+                // Find real conversation for this user
+                const realConv = updatedConversations.find(c => 
+                    parseInt(c.other_user.id) === parseInt(otherUserId)
+                );
+                
+                if (realConv) {
+                    console.log('Found real conversation:', realConv);
+                    
+                    // Update the conversations array
+                    conversations = updatedConversations;
+                    
+                    // Remove temporary conversation from list
+                    renderConversations(conversations);
+                    
+                    // Switch to real conversation
+                    setTimeout(() => {
+                        selectConversation(realConv);
+                    }, 100);
+                    
+                } else {
+                    console.log('No real conversation found yet, keeping temporary');
+                }
+            })
+            .catch(error => {
+                console.error('Error checking for real conversation:', error);
+            });
+    }
+}
+
 async function markMessagesAsRead(senderId) {
     try {
         const response = await fetch(`/messages/api/mark_read/${senderId}`, {
@@ -1349,7 +1405,8 @@ async function openConversationWithPoster(posterId, post_name = null) {
             renderConversations(conversations);
             await selectConversation(conversation);
         }
-        
+        //if temporary should update
+        checkAndUpdateTemporaryConversation(otherUserId);
     } catch (error) {
         console.error('Error fetching user details, using fallback:', error);
         
@@ -1378,6 +1435,8 @@ async function openConversationWithPoster(posterId, post_name = null) {
             renderConversations(conversations);
             await selectConversation(conversation);
         }
+              //if temporary should update
+        checkAndUpdateTemporaryConversation(otherUserId);
     }
 }
 
