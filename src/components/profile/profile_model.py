@@ -29,11 +29,11 @@ def get_profile():
     name = cur.fetchone()[0]
     cur.execute('''select TRIM_SCALE(AVG(rate)) as full_rating1
                   FROM ratings
-                  WHERE secondrater = %s ''', ([session["user_id"]]))
+                  WHERE secondrater = %s ''', ([ProfileID]))
     rating1 = cur.fetchone()[0]
     cur.execute('''select TRIM_SCALE(AVG(rate2)) as full_rating2
                   FROM ratings
-                  WHERE firstrater = %s ''', ([session["user_id"]]))
+                  WHERE firstrater = %s ''', ([ProfileID]))
     rating2 = cur.fetchone()[0]
     if rating1 is None:
         rating1 = 0 
