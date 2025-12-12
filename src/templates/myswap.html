@@ -316,7 +316,7 @@ My Swap
                     <div class="ratingdiv">
                     {%for i in range(1,6)%}
                     <div class="rating">
-                        <input type="radio" id="rating{{ swap.id }}-{{i}}" name="rating" value="{{i}}">
+                        <input type="radio" id="rating{{ swap.id }}-{{i}}" name="rating" value="{{i}}" required>
                         <label class="rating" for="rating{{ swap.id }}-{{i}}">{{i}}</label>
                     </div>
                     {%endfor%}
