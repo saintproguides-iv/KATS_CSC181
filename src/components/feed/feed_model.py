@@ -78,7 +78,7 @@ def createpost(category, offer, swap):
         rating = rating1
      else: 
         dividend = 2
-        ratingwhole = (rating1 + rating2)
+        ratingwhole = round(rating1 + rating2, 2)
         rating =  ratingwhole / dividend
      
      if not offer or not swap or not category:
