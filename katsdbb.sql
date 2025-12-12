@@ -52,11 +52,16 @@ CREATE TABLE public.swaps (
     FOREIGN KEY (offerer_id) REFERENCES public.user_profile(id),
     FOREIGN KEY (requester_id) REFERENCES public.user_profile(id)
 );
+
 CREATE TABLE c_rating_bucket (
     p_rated int,
     c_id int REFERENCES categories(id),
     rating int
 );
+
+ALTER TABLE c_rating_bucket
+ALTER COLUMN post_rating TYPE NUMERIC(10,2);
+
 CREATE TABLE ratings (
     rate int,
     rate_swap_id int REFERENCES swaps(id),
@@ -310,7 +315,7 @@ INSERT INTO public.user_profile
             'test.user.x@g.msuiit.edu.ph', 
             'https://oigqnhdhwbhaufinzxic.supabase.co/storage/v1/object/public/uploads/test_profile.jpg',
             'https://oigqnhdhwbhaufinzxic.supabase.co/storage/v1/object/public/uploads/cover_test.png',
-            'Coding, Art, Cooking',
+            'Programming, Arts, Cooking',
             'Test account for internal swap verification.',
             )
         RETURNING id, name; use this to get the user_id.
@@ -324,7 +329,23 @@ INSERT INTO public.user_profile
             'test.user.ix@g.msuiit.edu.ph', 
             'https://oigqnhdhwbhaufinzxic.supabase.co/storage/v1/object/public/uploads/testtestphoto.jpg',
             'https://oigqnhdhwbhaufinzxic.supabase.co/storage/v1/object/public/uploads/covercovertest.jpg',
-            'Coding, Art, Cooking',
+            'Programming, Arts, Cooking',
             'Test account for internal swap verification.',
             )
         RETURNING id, name; use this to get the user_id.
+
+
+INSERT INTO interests (name)
+VALUES
+    ('Programming'),
+    ('Arts'),
+    ('Music'),
+    ('Fitness'),
+    ('Cooking'),
+    ('Photography'),
+    ('Public Speaking'),
+    ('Languages'),
+    ('Business'),
+    ('Instruments'),
+    ('Creatives'),
+    ('Tutor');

@@ -53,53 +53,56 @@ Profile
     </div>
 </div>
 
-  <div class="profile-info px-5">
+ <div class="profile-info px-5">
+
     <div class="profile-picture-container">
-
         <img src="{{ prof_pic }}" alt="Profile Picture" id="profilePicturePreview">
+    </div>   
 
-        {% if ProfileID == session["user_id"] %}
-        <button onclick="openForm2()" class="profile-edit-btn profile-picture-edit">
-            <i class="bi bi-camera-fill"></i>
-        </button>
+    {% if ProfileID == session["user_id"] %}
+    <button onclick="openForm2()" class="profile-edit-btn profile-picture-edit2">
+        <i class="bi bi-camera-fill"></i>
+    </button>
 
-        <div id="myForm2" class="form-popup2 update-cover-modal">
+    <div id="myForm2" class="form-popup2 update-cover-modal">
 
-            <div class="modal-header-red">
-                <h2>Update Profile Photo</h2>
-            </div>
+        <div class="modal-header-red">
+            <h2>Update Profile Photo</h2>
+        </div>
 
-            <div class="modal-body-cream">
+        <div class="modal-body-cream">
 
-                <form action="{{ url_for('profile.profile_update') }}"
-                      method="post" enctype="multipart/form-data">
+            <form action="{{ url_for('profile.profile_update') }}"
+                  method="post" enctype="multipart/form-data">
 
-                    <label for="profilePictureUpload" class="upload-wrapper">
-                        <input type="file" id="profilePictureUpload" name="profilePictureUpload"
-                               accept="image/png, image/jpeg, image/jpg"
-                               class="d-none" required>
+                <label for="profilePictureUpload" class="upload-wrapper">
+                    <input type="file" id="profilePictureUpload" name="profilePictureUpload"
+                           accept="image/png, image/jpeg, image/jpg"
+                           class="d-none" required>
 
-                        <div class="upload-box profile-upload-box">
-                            <img src="{{ url_for('static', filename='images/uploadpic.svg') }}"
-                                 class="upload-icon profile-upload-icon">
+                    <div class="upload-box profile-upload-box">
+                        <img src="{{ url_for('static', filename='images/uploadpic.svg') }}"
+                             class="upload-icon profile-upload-icon">
 
-                            <img id="preview_profile" class="preview-img profile-preview-img" style="display:none;">
-                        </div>
-                    </label>
-
-                    <div class="btn-row">
-                        <button type="button" class="modal-btn cancel" onclick="closeForm2()">Cancel</button>
-                        <button type="submit" class="modal-btn save" onclick="showtoast()">Save</button>
+                        <img id="preview_profile" class="preview-img profile-preview-img" style="display:none;">
                     </div>
+                </label>
 
-                </form>
+                <div class="btn-row">
+                    <button type="button" class="modal-btn cancel" onclick="closeForm2()">Cancel</button>
+                    <button type="submit" class="modal-btn save" onclick="showtoast()">Save</button>
+                </div>
 
-            </div>
+            </form>
 
         </div>
-        {% endif %}
+ 
 
     </div>
+   {% endif %}
+      
+
+
 
         <div class="user-details py-3">
             <h2 class="mb-0">{{ name }}</h2>
@@ -177,7 +180,7 @@ Profile
                 </div>
             </div>
 
-            <div class="col-lg-8">
+            <div class="col-lg-8" style="margin-top: 30px">
              
                     <div class="divt">
                     <img src={{prof_pic}}
@@ -309,10 +312,10 @@ Profile
                                <input class = "uno" type="text" placeholder="Offer: " name="offer" required>
 
                                         <input class = "uno" type="text" placeholder="Swap for: " name="swap" required>
-                                 <div class = "mrgn">
+                                 <div class = "mrgn mb-3 me-3">
                                     <button type="submit"  class= "buton">Post</button>
                                 </div>
-                                <div class = "mrgn2">
+                                <div class = "mrgn2 mb-3 me-3">
                                   <button type="button" class="btn cancel" onclick="closeForm()">Close</button>
                                   </div>
 

@@ -173,10 +173,46 @@ def give_feedback(rater_id,rate_swap_id, rating,cat, add_comm,other_id,offerer):
         WHERE u.id = ratings.secondrater AND ratings.secondrater = %s), 
         secondraterfb = %s  
         WHERE rate_swap_id = %s''', (rater_id, add_comm,rate_swap_id))
+        conn.commit()
         if other_id == offerer:
          cur.execute('''INSERT INTO c_rating_bucket(p_rated,c_id,rating) VALUES(%s,%s,%s) ''',(other_id,cat,rating))
+         conn.commit()
+        
+        cur.execute('''select TRIM_SCALE(AVG(rate)) as full_rating1
+                  FROM ratings
+                  WHERE secondrater = %s ''', ([other_id]))
+        otherrating1 = cur.fetchone()[0]
+        cur.execute('''select TRIM_SCALE(AVG(rate2)) as full_rating2
+                  FROM ratings
+                  WHERE firstrater = %s ''', ([other_id]))
+        otherrating2 = cur.fetchone()[0]
+        otherrating1 = 0 if  otherrating1 is None else  otherrating1
+        otherrating2 = 0 if  otherrating2 is None else  otherrating2
+        
+        dividend = 2 if (otherrating1 != 0 and otherrating2 != 0) else 1
+        otherratingwhole = (otherrating1 + otherrating2 )
+        otherrating = round(otherratingwhole / dividend, 2)
+        cur.execute('''select TRIM_SCALE(AVG(rate)) as full_rating1
+                  FROM ratings
+                  WHERE secondrater = %s ''', ([rater_id]))
+        yourrating1 = cur.fetchone()[0]
+        cur.execute('''select TRIM_SCALE(AVG(rate2)) as full_rating2
+                  FROM ratings
+                  WHERE firstrater = %s ''', ([rater_id]))
+        yourrating2 = cur.fetchone()[0]
+        
+        yourrating1 = 0 if yourrating1 is None else yourrating1
+        yourrating2 = 0 if yourrating2 is None else yourrating2
+        dividend = 2 if (yourrating1 != 0 and yourrating2 != 0) else 1
+        yourratingwhole = (yourrating1 +  yourrating2)
+        yourrating = round(yourratingwhole / dividend, 2)
+        cur.execute('''UPDATE feed_block
+        SET post_rating = %s WHERE poster_id = %s''',(yourrating, rater_id))
+        cur.execute('''UPDATE feed_block
+        SET post_rating = %s WHERE poster_id = %s''',(otherrating, other_id))
         conn.commit()
-        conn.close()
+        
+       
     else:
         query = '''INSERT INTO ratings (firstrater,rate_swap_id, rate, firstraterfb) VALUES (%s, %s, %s,%s)'''
         cur.execute(query,(rater_id,rate_swap_id, rating, add_comm))
@@ -189,7 +225,9 @@ def give_feedback(rater_id,rate_swap_id, rating,cat, add_comm,other_id,offerer):
         if other_id == offerer:
          cur.execute('''INSERT INTO c_rating_bucket(p_rated,c_id,rating) VALUES(%s,%s,%s) ''',(other_id,cat,rating))
         conn.commit()
-        conn.close()
+        
+    
+    conn.close()
 def perform_swap_action(swap_id, action, user_id):
     """
     Handles all status updates for a swap transaction.

@@ -29,11 +29,11 @@ def get_profile():
     name = cur.fetchone()[0]
     cur.execute('''select TRIM_SCALE(AVG(rate)) as full_rating1
                   FROM ratings
-                  WHERE secondrater = %s ''', ([session["user_id"]]))
+                  WHERE secondrater = %s ''', ([ProfileID]))
     rating1 = cur.fetchone()[0]
     cur.execute('''select TRIM_SCALE(AVG(rate2)) as full_rating2
                   FROM ratings
-                  WHERE firstrater = %s ''', ([session["user_id"]]))
+                  WHERE firstrater = %s ''', ([ProfileID]))
     rating2 = cur.fetchone()[0]
     if rating1 is None:
         rating1 = 0 
@@ -47,7 +47,7 @@ def get_profile():
         dividend = 2
         ratingwhole = (rating1 + rating2)
         rating = round(ratingwhole / dividend, 2)
-    cur.execute(''' SELECT categories, AVG(CAST(rating AS FLOAT))
+    cur.execute(''' SELECT categories,ROUND(AVG(rating), 2) AS avg_rating
                  FROM c_rating_bucket
                  INNER JOIN categories ON categories.id =  c_rating_bucket.c_id 
                  INNER JOIN user_profile ON user_profile.id =  c_rating_bucket.p_rated

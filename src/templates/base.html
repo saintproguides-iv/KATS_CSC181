@@ -142,10 +142,10 @@
                     <div class="dropdown-menu dropdown-menu-end p-3 notification-panel" aria-labelledby="notificationDropdown" data-bs-auto-close="outside">
 
                         <!-- Title -->
-                        <h5 class="mb-3 fw-bold">Notification</h5>
+                        <h5 class="mb-3 fw-bold notification-header">Notification</h5>
                         
                         <!-- Tabs -->
-                        <div class="notification-tabs mb-3">
+                        <div class="notification-tabs mb-2">
                             <button type="button" class="allbtn" data-filter="all">All</button>
                             <button type="button" class="readbtn" data-filter="read">Read</button>
                             <button type="button" class="unreadbtn" data-filter="unread">Unread</button>
@@ -160,8 +160,8 @@
                             </div>
 
                             <!-- Template 1: UNREAD template -->
-                            <div id ="unreadTemplate" class="d-none notification-item unread d-flex align-items-center p-2 rounded mb-2">
-                                <img src="" onerror="this.src='/assets/images/image.png'" class="notif-avatar me-2" alt="">
+                            <div id ="unreadTemplate" class="d-none notification-item unread d-flex align-items-start p-2 rounded custom-notification-margin">
+                                <img src="" onerror="this.src='/assets/images/image.png'" class="notif-avatar me-1 mt-1" alt="">
                                 <div>
                                     <div class="fw-bold notification-sender"></div>
                                     <small class="notification-message"></small>
@@ -169,8 +169,8 @@
                             </div>
 
                             <!-- Template 2: READ template -->
-                            <div id ="readTemplate" class="d-none notification-item read d-flex align-items-center p-2 rounded mb-2">
-                                <img src="" onerror="this.src='/assets/images/image.png'" class="notif-avatar me-2" alt="">
+                            <div id ="readTemplate" class="d-none notification-item read d-flex align-items-start p-2 rounded custom-notification-margin">
+                                <img src="" onerror="this.src='/assets/images/image.png'" class="notif-avatar me-1 mt-1" alt="">
                             <div>
                                 <div class="fw-bold notification-sender"></div>
                                 <small class="notification-message"></small>
