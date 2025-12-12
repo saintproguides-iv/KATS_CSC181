@@ -73,8 +73,9 @@ My Swap
                 <div class="col-3 p-2"> 
                     <div class="swap-user-card"><img src="{{ swap.other_user_profile }}"
                             alt="{{ swap.other_user_name }}"
-                            class="swap-avatar">{{ swap.other_user_name }}</div>
-               
+                            class="swap-avatar">
+                        <span class="swap-user-name-text">{{ swap.other_user_name }}</span>
+                    </div>
                 </div>
 
                 
@@ -296,7 +297,7 @@ My Swap
 <div class="modal fade" id="photoVerificationModal{{ swap.id }}" tabindex="-1" aria-labelledby="photoVerificationModalLabel{{ swap.id }}" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
-            <div class="modal-header"style="background-color: #3E0703;">
+            <div class="modal-header"style="background-color: #3E0703; margin-bottom: 30px;">
                 <h5 class="modal-title" style=" color:white;" id="photoVerificationModalLabel{{ swap.id }}">Completion Form</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>

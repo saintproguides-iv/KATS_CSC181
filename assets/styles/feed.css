@@ -900,7 +900,7 @@ margin-right: 16px;
 /* This handles the content background and relative positioning for absolute elements */
 /* --------------------------------------------------------------------------------------------------- */
 .form-container {
-    background: #fff5e8; /* Cream body background */
+    background: #FFF9E8; /* Cream body background */
     
     /* Crucial Padding for input clearance and button space */
     padding-top: 0px;    /* Relying on manual input margin, but keeping a bit of padding */
@@ -1013,7 +1013,7 @@ margin-right: 16px;
     border: 1px solid #c8b9a7; 
     padding: 15px;
     font-size: 16px;
-    background: #fffdf7; 
+    background: #ffffff; 
     color: #000000;
     
     /* Consolidate margin */
