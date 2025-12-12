@@ -495,11 +495,11 @@ color: rgb(255, 239, 9);
     left: 50%;
     transform: translate(-50%, -50%);
     width: 414px;
-    height: 490px;
-    border-radius: 50px;
+    height: 460px;
+    border-radius: 20px;
     
     /* Make background fully non-transparent */
-    background: #F8EFD8; /* removed EB */
+    background: #fffaed; /* removed EB */
     
     border: 4px solid #4B0D0D;
     z-index: 2;
