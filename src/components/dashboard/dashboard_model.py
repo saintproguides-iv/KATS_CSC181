@@ -27,7 +27,7 @@ def get_rating():
     else: 
         dividend = 2
         ratingwhole = (rating1 + rating2)
-        rating = round(ratingwhole / dividend)
+        rating = round(ratingwhole / dividend, 2)
      
     
     return rating
