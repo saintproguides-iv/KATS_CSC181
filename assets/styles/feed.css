@@ -577,7 +577,7 @@ color: rgb(255, 239, 9);
     position: relative;
     left: 50%;
    
-    transform: translate(-50%, -30%);
+    transform: translate(-50%, -10%);
    
     height: 87px;
     flex-shrink: 0;

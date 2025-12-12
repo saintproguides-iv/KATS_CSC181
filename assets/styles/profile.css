@@ -75,12 +75,19 @@
     font-size: 14px;
     font-weight: 600;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
+    
 }
 
 /* Style for selected tags */
-.edit-bio-tag-new input:checked{
-    background: #7e1a1a; /* Darker color for selected tag */
-    color: white;
+.edit-bio-tag-new:has(input:checked) {
+    background: #7e1a1a;
+    color: #fff;
+    transform: scale(1.06); 
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+.edit-bio-tag-new:hover {
+    transform: scale(1.04);
+    box-shadow: 0 3px 8px rgba(0,0,0,0.12);
 }
 
 
@@ -332,6 +339,7 @@
     z-index: 1;
     overflow: hidden;
     flex-shrink: 0;
+   
 }
 
 .profile-picture-container img {
@@ -344,8 +352,18 @@
     bottom: 10px;
     right: 10px;
     padding: 6px 9px; 
+    
+ 
 }
+.profile-picture-edit2 {
+    top: 487px;
+    left: 400px;
+    padding: 6px 9px; 
+    position: absolute;
+    z-index: 120;
 
+ 
+}
 .user-details {
     margin-left: 20px;
     flex-grow: 1;
