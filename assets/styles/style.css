@@ -183,8 +183,8 @@ body {
 
 /* --- Stat Cards --- */
 .stat-card {
-    background-color: #f0ebe4;
-    border: none;
+    background-color: #f5ecd33d;
+    border: 2px solid #f5ecd383;
     border-radius: 1rem;
     text-align: center;
     padding: 1.5rem 1rem;
@@ -210,7 +210,7 @@ body {
 
 /* --- Action Button --- */
 .btn-learn {
-    background-color: #a04040;
+    background-color: #660B05;
     color: #ffffff;
     font-weight: 600;
     padding: 0.75rem 2.5rem;

@@ -315,7 +315,7 @@ INSERT INTO public.user_profile
             'test.user.x@g.msuiit.edu.ph', 
             'https://oigqnhdhwbhaufinzxic.supabase.co/storage/v1/object/public/uploads/test_profile.jpg',
             'https://oigqnhdhwbhaufinzxic.supabase.co/storage/v1/object/public/uploads/cover_test.png',
-            'Coding, Art, Cooking',
+            'Programming, Arts, Cooking',
             'Test account for internal swap verification.',
             )
         RETURNING id, name; use this to get the user_id.
@@ -329,7 +329,23 @@ INSERT INTO public.user_profile
             'test.user.ix@g.msuiit.edu.ph', 
             'https://oigqnhdhwbhaufinzxic.supabase.co/storage/v1/object/public/uploads/testtestphoto.jpg',
             'https://oigqnhdhwbhaufinzxic.supabase.co/storage/v1/object/public/uploads/covercovertest.jpg',
-            'Coding, Art, Cooking',
+            'Programming, Arts, Cooking',
             'Test account for internal swap verification.',
             )
         RETURNING id, name; use this to get the user_id.
+
+
+INSERT INTO interests (name)
+VALUES
+    ('Programming'),
+    ('Arts'),
+    ('Music'),
+    ('Fitness'),
+    ('Cooking'),
+    ('Photography'),
+    ('Public Speaking'),
+    ('Languages'),
+    ('Business'),
+    ('Instruments'),
+    ('Creatives'),
+    ('Tutor');
