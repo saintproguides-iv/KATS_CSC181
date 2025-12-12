@@ -627,7 +627,7 @@ color: rgb(255, 239, 9);
 
 .mrgn2 {
     margin-left: 50px;
-    margin-top: -20px;
+    margin-top: -30px;
 }
 .mrgnformyswapprofile {
    
@@ -923,8 +923,8 @@ margin-right: 16px;
     margin-right: 20px;
     margin-top: 5px;
     position: absolute; /* If used as the outer wrapper for both buttons */
-    bottom: 20px;
-    right: 20px;
+    bottom: 10px;
+    right: 10px;
 }
 
 /* --------------------------------------------------------------------------------------------------- */
