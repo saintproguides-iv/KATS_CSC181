@@ -42,6 +42,14 @@
     background: #555;
 }
 
+.custom-notification-margin {
+    margin-left: 1rem !important;
+    margin-top: 1rem !important;
+}
+
+.notification-header{
+    color: #4B0D0D
+}
 
 .notification-item {
     background: #F3EBDF;
@@ -56,7 +64,7 @@
     background: #F8EFD8;
 }
 .notification-item.read {
-    background: #F3EBDF;
+    background: #FDF8EA;
 }
 
 .notification-item.allbtn{

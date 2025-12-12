@@ -81,6 +81,8 @@ This is the sidebar/list of conversations */
 #sendMessageBtn {
     background-color: #3E0703 !important;
     border-color: #3E0703 !important;
+    --bs-btn-padding-y: 0.100rem !important;
+}
 
 }
 
@@ -93,7 +95,7 @@ This is the sidebar/list of conversations */
 
 /* color for conversation */
 .bg-light-subtle {
-    background-color: #F3EBDF !important;
+    background-color: #fffcf5 !important;
 }
 
 
@@ -124,7 +126,7 @@ This is the sidebar/list of conversations */
 /* Ensure the top button section is always visible */
 .col-md-4 .p-3.border-bottom.bg-light {
     flex-shrink: 0;
-    background-color: #f3ebdf  !important;
+    background-color: #fffcf5  !important;
     z-index: 10;
 }
 
@@ -328,7 +330,7 @@ This is the sidebar/list of conversations */
     border-bottom: 1px solid #eee; 
     
     /* FIX: Inactive background color (light maroon/tan) */
-    background-color: #F3EBDF; 
+    background-color: #fff9e8; 
 }
 
 /* Set the active/hover state to the lighter, purer white background for contrast */
@@ -368,8 +370,6 @@ This is the sidebar/list of conversations */
     /* Set the color to your primary maroon */
     color: #3E0703 !important;
 
-
-
 }
 .col-md-4.border-end {
     display: flex;
@@ -381,7 +381,7 @@ This is the sidebar/list of conversations */
     
     
     /* Set the background color to white */
-    background-color: #FFF9E8 !important; 
+    background-color: #fffcf5 !important; 
 }
 
 /* Ensure the NEW MESSAGE button container doesn't override the white, 

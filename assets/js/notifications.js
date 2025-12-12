@@ -58,7 +58,7 @@ function displayNotifications(notifications) {
     
     notifications.forEach(notif => {
         const notificationItem = document.createElement('div');
-        notificationItem.className = `notification-item ${notif.read ? 'read' : 'unread'} d-flex align-items-center p-2 rounded mb-2`;
+        notificationItem.className = `notification-item ${notif.read ? 'read' : 'unread'} d-flex align-items-center p-2 rounded custom-notification-margin`;
         notificationItem.style.cursor = 'pointer';
         notificationItem.dataset.id = notif.id;
         
