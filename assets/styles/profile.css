@@ -78,8 +78,8 @@
 }
 
 /* Style for selected tags */
-.edit-bio-tag-new input:checked + span {
-    background: #9d3e3e; /* Darker color for selected tag */
+.edit-bio-tag-new input:checked{
+    background: #7e1a1a; /* Darker color for selected tag */
     color: white;
 }
 
