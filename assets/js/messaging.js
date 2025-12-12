@@ -726,6 +726,24 @@ function handleNewMessage(message) {
         }
 
         updateConversationPreview(message);
+        //Check if active conversation is temporary then update it
+        if (activeConversation && activeConversation.conversationId && 
+            activeConversation.conversationId.startsWith('temp_')) {
+            console.log('Temporary conversation has activity, fetching updated conversations list');
+            // Refresh conversations to get real conversation data from server
+            setTimeout(() => {
+                fetchConversations().then(() => {
+                    // After fetching, try to select the real conversation
+                    const realConv = conversations.find(c => 
+                        parseInt(c.other_user.id) === activeConversation.userId
+                    );
+                    if (realConv && !realConv.is_temporary) {
+                        console.log('Found real conversation, switching to it:', realConv);
+                        selectConversation(realConv);
+                    }
+                });
+            }, 1000);
+        }
     } else {
         updateConversationPreview(message);
         // Refresh conversations list to update unread count
