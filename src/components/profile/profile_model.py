@@ -195,3 +195,19 @@ def update_bio(bio, interests):
     conn.close()
     return msg
     
+def get_profile_header(user_id):
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("""
+        SELECT profile_pic, name
+        FROM user_profile
+        WHERE id = %s;
+    """, (user_id,))
+    row = cur.fetchone()
+    cur.close()
+
+    if not row:
+        return None, "Guest"
+
+    prof_pic, name = row[0], row[1]
+    return prof_pic, name
