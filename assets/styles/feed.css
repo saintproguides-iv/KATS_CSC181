@@ -35,7 +35,7 @@
  font-size: 12px;
 }
 /* alignment for cards*/
-.container {
+/* .container {
   display: flex;
   justify-content: center; 
   align-items: center;    
@@ -43,7 +43,12 @@
   column-gap: 50px;
   
   
-}
+} */
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}s
 /* outermost box for cards*/
 #btncanceledit{
   transform: translate(-30%, -70%);
@@ -56,42 +61,35 @@
 .container .div1 {
   background-color: #FFF9E8;
   border-style: solid;
- 
   position: relative;
   border-radius: 25px;
   border-width: 2px; 
-    border-width: thin; 
-    border-style: solid;
-  margin: 10px;
-  padding-top: 197px;
+  border-width: thin; 
+  border-style: solid;
+  /* padding-top: 197px;
   padding-right: 250px;
   padding-bottom: 197px;
-  padding-left: 250px;
+  padding-left: 250px; */
   height: 425px;
-
- 
- font-size: 12px;
+  font-size: 14px;
+  margin: 20px 0px 30px 0px;
+  padding: 24px 32px;
+  max-width: 900px;
+  min-height: 260px;
 }
+
 /* Header box for name and profile */
 .container .div2 {
-  
-   color: #ffffffff;
-
+  color: #ffffffff;
   background-color: #3E0703;
   border-top-left-radius: 25px;
   border-top-right-radius: 25px;
-  width: 500px;
-   height: 90px;
-
+  width: 867px;
+  height: 90px;
   position: absolute;
-    top: 0;
-    left: 0;
-  
-
-
- 
+  top: 0;
+  left: 0;
  font-size: 18px;
-
 }
 .cover-update-card {
     width: 520px;    
@@ -190,8 +188,8 @@
 top: 50%;
   left: 50%;
   transform: translate(-50%, -42%);
-  padding-top: 43px;
-  padding-right: 250px;
+  padding-top: 30px;
+  padding-right: 570px;
   padding-bottom: 190px;
   padding-left: 210px;
  
@@ -226,18 +224,16 @@ font-weight: 350;
 }
 /* Message button */
 .div5 {
-    background-color: #B78263;
-    
-border-bottom-right-radius: 25px;
-   position: absolute;
-bottom: 0;
-width: 250px; 
-height: 50px;
-right: 0px;
-
- font-size: 30px;
-font-weight: 500;
-color:#3E0703;
+  background-color: #B78263;
+  border-bottom-right-radius: 25px;
+  position: absolute;
+  bottom: 0;
+  width: 434px; 
+  height: 50px;
+  right: 0px;
+  font-size: 30px;
+  font-weight: 500;
+  color:#3E0703;
 }
 .ratingimg{
 display: flex;
@@ -295,7 +291,7 @@ align-items: center; /* Horizontal alignment */
 background-color: #BCD0B5;
 border-bottom-left-radius: 25px;
 
- width: 250px; 
+ width: 433px; 
 height: 50px;
  position: absolute;
 bottom: 0;
@@ -736,7 +732,7 @@ position: absolute;
 
 
   display: flex;
-width: 200px;
+width: 250px;
 height: 27px;
 justify-content: center;
 align-items: center;
@@ -771,8 +767,8 @@ flex-shrink: 0;
 border-radius: 25px;
 background: #3E0703;
 color: #FFF;
- margin-right: 0px;
-  margin-left: 10px;
+margin-right: 0px;
+margin-left: 10px;
 font-family: Montserrat;
 font-size: 20px;
 font-style: normal;
@@ -804,14 +800,12 @@ padding: 0 15px 0 20px;
 /* Dropdown buttons position div*/
 .cars2 {
   margin-left: auto;
-    margin-right: 100px;
-    margin-top: 90px;
-    display: flex;
-    /* CHANGE: Ensure it is set to row (or remove flex-direction entirely) */
-    flex-direction: row; 
-    /* Add spacing between the dropdowns */
-    gap: 15px; 
-    justify-content: flex-end;
+  margin-right: 190px;
+  margin-top: 90px;
+  display: flex;
+  flex-direction: row; 
+  gap: 15px; 
+  justify-content: flex-end;
 }
 /* Rate */
 .divy4 {
@@ -877,12 +871,12 @@ margin-right: 16px;
 /* --------------------------------------------------------------------------------------------------- */
 .form-popup {
     display: none; 
-    position: fixed; 
+    position: absolute; 
     top: 50%;
-    left: 50%;
+    left: 57%;
     transform: translate(-50%, -50%);
     width: 90%;
-    max-width: 450px; 
+    max-width: 750px; 
     height: auto; 
     max-height: 90vh;
     border-radius: 20px; 
@@ -979,7 +973,7 @@ margin-right: 16px;
     /* right: 20px; */
     z-index: 15;
     
-    width: 200px; /* Reduced width to prevent name overlap */
+    width: 250px; /* Reduced width to prevent name overlap */
     height: 30px;
     border-radius: 20px;
     background: #4d1212; 
