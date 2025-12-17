@@ -113,7 +113,7 @@
                       class="div5 message-btn"
                       data-poster-id="{{ row[2] }}"
                       data-user-name="{{ row[3] }}"
-                      onclick="messagePoster(this)">
+                      onclick="openQuickMessage()">
                 Message
               </button>
             </div>
@@ -161,6 +161,92 @@
 
 {% endfor %}
 </div>
+<link rel="stylesheet" href="{{ url_for('static', filename='styles/quickmessage.css') }}">
+<!-- QUICK MESSAGE MODAL HTML -->
+<div class="modal fade" id="quickMessageModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-send me-2"></i>Send a Message
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0">
+                <!-- Recipient Selection Area -->
+                <div class="p-3 border-bottom">
+                    <div class="mb-2">
+                        <label class="form-label fw-semibold">To:</label>
+                        <div id="quickSelectedUsers" class="d-flex flex-wrap gap-2 mb-2">
+                            <!-- Selected users will appear here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Search Input -->
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" class="form-control" id="quickUserSearchInput" 
+                               placeholder="Search users by name or email...">
+                        <button class="btn btn-outline-secondary" type="button" id="quickSelectAllBtn" style="display: none;">
+                            <i class="bi bi-check-all"></i> Select All
+                        </button>
+                    </div>
+                    <small class="text-muted">Search and select recipients</small>
+                </div>
+                
+                <!-- Loading Indicator -->
+                <div id="quickUserSearchLoading" class="text-center p-4 d-none">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2 text-muted">Loading users...</p>
+                </div>
+                
+                <!-- No Results -->
+                <div id="quickUserSearchNoResults" class="text-center text-muted p-4 d-none">
+                    <i class="bi bi-person-x fa-2x mb-3"></i>
+                    <p class="mb-0">No users found</p>
+                    <small>Try a different search term</small>
+                </div>
+                
+                <!-- Search Results -->
+                <div id="quickUserSearchResults" class="list-group" style="max-height: 250px; overflow-y: auto;">
+                    <div class="text-center text-muted p-4">
+                        <i class="bi bi-people fa-2x mb-3"></i>
+                        <p>Loading users...</p>
+                    </div>
+                </div>
+                
+                <!-- Message Input Area -->
+                <div class="p-3 border-top">
+                    <label class="form-label fw-semibold">Message:</label>
+                    <div class="input-group">
+                        <textarea class="form-control" 
+                                  placeholder="Type your message here..." 
+                                  id="quickMessageInput"
+                                  rows="3"
+                                  style="resize: none; max-height: 150px; background-color: #ffffff;"
+                                  maxlength="1000"></textarea>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mt-2">
+                        <small class="text-muted">
+                            <span id="quickCharCount">0</span>/1000 characters
+                        </small>
+                        <button class="btn btn-primary" type="button" id="quickSendMessageBtn">
+                            <i class="bi bi-send me-1"></i> Send Message
+                        </button>
+                    </div>
+                    <small class="text-muted d-block mt-1">Press Enter to send, Shift+Enter for new line</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.8.1/socket.io.min.js"></script>
+<script src="{{ url_for('static', filename='js/quickmessage.js') }}"></script>
 <script>
   function openF(postid) {
   document.getElementById("myF-" + postid).style.display = "block";
@@ -176,7 +262,14 @@ function closeForm3(postid) {
   document.getElementById("myForm3-" + postid).style.display = "none";
 }
 
-// Simple message poster function for feed page
+{% if current_user %}
+    if (typeof quickMessage !== 'undefined') {
+        quickMessage.init({{ current_user.id }});
+        console.log('QuickMessage initialized for user {{ current_user.id }}');
+    }
+{% endif %}
+
+/*// Simple message poster function for feed page
 function messagePoster(button) {
     const posterId = button.getAttribute('data-poster-id');
     const userName = button.getAttribute('data-user-name') || 'User';
@@ -193,7 +286,9 @@ function messagePoster(button) {
 }
 
 // Make it available globally (just in case)
-window.messagePoster = messagePoster;
+window.messagePoster = messagePoster;*/
+
+
 window.addEventListener("DOMContentLoaded", () => {
   const x = document.getElementById("snackbar");
   if (x.textContent.trim() !== "") {
