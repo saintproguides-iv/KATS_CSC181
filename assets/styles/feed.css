@@ -473,7 +473,7 @@ color: rgb(255, 239, 9);
     border-radius: 20%;
     border-width: 2px;
     position: relative; /* Changed from absolute to fixed */
-  transform: translate(400%, 50%);
+  transform: translate(750%, 50%);
   
     width: 104px;
     height: 130px;
@@ -875,6 +875,25 @@ margin-right: 16px;
     top: 50%;
     left: 57%;
     transform: translate(-50%, -50%);
+    width: 90%;
+    max-width: 750px; 
+    height: auto; 
+    max-height: 90vh;
+    border-radius: 20px; 
+    border: none; 
+    background: transparent; 
+    z-index: 1000;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box; 
+    overflow: hidden;
+}
+.form-popup2 {
+    display: none; 
+    position: absolute; 
+    top: 50%;
+    left: 57%;
+    transform: translate(-55%, -20%);
     width: 90%;
     max-width: 750px; 
     height: auto; 
