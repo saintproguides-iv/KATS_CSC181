@@ -179,16 +179,16 @@ Profile
                    
                 </div>
             </div>
-
+   
             <div class="col-lg-8" style="margin-top: 30px">
-             
+              {% if ProfileID == session["user_id"] %}
                     <div class="divt">
                     <img src={{prof_pic}}
                         alt="Profile Thumbnail" class="profile-thumbnail rounded-circle me-3" style="width:64px;height:64px;margin-left:15px;">
                         <button class ="buttont" id ="buttoncd" onclick="openForm()"> Share a Skill....</button>
                 
                 </div>
-
+     {%endif%}
                 <ul class="nav nav-tabs" id="profileTabs" role="tablist">
                     <li class="nav-item" role="presentation">
                         <button class="nav-link active" id="posts-tab" data-bs-toggle="tab" data-bs-target="#posts-tab-pane" type="button" role="tab" aria-controls="posts-tab-pane" aria-selected="true">My Posts</button>
@@ -284,11 +284,16 @@ Profile
                                       <div class="div8"><b>Swap:</b> {{ row[9] }} </div>
                                      </div>
                                        <div>
+                                    {% if ProfileID != session["user_id"] %}
                                         <div class = "div5"><button type="button"  class = "div5" >Message</button>
                                          </div>
+                                    
+                                    
                                          <div ><button type="button" class = "div6">
                                             Get</button>
-                                           </div></div>
+                                           </div>
+                                     {%endif%}     
+                                        </div>
     
                                             </div>
                         {% else %}

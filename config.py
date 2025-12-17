@@ -29,12 +29,11 @@ def get_db_connection():
         port=DB_PORT
     )
 
-# Supabase Configuration
 SUPABASE_URL: str = os.getenv("SUPABASE_URL")
 SUPABASE_KEY: str = os.getenv("SUPABASE_KEY") 
-STORAGE_BUCKET = os.getenv("SUPABASE_BUCKET", 'uploads') # Uses your default 'uploads'
+STORAGE_BUCKET = os.getenv("SUPABASE_BUCKET", 'uploads') 
 
-# Initialize the global Supabase client object
+
 supabase: Client = None
 SUPABASE_BASE_URL: str = None
 

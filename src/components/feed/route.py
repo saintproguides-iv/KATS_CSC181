@@ -26,6 +26,8 @@ def feed_page():
     prof_pic = cur.fetchone()
     cur.execute('''select name from user_profile WHERE id = %s''', ([user_id]))
     name = cur.fetchone()[0]
+    first_visit = not session.get("seen_own_posts_in_feed")
+    session["seen_own_posts_in_feed"] = True
     query = '''
         SELECT feed_block.*, categories.categories 
         FROM feed_block 
@@ -43,6 +45,18 @@ def feed_page():
     )
         '''
     params = [user_id]
+    if first_visit:
+        query += '''
+            ORDER BY (feed_block.poster_id = %s) DESC,
+                    feed_block.post_id DESC
+    '''
+    else:
+        query += '''
+            ORDER BY (feed_block.poster_id = %s) ASC,
+                    feed_block.post_id DESC
+        '''
+
+    params.append(user_id)
     
 #     if request.method == 'POST':
 #        category = request.form.get('categories', '')
@@ -61,21 +75,21 @@ def feed_page():
 #     else:
 #      cur.execute(query)
 
-    if request.method == 'POST':
-        category = request.form.get('categories', '')
-        sort = request.form.get('sort', '')
+    # if request.method == 'POST':
+    #     category = request.form.get('categories', '')
+    #     sort = request.form.get('sort', '')
 
-        if category and category != 'All Categories':
-            category_id = int(category)
-            query += ' AND feed_block.post_categ_id = %s'
-            params.append(category_id)
+    #     if category and category != 'All Categories':
+    #         category_id = int(category)
+    #         query += ' AND feed_block.post_categ_id = %s'
+    #         params.append(category_id)
 
-        if sort and sort in ['ASC', 'DESC']:
-            query += f' ORDER BY feed_block.post_id {sort}'
-        else:
-            query += ' ORDER BY feed_block.post_id DESC'
-    else:
-        query += ' ORDER BY feed_block.post_id DESC'
+    #     if sort and sort in ['ASC', 'DESC']:
+    #         query += f' ORDER BY feed_block.post_id {sort}'
+    #     else:
+    #         query += ' ORDER BY feed_block.post_id DESC'
+    # else:
+    #     query += ' ORDER BY feed_block.post_id DESC'
 
     cur.execute(query, params)
   
@@ -100,7 +114,7 @@ def create():
     offer = request.form['offer']
     swap = request.form['swap']
     msg2 = feed_model.createpost(category, offer, swap)
-    flash(msg2) 
+    flash("Post created successfully!") 
     return redirect(url_for('feed.feed_page'))
 @feed_bp.route("/postedit", methods=['POST'])
 def postupdate():
@@ -109,14 +123,14 @@ def postupdate():
     Categedit = request.form['categoriesedit']
     postid = request.form['postid']
     msg2 = feed_model.updatepost(Offeredit, Swapedit, Categedit,postid)
-    flash(msg2) 
+    flash("Post updated successfully!") 
     return redirect(url_for('feed.feed_page'))
 @feed_bp.route("/postdelete", methods=['POST'])
 def postdelete():
     postid = request.form['postid']
     print(postid)
     msg2 =feed_model.deletepost(postid)
-    flash(msg2) 
+    flash("Post deleted successfully!") 
     return redirect(url_for('feed.feed_page'))
        
      

@@ -1,9 +1,9 @@
-from flask import Flask
+from flask import Flask, session, url_for
 from dotenv import load_dotenv 
 from supabase import create_client
 from flask_socketio import SocketIO
 import os
-
+from src.components.profile import profile_model
 #Global Variables
 socketio = None 
 supabase = None 
@@ -20,6 +20,14 @@ def create_app():
                 static_folder='../assets')   # Find static files in 'assets'
     app.secret_key = os.getenv("SECRET_KEY", "dev_secret_key")  # kinda like the password  
 
+    @app.context_processor
+    def inject_user_profile():
+        if "user_id" in session:
+            prof_pic, name = profile_model.get_profile_header(session["user_id"])
+        else:
+            prof_pic = url_for('static', filename='images/default_avatar.png')
+            name = "Guest"
+        return dict(prof_pic=prof_pic, name=name)
 
     # Initialize Supabase only once
     SUPABASE_URL = os.getenv("SUPABASE_URL")

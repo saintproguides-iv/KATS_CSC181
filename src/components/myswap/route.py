@@ -30,7 +30,7 @@ def myswap_page(status):
     try:
         if db_status_filter == 'all swaps':
             swaps_list = my_swap_models.fetch_swaps_data(user_id)
-            column_headers = ['User', 'Transaction', 'Status']
+            column_headers = ['User', 'Transaction', 'Status', 'Actions']
             current_status = 'All Swaps'
             
         elif db_status_filter == 'active':

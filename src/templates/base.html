@@ -136,7 +136,7 @@
                 </button>
 
                 <!-- Notification Bell Dropdown for demo purposes for now -->
-                <div class="dropdown me-3">
+                <div class="dropdown me-2">
                     <i class="bi bi-bell notification-icon" id="notificationDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;" data-bs-auto-close="outside"></i>
 
                     <div class="dropdown-menu dropdown-menu-end p-3 notification-panel" aria-labelledby="notificationDropdown" data-bs-auto-close="outside">
@@ -179,6 +179,32 @@
                     </div>
                 </div>
             </div>
+<div class="dropdown">
+  <!-- small avatar toggle -->
+  <a class="d-flex align-items-center text-decoration-none me-3"
+     href="#" id="userMenu" data-bs-toggle="dropdown" aria-expanded="false">
+    <img src="{{ prof_pic }}"
+         alt="User avatar"
+         class="rounded-circle"
+         style="width:32px;height:32px;object-fit:cover;">
+  </a>
+
+<ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenu">
+  <li>
+    <div class="dropdown-item d-flex align-items-center">
+      <img src="{{ prof_pic }}"
+           alt="User avatar"
+           class="rounded-circle me-2"
+           style="width:32px;height:32px;object-fit:cover;">
+      <a href="{{ url_for('profile.profile_page') }}"
+         class="fw-semibold text-decoration-none"
+         style="color:#3E0703;">
+        {{ name }}
+      </a>
+    </div>
+  </li>
+</ul>
+
         </div>
     </header>
 
