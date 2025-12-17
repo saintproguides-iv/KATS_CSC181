@@ -159,61 +159,55 @@ def swap_action(swap_id, action):
         return "An error occurred during the transaction.", 500
     
 
-def allowed_file(filename):
-    # Allow JPG, JPEG, PNG
-    return '.' in filename and filename.rsplit('.', 1)[1].lower() in {'png', 'jpg', 'jpeg'}
-@myswap_bp.route('/complete_with_photo/<int:swap_id>', methods=['POST'])
-def complete_with_photo(swap_id):
+# def allowed_file(filename):
+#     # Allow JPG, JPEG, PNG
+#     return '.' in filename and filename.rsplit('.', 1)[1].lower() in {'png', 'jpg', 'jpeg'}
+
+@myswap_bp.route('/complete/<int:swap_id>', methods=['POST'])
+def complete_swap(swap_id):
     user_id = session.get("user_id")
-   
+
     if not user_id:
-        return redirect(url_for('auth.login')) 
+        return redirect(url_for('auth.login'))
 
-    rater_id = request.form['rater_id']
-    rate_swap_id = request.form['rate_swap_id']
-    add_comm = request.form['additional_comments']
-    rating = request.form['rating']
-    cat = request.form['cat']
-    other_id = request.form['other_id']
-    offerer = request.form['offerer']
-    my_swap_models.give_feedback(rater_id, rate_swap_id, rating, cat, add_comm, other_id, offerer)
-    
-    if 'photo_file' not in request.files:
-        flash("No photo file uploaded. Please try again.")
-        return redirect(url_for('myswap.myswap_page', status='active'))
-    
-    file = request.files['photo_file']
-    
-    if file.filename == '':
-        flash("No photo selected.")
+    rating = request.form.get('rating')
+    comments = request.form.get('additional_comments')
+    rater_id = request.form.get('rater_id')
+    other_id = request.form.get('other_id')
+    cat = request.form.get('cat')
+    offerer = request.form.get('offerer')
+
+    if not rating or not comments:
+        flash("Please provide rating and feedback.")
         return redirect(url_for('myswap.myswap_page', status='active'))
 
-    if not allowed_file(file.filename):
-        flash("Invalid file type. Only JPG, PNG allowed.")
-        return redirect(url_for('myswap.myswap_page', status='active'))
-    
-    file_path = f"path/to/uploaded/{swap_id}_{user_id}.jpg" # Placeholder path
-
-    # Record proof in DB
     try:
-        # Call the new model function (must be defined in my_swap_models.py)
-        new_status, error_message = my_swap_models.record_photo_proof(swap_id, user_id, file_path)
-        
-        
-        if error_message:
-            flash(f"Error: {error_message}")
-            return redirect(url_for('myswap.myswap_page', status='active'))
+
+        my_swap_models.give_feedback(
+            rater_id=rater_id,
+            rate_swap_id=swap_id,
+            rating=rating,
+            cat=cat,
+            add_comm=comments,
+            other_id=other_id,
+            offerer=offerer
+        )
+
+        new_status = my_swap_models.mark_user_verified(
+            swap_id=swap_id,
+            user_id=user_id
+        )
 
         if new_status == 'completed':
-            success, notification_message =  create_swap_completion_notification(swap_id, user_id)
-            flash("Swap fully completed! Both parties have provided photo verification.")
+            create_swap_completion_notification(swap_id, user_id)
+            flash("Swap fully completed!")
             return redirect(url_for('myswap.myswap_page', status='completed'))
         else:
-            success, notification_message = create_pending_completion_notification(swap_id, user_id)
-            flash("Photo proof recorded. Awaiting partner's verification.")
+            create_pending_completion_notification(swap_id, user_id)
+            flash("Verification submitted. Waiting for partner.")
             return redirect(url_for('myswap.myswap_page', status='active'))
-            
+
     except Exception as e:
-        print(f"Server error during photo submission: {e}")
-        flash("A server error occurred during submission.")
-        return "Server error.", 500
+        print(f"Error during completion: {e}")
+        flash("An error occurred during the completion process.")
+        return redirect(url_for('myswap.myswap_page', status='active'))

@@ -209,10 +209,10 @@ My Swap
                         <!-- RECT ANGLE CONTAINER -->
                         <div style="
                             background-color:#F3EBDF;
-                            padding:20px;              /* increased padding */
+                            padding:20px;
                             border-radius:12px;
                             margin-top:5px;
-                            width:90%;                /* was 85% */
+                            width:90%;
                             margin-left:auto;
                             margin-right:auto;
                             text-align:left;
@@ -284,15 +284,17 @@ My Swap
                             {% set user_verified = (swap.is_user_offerer and swap.offerer_verified_photo) or (swap.is_user_requester and swap.requester_verified_photo) %}
                             {% set completion_started = completion_count >= 1 %}
 
+                            {% set is_disabled = user_verified and completion_count < 2 %}
+                            {% set button_title = "Your verification is submitted. Awaiting partner." if is_disabled else "Complete your part of the swap and submit feedback." %}
+
                             <div class="d-flex align-items-center">
                                 <button 
                                     class="btn btn-sm action-complete me-2"
                                     data-bs-toggle="modal" 
                                     data-bs-target="#photoVerificationModal{{ swap.id }}" 
                                     data-swap-id="{{ swap.id }}"
-                                    {% if user_verified %}
-                                      disabled title="Your proof has been submitted. Awaiting partner."
-                                    {% endif %}>
+                                    {% if is_disabled %} disabled {% endif %} 
+                                    title="{{ button_title }}">
                                     Complete ({{ completion_count }}/2) 
                                 </button>
                                 
@@ -329,53 +331,56 @@ My Swap
                                         <h5 class="modal-title" style=" color:white;" id="photoVerificationModalLabel{{ swap.id }}">Completion Form</h5>
                                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                     </div>
-                                    <form  method="POST" id="photoUploadForm{{ swap.id }}" enctype="multipart/form-data">
-                                        <p style= "display:flex;justify-content: center; align-items: center;">How would you rate this user?.</p>
-                                        <d  iv class="ratingimg">
-                                            
-                                    <img src = "{{ swap.other_user_profile }}" style="width:84px;height:84px;border-radius: 50%;"></img>
+
+                                <form method="POST" action="{{ url_for('myswap.complete_swap', swap_id=swap.id) }}">
+                                    <div class="modal-body">
+                                        <p class="text-center">How would you rate this user?</p>
+
+                                        <div class="ratingimg text-center">
+                                            <img src="{{ swap.other_user_profile }}"
+                                                style="width:84px;height:84px;border-radius:50%;">
                                         </div>
-                                        <div class="modal-body">
-                                            <input type="hidden" name = "rater_id" id = "rated_id1{{ swap.id }}" value="{{ swap.my_user_id }}"></input>
-                                            <input type="hidden" name = "other_id" id = "rated_id2{{ swap.id }}" value="{{ swap.other_user_id }}"></input>
-                                            <input type="hidden" name = "cat" id = "rated_id3{{ swap.id }}" value="{{ swap.category_post}}"></input>
-                                            <input type="hidden" name = "rate_swap_id" id = "rate_swap_id{{ swap.id }}" value="{{ swap.id }}"></input>
-                                            <input type="hidden" name = "offerer" id = "rate_offerrer{{ swap.id }}" value="{{ swap.offerer_id }}"></input>
-                                            
-                                            <div class="ratingdiv">
-                                            {%for i in range(1,6)%}
+
+                                        <input type="hidden" name="rater_id" value="{{ swap.my_user_id }}">
+                                        <input type="hidden" name="other_id" value="{{ swap.other_user_id }}">
+                                        <input type="hidden" name="cat" value="{{ swap.category_post }}">
+                                        <input type="hidden" name="rate_swap_id" value="{{ swap.id }}">
+                                        <input type="hidden" name="offerer" value="{{ swap.offerer_id }}">
+
+                                        <div class="ratingdiv">
+                                            {% for i in range(1,6) %}
                                             <div class="rating">
-                                                <input type="radio" id="rating{{ swap.id }}-{{i}}" name="rating" value="{{i}}" required>
-                                                <label class="rating" for="rating{{ swap.id }}-{{i}}">{{i}}</label>
+                                                <input type="radio"
+                                                    id="rating{{ swap.id }}-{{ i }}"
+                                                    name="rating"
+                                                    value="{{ i }}"
+                                                    required>
+                                                <label for="rating{{ swap.id }}-{{ i }}">{{ i }}</label>
                                             </div>
-                                            {%endfor%}
-                                            </div>
-                                            <p style= "display:flex;justify-content: center; align-items: center;">Provide some Feedback.</p>
-                                            <div class="ratingcomments">
-                                                
-                                            <input style="width: 400px;height: 100px;"type="text" name = "additional_comments" id = "additional_comments{{ swap.id }}" required></input>
-                                            </div>
-                                            <p>Please upload a clear photo showing the exchanged items or confirmation of delivery to finalize your part of the swap.</p>
-                                            
-                                            <div id="photoPreviewContainer{{ swap.id }}" class="d-flex justify-content-center mb-3">
-                                                <img id="photoPreview{{ swap.id }}" 
-                                                    src="#" 
-                                                    alt="Photo Preview" 
-                                                    style="width: 100%; max-height: 200px; height: auto; object-fit: cover; display: none; border: 1px solid #ccc; border-radius: 4px;">
-                                                
-                                                <div id="photoPlaceholder{{ swap.id }}" 
-                                                    style="width: 100%; max-height: 200px; height: 150px; background-color: #f8f8f8; border: 1px dashed #ccc; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #999;">
-                                                    Photo Preview Area
-                                                </div>
-                                            </div>
-                                            <input type="file" name="photo_file" id="photoFileInput{{ swap.id }}" data-swap-id="{{ swap.id }}" class="form-control" accept="image/jpeg, image/png" required>
-                                            <input type="hidden" name="swap_id_hidden" id="modalSwapId{{ swap.id }}"> 
+                                            {% endfor %}
                                         </div>
-                                        <div class="modal-footer">
-                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                                            <button type="submit" class="btn btn-primary" style="background-color: #3E0703;border: none; " data-swap-id="{{ swap.id }}">Complete</button>
-                                        </div>
-                                    </form>
+
+                                        <p class="text-center mt-3">Provide some feedback</p>
+                                        <textarea name="additional_comments"
+                                                class="form-control"
+                                                rows="3"
+                                                required></textarea>
+                                    </div>
+
+                                    <div class="modal-footer">
+                                        <button type="button"
+                                                class="btn btn-secondary"
+                                                data-bs-dismiss="modal">
+                                            Close
+                                        </button>
+
+                                        <button type="submit"
+                                                class="btn btn-primary"
+                                                style="background-color:#3E0703;border:none;">
+                                            Complete
+                                        </button>
+                                    </div>
+                                </form>
                                 </div>
                             </div>
                         </div>  
@@ -446,6 +451,11 @@ function prepareActionModal(button) {
     let actionText = action.charAt(0).toUpperCase() + action.slice(1);
     document.getElementById('generalActionForm').action = `/myswap/action/${swapId}/${action}`;
 
+    document.getElementById('generalActionForm').action =
+        `/myswap/action/${swapId}/${action}`;
+
+    modalActionSwapId.value = swapId;
+
     switch (action) {
 
         case 'accept':
@@ -481,43 +491,33 @@ function prepareActionModal(button) {
     modalActionSwapId.value = swapId;
 }
 
-    // NEW JS: Photo Preview Logic
-    document.addEventListener('DOMContentLoaded', () => {
-    // Photo preview logic
-    document.querySelectorAll('[id^="photoFileInput"]').forEach(fileInput => {
-        const id = fileInput.dataset.swapId;
-        const photoPreview = document.getElementById('photoPreview' + id);
-        const photoPlaceholder = document.getElementById('photoPlaceholder' + id);
+document.addEventListener('DOMContentLoaded', () => {
 
-        fileInput.addEventListener('change', event => {
-            const file = event.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = e => {
-                    photoPreview.src = e.target.result;
-                    photoPreview.style.display = 'block';
-                    photoPlaceholder.style.display = 'none';
-                };
-                reader.readAsDataURL(file);
-            } else {
-                photoPreview.style.display = 'none';
-                photoPreview.src = '#';
-                photoPlaceholder.style.display = 'flex';
-            }
-        });
+    document.querySelectorAll('.modal form').forEach(form => {
+        if (form.action.includes('/complete/')) { 
+            form.addEventListener('submit', function(event) {
+                const modalElement = event.target.closest('.modal');
+                if (modalElement) {
+                    const modal = bootstrap.Modal.getInstance(modalElement);
+                    if (modal) {
+                        modal.hide();
+                    } else {
+                        modalElement.classList.remove('show');
+                        modalElement.style.display = 'none';
+                        document.body.classList.remove('modal-open');
+                        document.querySelector('.modal-backdrop')?.remove();
+                    }
+                }
+            });
+        }
     });
 
-    // Form action logic
     document.querySelectorAll('.action-complete').forEach(btn => {
         btn.addEventListener('click', function () {
-            const swapId = this.dataset.swapId;
-            document.getElementById("modalSwapId" + swapId).value = swapId;
-            const form = document.getElementById("photoUploadForm" + swapId);
-            form.action = `/myswap/complete_with_photo/${swapId}`;
+            const swapId = this.dataset.swapId;p
+            this.dataset.bsTarget = `#photoVerificationModal${swapId}`; 
         });
     });
-});
-window.addEventListener("DOMContentLoaded", () => {
   const x = document.getElementById("snackbar");
   if (x.textContent.trim() !== "") {
     x.className = "show";
