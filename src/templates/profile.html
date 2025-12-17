@@ -218,8 +218,8 @@ Profile
                                 <div>
   
                                        <div><img class = "circol" src= "{{ row[0] }}" style="width:64px;height:64px;"></div>
-                                      <div class="divy"> {{ row[3] }} </div>
-                                      <div class="divy2"> {{ row[5] }} </div>
+                                      <div class="divy"style="margin-left:120px;"> {{ row[3] }} </div>
+                                      <div class="divy2"style="margin-left:120px;"> {{ row[5] }} </div>
                                       {%if row[2] == session["user_id"]%}
                                      <div class="divy3"> <button type = "button" class = "invisibutton" onclick = "openF({{ row[1] }})"><div><i class="bi bi-three-dots"></i></div> </button></div>
                                       {%endif%}   
