@@ -1,0 +1,10 @@
+/* Quick Message Container */
+.modal-header{
+    background-color: #3e0703 !important;
+    color:white;
+}
+
+.btn.btn-primary{
+    background-color: #3e0703;
+    border-color: #3e0703;
+}
