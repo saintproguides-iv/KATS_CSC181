@@ -10,8 +10,8 @@
 <div>
   
   <div><a class="invisibutton2" href="{{url_for('profile.profile_page', ProfileID = row[2] )}}"><img class = "circol" src= {{ row[0] }} style="width:64px;height:64px;"></a></div>
-  <div class="divy"><a href="{{url_for('profile.profile_page', ProfileID = row[2] )}}"> {{row[3]}}</a></div>
-  <div class="divy2"> {{row[5]}}</div>
+  <div class="divy" style="margin-left:120px;"><a href="{{url_for('profile.profile_page', ProfileID = row[2] )}}"> {{row[3]}}</a></div>
+  <div class="divy2" style="margin-left:120px;"> {{row[5]}}</div>
   {%if row[4] == None%}
   <div class="divy4">Rate: N/A</div>
   {%else%}
