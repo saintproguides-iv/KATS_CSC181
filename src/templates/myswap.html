@@ -37,7 +37,17 @@ My Swap
             
             {% set col_width = 'col-3' if index == 1 else ('col-5' if index == 2 else 'col-2') %}
             
-            {% if current_status == 'Cancelled' and index == 2 %}
+            {% if current_status == 'All Swaps' %}
+                {% if index == 1 %}
+                    {% set col_width = 'col-3' %}
+                {% elif index == 2 %}
+                    {% set col_width = 'col-5' %}
+                {% elif index == 3 %}
+                    {% set col_width = 'col-2' %}
+                {% elif index == 4 %}
+                    {% set col_width = 'col-2' %}
+                {% endif %}
+            {% elif current_status == 'Cancelled' and index == 2 %}
                  {% set col_width = 'col-4' %}
             {% elif current_status == 'Cancelled' and index == 4 %}
                  {% set col_width = 'col-3' %}
@@ -60,9 +70,9 @@ My Swap
 
             {% endif %}
           {% if current_status == 'All Swaps' %}
-                <a href="{{ url_for('myswap.myswap_page', status=target_status) }}"
+                <!-- <a href="{{ url_for('myswap.myswap_page', status=target_status) }}"
                    class="swap-item-link text-decoration-none text-dark w-100 d-block mb-3" 
-                   style="cursor: pointer;">
+                   style="cursor: pointer;"> -->
 
             <div class="swap-item d-flex align-items-stretch mb-3">
             {% else %}
@@ -146,123 +156,136 @@ My Swap
                 {% endif %}
                  {% if current_status == 'Completed' %}
                     <div class="col-2 p-1">
-    <div>
-        {% if swap.my_user_id == swap.firstrater and swap.rate2 %}
-            <p>You were rated: {{ swap.rate2 }}<i class="bi bi-star-fill"></i></p>
-        {% elif swap.my_user_id == swap.secondrater and swap.rate %}
-            <p>You were rated: {{ swap.rate }}<i class="bi bi-star-fill"></i></p>
-        {% else %}
-            <p>You are not rated yet.</p>
-        {% endif %}
-    </div>
-    <div>
-        <button type="button" onclick="openForm3({{swap.id}})" style="
-            background-color: #FFF9E8;
-            color: #3e0703;
-            border: 2px solid #3e0703;
-            border-radius: 8px;
-            padding: 8px 12px;
-            font-weight: 600;
-            cursor: pointer;
-            margin-top: 0px;
-            font-size: 12px;
-        ">
-        Check review of you</button>
-    </div>
-</div>
+                        <div>
+                            {% if swap.my_user_id == swap.firstrater and swap.rate2 %}
+                                <p>You were rated: {{ swap.rate2 }}<i class="bi bi-star-fill"></i></p>
+                            {% elif swap.my_user_id == swap.secondrater and swap.rate %}
+                                <p>You were rated: {{ swap.rate }}<i class="bi bi-star-fill"></i></p>
+                            {% else %}
+                                <p>You are not rated yet.</p>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <button type="button" onclick="openForm3({{swap.id}})" style="
+                                background-color: #FFF9E8;
+                                color: #3e0703;
+                                border: 2px solid #3e0703;
+                                border-radius: 8px;
+                                padding: 8px 12px;
+                                font-weight: 600;
+                                cursor: pointer;
+                                margin-top: 0px;
+                                font-size: 12px;
+                            ">
+                            Check review of you</button>
+                        </div>
+                    </div>
 
-<div class="form-popup-for-myswap-reviews" id="myForm3-{{swap.id}}">
-    <!-- Maroon Header -->
-    <div style="background-color: #4B0D0D; color: white; padding: 10px; text-align: center; font-weight: bold; 
-                border-radius: 10px 10px 0 0;">
-      Your Swap Review
-    </div>
+                    <div class="form-popup-for-myswap-reviews" id="myForm3-{{swap.id}}">
+                        <!-- Maroon Header -->
+                        <div style="background-color: #4B0D0D; color: white; padding: 10px; text-align: center; font-weight: bold; 
+                                    border-radius: 10px 10px 0 0;">
+                        Your Swap Review
+                        </div>
 
-        
-    
+                            
+                        
 
-    <div class="reviewcontainer"> 
-    <img src="{{ swap.other_user_profile }}" 
-         style="width:84px;height:84px;border-radius: 50%;margin-top:10px;">
-</div>
+                        <div class="reviewcontainer"> 
+                        <img src="{{ swap.other_user_profile }}" 
+                            style="width:84px;height:84px;border-radius: 50%;margin-top:10px;">
+                    </div>
 
-<div style="text-align: center;">
+                    <div style="text-align: center;">
 
-    {% if swap.my_user_id == swap.firstrater and swap.rate2 %}
-        <p>Rated by: <b>{{ swap.other_user_name }}</b></p> 
-        <p class="p-0 m-0">{{ swap.rate2 }}<i class="bi bi-star-fill"></i></p>
-    {% else %}
-        <p class="mb-1">Rated by: <b>{{ swap.other_user_name }}</b></p>
-        <p class="p-0 m-0">{{ swap.rate }}<i class="bi bi-star-fill"></i></p>
-    {% endif %}
+                        {% if swap.my_user_id == swap.firstrater and swap.rate2 %}
+                            <p>Rated by: <b>{{ swap.other_user_name }}</b></p> 
+                            <p class="p-0 m-0">{{ swap.rate2 }}<i class="bi bi-star-fill"></i></p>
+                        {% else %}
+                            <p class="mb-1">Rated by: <b>{{ swap.other_user_name }}</b></p>
+                            <p class="p-0 m-0">{{ swap.rate }}<i class="bi bi-star-fill"></i></p>
+                        {% endif %}
 
-    <!-- RECT ANGLE CONTAINER -->
-    <div style="
-        background-color:#F3EBDF;
-        padding:20px;              /* increased padding */
-        border-radius:12px;
-        margin-top:5px;
-        width:90%;                /* was 85% */
-        margin-left:auto;
-        margin-right:auto;
-        text-align:left;
-        border:1px solid #000;
-    ">
-    <!-- On the Task -->
-    {% if swap.my_user_id == swap.offerer_id %}
-        <p><b>On the task:</b></p>
-        <div>{{ swap.offer_text }}</div>
-    {% else %}
-        <p><b>On the task:</b></p>
-        <div>{{ swap.swap_for_text }}</div>
-    {% endif %}
+                        <!-- RECT ANGLE CONTAINER -->
+                        <div style="
+                            background-color:#F3EBDF;
+                            padding:20px;
+                            border-radius:12px;
+                            margin-top:5px;
+                            width:90%;
+                            margin-left:auto;
+                            margin-right:auto;
+                            text-align:left;
+                            border:1px solid #000;
+                        ">
+                        <!-- On the Task -->
+                        {% if swap.my_user_id == swap.offerer_id %}
+                            <p><b>On the task:</b></p>
+                            <div>{{ swap.offer_text }}</div>
+                        {% else %}
+                            <p><b>On the task:</b></p>
+                            <div>{{ swap.swap_for_text }}</div>
+                        {% endif %}
 
-    <br>
+                        <br>
 
-    <!-- Feedback -->
-    {% if swap.my_user_id == swap.firstrater %}
-        <p><b>Feedback:</b></p>
-        <div>{{ swap.secondraterfb }}</div>
-    {% elif swap.my_user_id == swap.secondrater %}
-        <p><b>Feedback:</b></p>
-        <div>{{ swap.firstraterfb }}</div>
-    {% endif %}
-</div>
-</div>
+                        <!-- Feedback -->
+                        {% if swap.my_user_id == swap.firstrater %}
+                            <p><b>Feedback:</b></p>
+                            <div>{{ swap.secondraterfb }}</div>
+                        {% elif swap.my_user_id == swap.secondrater %}
+                            <p><b>Feedback:</b></p>
+                            <div>{{ swap.firstraterfb }}</div>
+                        {% endif %}
+                    </div>
+                    </div>
 
-<button type="button" class="btn cancel" onclick="closeForm3({{swap.id}})" 
-    style="float: right; border-radius: 15px; width: 80px; height: 40px; text-align: center; line-height: 40px; margin-right: 30px; margin-top: 10px;">
-    Close
-</button>
+                    <button type="button" class="btn cancel" onclick="closeForm3({{swap.id}})" 
+                        style="float: right; border-radius: 15px; width: 80px; height: 40px; text-align: center; line-height: 40px; margin-right: 30px; margin-top: 10px;">
+                        Close
+                    </button>
 
     
                 {% endif %}
                
               
                 
-                {% if current_status in ['Incoming Request', 'Sent Request', 'Active'] %}
+                {% if current_status in ['Incoming Request', 'Sent Request', 'Active', 'All Swaps'] %}
                     {% set action_col_class = 'col-3' if current_status in ['Incoming Request', 'Sent Request'] else 'col-2' %}
                     <div class="{{ action_col_class }} p-2 d-flex align-items-center justify-content-center">
                         
-                        {% if current_status == 'Incoming Request' %}
+                        {% if current_status == 'Incoming Request'or (current_status == 'All Swaps' and swap.status == 'incoming_request' and not swap.is_user_requester)%}
                             <div class="d-flex gap-2 justify-content-center w-100"> 
-                                <form method="POST" action="{{ url_for('myswap.swap_action', swap_id=swap.id, action='accept') }}" class="flex-grow-1">
-                                    <button type="submit" class="btn btn-sm action-accept w-100">Accept</button>
-                                </form>
-                                <form method="POST" action="{{ url_for('myswap.swap_action', swap_id=swap.id, action='decline') }}" class="flex-grow-1">
-                                    <button type="submit" class="btn btn-sm action-decline w-100">Decline</button>
-                                </form>
+                                <button type="button" class="btn btn-sm action-accept w-100" 
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#generalActionModal" 
+                                    data-swap-id="{{ swap.id }}" 
+                                    data-action="accept" 
+                                    onclick="prepareActionModal(this)">Accept</button>
+
+                                <button type="button" class="btn btn-sm action-decline w-100" 
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#generalActionModal" 
+                                    data-swap-id="{{ swap.id }}" 
+                                    data-action="decline" 
+                                    onclick="prepareActionModal(this)">Decline</button>
                             </div>
                                                 
-                        {% elif current_status == 'Sent Request' %}
-                            <form method="POST" action="{{ url_for('myswap.swap_action', swap_id=swap.id, action='cancel') }}">
-                                <button type="submit" class="btn action-cancel"  onclick="return confirm('Are you sure you want to cancel?')">Cancel</button>
-                            </form>
+                        {% elif current_status == 'Sent Request' or (current_status == 'All Swaps' and swap.status == 'incoming_request' and swap.is_user_requester)%}
+                            <button type="button" class="btn action-cancel" 
+                                data-bs-toggle="modal" 
+                                data-bs-target="#generalActionModal" 
+                                data-swap-id="{{ swap.id }}" 
+                                data-action="cancel" 
+                                onclick="prepareActionModal(this)">Cancel</button>
                         
-                        {% elif current_status == 'Active' %}
+                        {% elif current_status == 'Active' or (current_status == 'All Swaps' and swap.status == 'active') %}
                             {% set completion_count = (swap.offerer_verified_photo or 0) + (swap.requester_verified_photo or 0) %}
                             {% set user_verified = (swap.is_user_offerer and swap.offerer_verified_photo) or (swap.is_user_requester and swap.requester_verified_photo) %}
                             {% set completion_started = completion_count >= 1 %}
+
+                            {% set is_disabled = user_verified and completion_count < 2 %}
+                            {% set button_title = "Your verification is submitted. Awaiting partner." if is_disabled else "Complete your part of the swap and submit feedback." %}
 
                             <div class="d-flex align-items-center">
                                 <button 
@@ -270,9 +293,8 @@ My Swap
                                     data-bs-toggle="modal" 
                                     data-bs-target="#photoVerificationModal{{ swap.id }}" 
                                     data-swap-id="{{ swap.id }}"
-                                    {% if user_verified %}
-                                        disabled title="Your proof has been submitted. Awaiting partner."
-                                    {% endif %}>
+                                    {% if is_disabled %} disabled {% endif %} 
+                                    title="{{ button_title }}">
                                     Complete ({{ completion_count }}/2) 
                                 </button>
                                 
@@ -287,91 +309,91 @@ My Swap
                                     <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="swapActionDropdown_{{ swap.id }}">
                                         <li>
                                             <form id="cancelform" method="POST" action="{{ url_for('myswap.swap_action', swap_id=swap.id, action='cancel') }}">
-                                                <button type="submit" 
-                                                   
-                                                        class="dropdown-item dropdown-item-cancel py-1 px-2 {% if completion_started %}disabled text-muted{% endif %}"
-                                                        
-                                                        onclick="return confirm('Are you sure you want to cancel?')"
-                                         
-                                                        {% if completion_started %}
-                                                            disabled title="Cancellation blocked: Verification process has started."
-                                                        {% else %}
-                                                            title="Cancel this swap."
-                                                        {% endif %}>
+                                            <button type="button" 
+                                                class="dropdown-item dropdown-item-cancel py-1 px-2 {% if completion_started %}disabled text-muted{% endif %}"
+                                                data-bs-toggle="modal" 
+                                                data-bs-target="#generalActionModal" 
+                                                data-swap-id="{{ swap.id }}" 
+                                                data-action="cancel" 
+                                                onclick="prepareActionModal(this)"
+                                                {% if completion_started %}disabled title="Cancellation blocked: Verification process has started."{% else %}title="Cancel this swap."{% endif %}>
                                                     Cancel Swap
-                                                </button>
+                                            </button>
                                             </form>
                                         </li>
                                     </ul>
                                 </div>
                             </div>
-<div class="modal fade" id="photoVerificationModal{{ swap.id }}" tabindex="-1" aria-labelledby="photoVerificationModalLabel{{ swap.id }}" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header"style="background-color: #3E0703; margin-bottom: 30px;">
-                <h5 class="modal-title" style=" color:white;" id="photoVerificationModalLabel{{ swap.id }}">Completion Form</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <form  method="POST" id="photoUploadForm{{ swap.id }}" enctype="multipart/form-data">
-                <p style= "display:flex;justify-content: center; align-items: center;">How would you rate this user?.</p>
-                <div class="ratingimg">
-                     
-               <img src = "{{ swap.other_user_profile }}" style="width:84px;height:84px;border-radius: 50%;"></img>
-                </div>
-                <div class="modal-body">
-                    <input type="hidden" name = "rater_id" id = "rated_id1{{ swap.id }}" value="{{ swap.my_user_id }}"></input>
-                    <input type="hidden" name = "other_id" id = "rated_id2{{ swap.id }}" value="{{ swap.other_user_id }}"></input>
-                    <input type="hidden" name = "cat" id = "rated_id3{{ swap.id }}" value="{{ swap.category_post}}"></input>
-                    <input type="hidden" name = "rate_swap_id" id = "rate_swap_id{{ swap.id }}" value="{{ swap.id }}"></input>
-                    <input type="hidden" name = "offerer" id = "rate_offerrer{{ swap.id }}" value="{{ swap.offerer_id }}"></input>
-                    
-                    <div class="ratingdiv">
-                    {%for i in range(1,6)%}
-                    <div class="rating">
-                        <input type="radio" id="rating{{ swap.id }}-{{i}}" name="rating" value="{{i}}" required>
-                        <label class="rating" for="rating{{ swap.id }}-{{i}}">{{i}}</label>
-                    </div>
-                    {%endfor%}
-                    </div>
-                     <p style= "display:flex;justify-content: center; align-items: center;">Provide some Feedback.</p>
-                    <div class="ratingcomments">
-                        
-                    <input style="width: 400px;height: 100px;"type="text" name = "additional_comments" id = "additional_comments{{ swap.id }}" required></input>
-                    </div>
-                    <p>Please upload a clear photo showing the exchanged items or confirmation of delivery to finalize your part of the swap.</p>
-                    
-                    <div id="photoPreviewContainer{{ swap.id }}" class="d-flex justify-content-center mb-3">
-                        <img id="photoPreview{{ swap.id }}" 
-                             src="#" 
-                             alt="Photo Preview" 
-                             style="width: 100%; max-height: 200px; height: auto; object-fit: cover; display: none; border: 1px solid #ccc; border-radius: 4px;">
-                        
-                        <div id="photoPlaceholder{{ swap.id }}" 
-                             style="width: 100%; max-height: 200px; height: 150px; background-color: #f8f8f8; border: 1px dashed #ccc; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #999;">
-                            Photo Preview Area
-                        </div>
-                    </div>
-                    <input type="file" name="photo_file" id="photoFileInput{{ swap.id }}" data-swap-id="{{ swap.id }}" class="form-control" accept="image/jpeg, image/png" required>
-                    <input type="hidden" name="swap_id_hidden" id="modalSwapId{{ swap.id }}"> 
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-primary" style="background-color: #3E0703;border: none; " data-swap-id="{{ swap.id }}">Complete</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
+                        <div class="modal fade" id="photoVerificationModal{{ swap.id }}" tabindex="-1" aria-labelledby="photoVerificationModalLabel{{ swap.id }}" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header"style="background-color: #3E0703; margin-bottom: 30px;">
+                                        <h5 class="modal-title" style=" color:white;" id="photoVerificationModalLabel{{ swap.id }}">Completion Form</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+
+                                <form method="POST" action="{{ url_for('myswap.complete_swap', swap_id=swap.id) }}">
+                                    <div class="modal-body">
+                                        <p class="text-center">How would you rate this user?</p>
+
+                                        <div class="ratingimg text-center">
+                                            <img src="{{ swap.other_user_profile }}"
+                                                style="width:84px;height:84px;border-radius:50%;">
+                                        </div>
+
+                                        <input type="hidden" name="rater_id" value="{{ swap.my_user_id }}">
+                                        <input type="hidden" name="other_id" value="{{ swap.other_user_id }}">
+                                        <input type="hidden" name="cat" value="{{ swap.category_post }}">
+                                        <input type="hidden" name="rate_swap_id" value="{{ swap.id }}">
+                                        <input type="hidden" name="offerer" value="{{ swap.offerer_id }}">
+
+                                        <div class="ratingdiv">
+                                            {% for i in range(1,6) %}
+                                            <div class="rating">
+                                                <input type="radio"
+                                                    id="rating{{ swap.id }}-{{ i }}"
+                                                    name="rating"
+                                                    value="{{ i }}"
+                                                    required>
+                                                <label for="rating{{ swap.id }}-{{ i }}">{{ i }}</label>
+                                            </div>
+                                            {% endfor %}
+                                        </div>
+
+                                        <p class="text-center mt-3">Provide some feedback</p>
+                                        <textarea name="additional_comments"
+                                                class="form-control"
+                                                rows="3"
+                                                required></textarea>
+                                    </div>
+
+                                    <div class="modal-footer">
+                                        <button type="button"
+                                                class="btn btn-secondary"
+                                                data-bs-dismiss="modal">
+                                            Close
+                                        </button>
+
+                                        <button type="submit"
+                                                class="btn btn-primary"
+                                                style="background-color:#3E0703;border:none;">
+                                            Complete
+                                        </button>
+                                    </div>
+                                </form>
+                                </div>
+                            </div>
+                        </div>  
                         {% endif %}
                     </div>
                 {% endif %}
 
             </div> <!-- end of the wrapper -->
-            {% if current_status == 'All Swaps' %}
+            <!-- {% if current_status == 'All Swaps' %}
                 </a>
             {% else %}
                 </div>
-            {% endif %}
+            {% endif %} -->
     
         {% else %}
             <div class="text-center p-5 text-muted">No swaps found for the **{{ current_status }}** status.</div>
@@ -379,61 +401,123 @@ My Swap
     </div>
 </div>
 
-
-      
-
-
-
-      
-
-
-
+<div class="modal fade" id="generalActionModal" tabindex="-1" aria-labelledby="generalActionModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color: #3E0703; margin-bottom: 30px;">
+                <h5 class="modal-title" style="color:white;" id="generalActionModalLabel">Confirm Action</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" id="generalActionForm">
+                <input type="hidden" name="swap_id" id="modalActionSwapId">
+                
+                <div class="modal-body">
+                    <p id="modalActionBodyText">Are you sure you want to perform this action?</p>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No, Go Back</button>
+                    <button type="submit" class="btn btn-primary" id="modalActionButton" style="background-color: #3E0703;border: none;">Confirm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 
 <script>
+function openF(postid) {
+    document.getElementById("myF-" + postid).style.display = "block";
+}
+function closeF(postid) {
+    document.getElementById("myF-" + postid).style.display = "none";
+}
 function openForm3(postid) {
-document.getElementById("myForm3-" + postid).style.display = "block";
+    document.getElementById("myForm3-" + postid).style.display = "block";
+    document.getElementById("myF-" + postid).style.display = "none";
 }
 function closeForm3(postid) {
-  document.getElementById("myForm3-" + postid).style.display = "none";
+    document.getElementById("myForm3-" + postid).style.display = "none";
+}
+function prepareActionModal(button) {
+
+    const swapId = button.dataset.swapId;
+    const action = button.dataset.action;
+    const modalTitle = document.getElementById('generalActionModalLabel');
+    const modalBodyText = document.getElementById('modalActionBodyText');
+    const modalActionSwapId = document.getElementById('modalActionSwapId');
+    const modalActionButton = document.getElementById('modalActionButton');
+
+    modalBodyText.innerHTML = '';
+    let actionText = action.charAt(0).toUpperCase() + action.slice(1);
+    document.getElementById('generalActionForm').action = `/myswap/action/${swapId}/${action}`;
+
+    document.getElementById('generalActionForm').action =
+        `/myswap/action/${swapId}/${action}`;
+
+    modalActionSwapId.value = swapId;
+
+    switch (action) {
+
+        case 'accept':
+
+            modalTitle.textContent = 'Confirm Swap Acceptance';
+            modalBodyText.innerHTML = `Are you sure you want to Accept this swap request from ${button.closest('.swap-item').querySelector('.swap-user-name-text').textContent}?`;
+            modalActionButton.textContent = 'Accept Swap';
+            modalActionButton.style.backgroundColor = '#4a5a29';
+            break;
+
+        case 'decline':
+
+            modalTitle.textContent = 'Confirm Swap Decline';
+            modalBodyText.innerHTML = `Are you sure you want to Decline this swap request from ${button.closest('.swap-item').querySelector('.swap-user-name-text').textContent}?`;
+            modalActionButton.textContent = 'Decline Swap';
+            modalActionButton.style.backgroundColor = '#A30000';
+            break;
+
+        case 'cancel':
+
+            modalTitle.textContent = 'Confirm Swap Cancellation';
+            modalBodyText.innerHTML = `Are you sure you want to Cancel this swap?`; 
+            modalActionButton.textContent = 'Cancel Swap';
+            modalActionButton.style.backgroundColor = '#A30000';
+            break;
+
+        default:
+            modalTitle.textContent = 'Confirm Action';
+            modalBodyText.textContent = `Are you sure you want to proceed with the action: ${actionText}?`;
+            modalActionButton.textContent = 'Confirm';
+            modalActionButton.style.backgroundColor = '#4a5a29';
+    }
+    modalActionSwapId.value = swapId;
 }
 
-    // NEW JS: Photo Preview Logic
-    document.addEventListener('DOMContentLoaded', () => {
-    // Photo preview logic
-    document.querySelectorAll('[id^="photoFileInput"]').forEach(fileInput => {
-        const id = fileInput.dataset.swapId;
-        const photoPreview = document.getElementById('photoPreview' + id);
-        const photoPlaceholder = document.getElementById('photoPlaceholder' + id);
+document.addEventListener('DOMContentLoaded', () => {
 
-        fileInput.addEventListener('change', event => {
-            const file = event.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = e => {
-                    photoPreview.src = e.target.result;
-                    photoPreview.style.display = 'block';
-                    photoPlaceholder.style.display = 'none';
-                };
-                reader.readAsDataURL(file);
-            } else {
-                photoPreview.style.display = 'none';
-                photoPreview.src = '#';
-                photoPlaceholder.style.display = 'flex';
-            }
-        });
+    document.querySelectorAll('.modal form').forEach(form => {
+        if (form.action.includes('/complete/')) { 
+            form.addEventListener('submit', function(event) {
+                const modalElement = event.target.closest('.modal');
+                if (modalElement) {
+                    const modal = bootstrap.Modal.getInstance(modalElement);
+                    if (modal) {
+                        modal.hide();
+                    } else {
+                        modalElement.classList.remove('show');
+                        modalElement.style.display = 'none';
+                        document.body.classList.remove('modal-open');
+                        document.querySelector('.modal-backdrop')?.remove();
+                    }
+                }
+            });
+        }
     });
 
-    // Form action logic
     document.querySelectorAll('.action-complete').forEach(btn => {
         btn.addEventListener('click', function () {
-            const swapId = this.dataset.swapId;
-            document.getElementById("modalSwapId" + swapId).value = swapId;
-            const form = document.getElementById("photoUploadForm" + swapId);
-            form.action = `/myswap/complete_with_photo/${swapId}`;
+            const swapId = this.dataset.swapId;p
+            this.dataset.bsTarget = `#photoVerificationModal${swapId}`; 
         });
     });
-});
-window.addEventListener("DOMContentLoaded", () => {
   const x = document.getElementById("snackbar");
   if (x.textContent.trim() !== "") {
     x.className = "show";

@@ -423,3 +423,53 @@ def fetch_swap_counts(user_id):
     finally:
         if conn:
             conn.close()
+
+def mark_user_verified(swap_id, user_id):
+    """
+    Sets the user's verification flag and finalizes swap if both parties are done.
+    Returns the new status ('completed' or 'active').
+    """
+    conn = None
+    try:
+        conn = config.get_db_connection()
+        cur = conn.cursor()
+        cur.execute("""
+            SELECT offerer_id, requester_id, offerer_verified_photo, requester_verified_photo 
+            FROM swaps WHERE id = %s
+        """, (swap_id,))
+        swap = cur.fetchone()
+        
+        if not swap:
+            return 'active'
+            
+        offerer_id, requester_id, offerer_done, requester_done = swap
+
+        update_field = None
+        if user_id == offerer_id and not offerer_done:
+            update_field = 'offerer'
+            offerer_done = True
+        elif user_id == requester_id and not requester_done:
+            update_field = 'requester'
+            requester_done = True
+        else:
+            return 'active' 
+
+        cur.execute(f"""
+            UPDATE swaps SET 
+                {update_field}_verified_photo = TRUE 
+            WHERE id = %s
+        """, (swap_id,))
+        
+        conn.commit()
+
+        if offerer_done and requester_done:
+            cur.execute("UPDATE swaps SET status = 'completed' WHERE id = %s", (swap_id,))
+            conn.commit()
+            return 'completed'
+        else:
+            return 'active' 
+    except psycopg2.Error as e:
+        if conn: conn.rollback()
+        raise e
+    finally:
+        if conn: conn.close()

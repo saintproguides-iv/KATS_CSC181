@@ -380,6 +380,61 @@ def get_public_user_info(user_id):
         print(f"Error in get_public_user_info: {e}")
         return None
 
+@messages_bp.route('/api/users/all')
+def get_all_users_api():
+    """Get all users for quick messaging (except current user)"""
+    try:
+        user_id = get_current_user_id()
+        if not user_id:
+            return jsonify({'error': 'Not authenticated'}), 401
+        
+        #limit number of users returned (keeping it at 50)
+        limit = request.args.get('limit', 50, type=int)
+
+        # Get search query if provided
+        search_query = request.args.get('q', '').strip()
+        limit = request.args.get('limit', 100, type=int)
+        
+        with get_db_cursor(dict_cursor=True) as cursor:
+            if search_query:
+                # Search by name or email
+                search_term = f"%{search_query}%"
+                cursor.execute("""
+                    SELECT id, name, email, profile_pic
+                    FROM user_profile
+                    WHERE id != %s 
+                    AND (LOWER(name) LIKE LOWER(%s) OR 
+                         LOWER(email) LIKE LOWER(%s))
+                    ORDER BY name ASC
+                    LIMIT %s
+                """, (user_id, search_term, search_term, limit))
+            else:
+                # Get all users
+                cursor.execute("""
+                    SELECT id, name, email, profile_pic
+                    FROM user_profile
+                    WHERE id != %s
+                    ORDER BY name ASC
+                    LIMIT %s
+                """, (user_id, limit))
+            
+            users = cursor.fetchall()
+            
+            users_list = []
+            for user in users:
+                users_list.append({
+                    'id': user['id'],
+                    'name': user['name'],
+                    'email': user['email'] or '',
+                    'profile_pic': user['profile_pic'] or '/assets/images/image.png'
+                })
+            
+            return jsonify(users_list)
+    
+    except Exception as e:
+        print(f"Error in get_all_users: {e}")
+        return jsonify({'error': str(e)}), 500
+
 # SOCKETIO EVENT HANDLERS 
 def register_socket_handlers(socketio):
     """Register all SocketIO event handlers"""
@@ -569,6 +624,8 @@ def register_socket_handlers(socketio):
                     session['active_rooms'].remove(room)
         
         emit('left_conversation', {'status': 'success'})
+
+    
 
 
 
