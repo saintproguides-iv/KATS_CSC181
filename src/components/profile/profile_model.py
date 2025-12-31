@@ -19,68 +19,69 @@ def get_profile():
     conn = get_db_connection()
     cur = conn.cursor()
     ProfileID = request.args.get('ProfileID', session["user_id"], type=int)
-    cur.execute('''select profile_pic from user_profile WHERE id = %s''', ([ProfileID]))
-    prof_pic = cur.fetchone()[0]
-    cur.execute('''select bio_description from user_profile WHERE id = %s''', ([ProfileID]))
-    bio = cur.fetchone()[0]
-    cur.execute('''select cover_photo from user_profile WHERE id = %s''', ([ProfileID]))
-    cover_pic = cur.fetchone()[0]
-    cur.execute('''select name from user_profile WHERE id = %s''', ([ProfileID]))
-    name = cur.fetchone()[0]
-    cur.execute('''select TRIM_SCALE(AVG(rate)) as full_rating1
-                  FROM ratings
-                  WHERE secondrater = %s ''', ([ProfileID]))
-    rating1 = cur.fetchone()[0]
-    cur.execute('''select TRIM_SCALE(AVG(rate2)) as full_rating2
-                  FROM ratings
-                  WHERE firstrater = %s ''', ([ProfileID]))
-    rating2 = cur.fetchone()[0]
-    if rating1 is None:
-        rating1 = 0 
-        dividend = 1
-        rating = rating2
-    elif rating2 is None: 
-        rating2 = 0 
-        dividend = 1
-        rating = rating1
-    else: 
-        dividend = 2
-        ratingwhole = (rating1 + rating2)
-        rating = round(ratingwhole / dividend, 2)
-    cur.execute(''' SELECT categories,ROUND(AVG(rating), 2) AS avg_rating
-                 FROM c_rating_bucket
-                 INNER JOIN categories ON categories.id =  c_rating_bucket.c_id 
-                 INNER JOIN user_profile ON user_profile.id =  c_rating_bucket.p_rated
-                 WHERE p_rated = %s
-                 GROUP BY categories''', ([ProfileID]))
-    cat_rates=cur.fetchall()
-
     
-    cur.execute('''select interests from user_profile WHERE id = %s''', ([ProfileID]))
-    row = cur.fetchone()
-    t = row[0] if row else None
+    cur.execute('''SELECT profile_pic, bio_description, cover_photo, name, interests 
+                   FROM user_profile WHERE id = %s''', (ProfileID,))
+    profile_data = cur.fetchone()
+    prof_pic, bio, cover_pic, name, t = profile_data
     interests = t.split(', ') if t else []
-    cur.execute(''' select DISTINCT r.*, u.id,s.offer_text, s.swap_for_text,f.post_date,f.post_pic,f.post_name,s.status
-      FROM ratings r
-      INNER JOIN user_profile u on r.firstrater = u.id or r.secondrater = u.id
-      INNER JOIN swaps s on r.rate_swap_id = s.id
-       INNER JOIN feed_block f on r.firstrater = f.poster_id or r.secondrater = f.poster_id
-      WHERE u.id = %s and ((f.poster_id = s.offerer_id or f.poster_id = s.requester_id) and (f.post_offer = s.offer_text AND post_swap = s.swap_for_text))
-      ORDER BY r.rate_swap_id DESC
-      ''', ([ProfileID]))
+
+    cur.execute('SELECT AVG(rate) FROM ratings WHERE secondrater = %s', (ProfileID,))
+    r1 = cur.fetchone()[0]
+    cur.execute('SELECT AVG(rate2) FROM ratings WHERE firstrater = %s', (ProfileID,))
+    r2 = cur.fetchone()[0]
+
+    val1 = float(r1) if r1 is not None else 0.0
+    val2 = float(r2) if r2 is not None else 0.0
+    
+    if r1 is not None and r2 is not None:
+        rating_raw = (val1 + val2) / 2
+    else:
+        rating_raw = val1 if r1 is not None else val2
+
+    rating = int(rating_raw) if rating_raw == int(rating_raw) else round(rating_raw, 2)
+
+    cur.execute(''' SELECT categories.categories, AVG(c_rating_bucket.rating)::FLOAT
+                    FROM c_rating_bucket
+                    INNER JOIN categories ON categories.id = c_rating_bucket.c_id 
+                    WHERE p_rated = %s
+                    GROUP BY categories.categories''', ([ProfileID]))
+    raw_cat_rates = cur.fetchall()
+
+    cat_rates = []
+    for row in raw_cat_rates:
+        cat_name = row[0]
+        cat_val = row[1]
+        
+        if cat_val is not None:
+            formatted_val = int(cat_val) if cat_val == int(cat_val) else round(cat_val, 2)
+        else:
+            formatted_val = 0
+            
+        cat_rates.append((cat_name, formatted_val))
+
+    cur.execute('''SELECT DISTINCT r.*, u.id, s.offer_text, s.swap_for_text, f.post_date, f.post_pic, f.post_name, s.status
+                   FROM ratings r
+                   INNER JOIN user_profile u ON r.firstrater = u.id OR r.secondrater = u.id
+                   INNER JOIN swaps s ON r.rate_swap_id = s.id
+                   INNER JOIN feed_block f ON r.firstrater = f.poster_id OR r.secondrater = f.poster_id
+                   WHERE u.id = %s AND ((f.poster_id = s.offerer_id OR f.poster_id = s.requester_id) 
+                   AND (f.post_offer = s.offer_text AND post_swap = s.swap_for_text))
+                   ORDER BY r.rate_swap_id DESC''', (ProfileID,))
     reviewblock = cur.fetchall()
-    query = '''select feed_block.*, categories.categories from feed_block left join categories ON feed_block.post_categ_id = categories.id  WHERE poster_id = %s ORDER BY feed_block.post_id DESC''' 
-    cur.execute(query, ([ProfileID]))
+
+    cur.execute('''SELECT feed_block.*, categories.categories FROM feed_block 
+                   LEFT JOIN categories ON feed_block.post_categ_id = categories.id  
+                   WHERE poster_id = %s ORDER BY feed_block.post_id DESC''', (ProfileID,))
     data = cur.fetchall()
-    cur.execute('''select * from categories''', 
-                   )
-    categories= cur.fetchall()
-    cur.execute('''select * from interests''', 
-                   )
-    ints= cur.fetchall()
-    conn.commit()
+
+    cur.execute('SELECT * FROM categories')
+    categories = cur.fetchall()
+    cur.execute('SELECT * FROM interests')
+    ints = cur.fetchall()
+
     conn.close()
-    return ProfileID,prof_pic,bio,cover_pic,name,interests,data,categories,ints,reviewblock,rating,cat_rates
+    return ProfileID, prof_pic, bio, cover_pic, name, interests, data, categories, ints, reviewblock, rating, cat_rates
 def update_cover(covpic_file):
     conn = get_db_connection()
     cur = conn.cursor()

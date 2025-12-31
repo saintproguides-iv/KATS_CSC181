@@ -53,45 +53,39 @@ def get_feed():
     profile_pic_data = prof_pic[0] if prof_pic else None
     return name,items_on_page,profile_pic_data,categories,total_pages,page
 def createpost(category, offer, swap):
-     conn = get_conn()
-  
-     cur = conn.cursor()
-     cur.execute('''select profile_pic from user_profile WHERE id = %s''', ([session["user_id"]]))
-     prof_pic = cur.fetchone()
-     cur.execute('''select name from user_profile WHERE id = %s''', ([session["user_id"]]))
-     name = cur.fetchone()[0]
-     cur.execute('''select TRIM_SCALE(AVG(rate)) as full_rating1
-                  FROM ratings
-                  WHERE secondrater = %s ''', ([session["user_id"]]))
-     rating1 = cur.fetchone()[0]
-     cur.execute('''select TRIM_SCALE(AVG(rate2)) as full_rating2
-                  FROM ratings
-                  WHERE firstrater = %s ''', ([session["user_id"]]))
-     rating2 = cur.fetchone()[0]
-     if rating1 is None:
-        rating1 = 0 
-        dividend = 1
-        rating = rating2
-     elif rating2 is None: 
-        rating2 = 0 
-        dividend = 1
-        rating = rating1
-     else: 
-        dividend = 2
-        ratingwhole = round(rating1 + rating2, 2)
-        rating =  ratingwhole / dividend
+    conn = get_conn()
+    cur = conn.cursor()
+    
+    cur.execute('''SELECT profile_pic, name FROM user_profile WHERE id = %s''', ([session["user_id"]]))
+    user_data = cur.fetchone()
+    prof_pic = user_data[0] if user_data else None
+    name = user_data[1] if user_data else "Unknown"
+
+    cur.execute('''SELECT AVG(rate) FROM ratings WHERE secondrater = %s''', ([session["user_id"]]))
+    rating1 = cur.fetchone()[0]
+    cur.execute('''SELECT AVG(rate2) FROM ratings WHERE firstrater = %s''', ([session["user_id"]]))
+    rating2 = cur.fetchone()[0]
+
+    r1 = float(rating1) if rating1 is not None else 0.0
+    r2 = float(rating2) if rating2 is not None else 0.0
+    
+    if rating1 is not None and rating2 is not None:
+        rating_raw = (r1 + r2) / 2
+    else:
+        rating_raw = r1 if rating1 is not None else r2
+
+    rating = int(rating_raw) if rating_raw == int(rating_raw) else round(rating_raw, 2)
      
-     if not offer or not swap or not category:
-          msg2 = "Required fields missing"
-     else:
-            query = '''INSERT INTO feed_block (post_pic, poster_id, post_name, post_rating, post_categ_id, post_offer, post_swap) VALUES (%s, %s, %s,%s, %s,%s, %s)'''
-            cur.execute(query
-            ,
-            (prof_pic,session["user_id"],name,rating,category, offer, swap))
-     conn.commit()
-     conn.close()
-     msg2 = ("Insert successful!")
-     return msg2
+    if not offer or not swap or not category:
+        msg2 = "Required fields missing"
+    else:
+        query = '''INSERT INTO feed_block (post_pic, poster_id, post_name, post_rating, post_categ_id, post_offer, post_swap) 
+                   VALUES (%s, %s, %s, %s, %s, %s, %s)'''
+        cur.execute(query, (prof_pic, session["user_id"], name, rating, category, offer, swap))
+        
+    conn.commit()
+    conn.close()
+    return "Insert successful!"
 def updatepost(Offeredit, Swapedit, Categedit,postid):
     conn = get_conn()
   

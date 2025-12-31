@@ -15,7 +15,7 @@
   {%if row[4] == None%}
   <div class="divy4">Rate: N/A</div>
   {%else%}
-  <div class="divy4">Rate: {{row[4]}}/5</div>
+  <div class="divy4">Rate: {{ row[4]|int if row[4] == row[4]|int else row[4]|round(2) }}/5</div>
   {%endif%}
   {%if row[2] == session["user_id"]%}
   <div class="divy3"> <button type = "button" class = "invisibutton" onclick = "openF({{ row[1] }})"><div><i class="bi bi-three-dots"></i></div> </button></div>
